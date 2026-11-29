@@ -78,9 +78,10 @@ console.log('\n[4] zero network / zero telemetry (source grep)');
     for (const name of readdirSync(dir)) {
       const p = dir + name;
       if (statSync(p).isDirectory()) { walk(p + '/'); continue; }
-      // Scan the shippable bundle only; this self-test file legitimately contains the
-      // forbidden-pattern literals it greps for, so exclude it.
-      if (/\.mjs$/.test(name) && name !== 'selftest.mjs') files.push(p);
+      // Scan the shippable bundle only; the self-test files legitimately contain the
+      // forbidden-pattern literals they grep for (this walk's own list and
+      // stdio.selftest.mjs's sweep of stdio.mjs), so both are excluded here.
+      if (/\.mjs$/.test(name) && name !== 'selftest.mjs' && name !== 'stdio.selftest.mjs') files.push(p);
     }
   };
   walk(here);
