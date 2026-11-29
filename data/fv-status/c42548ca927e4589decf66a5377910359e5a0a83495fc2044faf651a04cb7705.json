@@ -606,6 +606,7 @@
     "art-65-ai-conformity-pack-builder",
     "art-651-authzen-conformance-fixture",
     "art-652-verify-receipt",
+    "art-653-pta-verifier",
     "art-654-perp-funding-implied-yield",
     "art-655-publish-market-mark-head",
     "art-656-derivatives-margin-workbench",
@@ -735,12 +736,15 @@
     "art-843-tap-message-validator",
     "art-846-assess-pfmi-proportional",
     "art-847-cashleg-window-exposure",
+    "art-849-deferred-comp-457b",
     "art-85-pqc-timeline-fit-diagnostic",
+    "art-850-shariah-equity-purification",
     "art-851-islamic-mmf-placement-limits",
     "art-852-murabahah-ibra-settlement",
     "art-854-sukuk-tradability-composition",
     "art-855-murabahah-tawarruq-sequence",
     "art-856-ijarah-imbt-schedule",
+    "art-857-average-price-allocation",
     "art-86-tls-pki-migration-planner",
     "art-87-iso20022-pqc-readiness-checker",
     "art-88-fido-pqc-conformance-checker",
@@ -763,7 +767,7 @@
     "rca-01-frtb-ima-pre-validator",
     "sim-07-open-banking-consent-flow-stress"
   ],
-  "issued_at": "2026-11-23T02:28:15.609Z",
+  "issued_at": "2026-11-27T13:55:17.319Z",
   "published": {
     "state": "unpublished",
     "registry": "OpenRegSpecs",
@@ -860,7 +864,7 @@
         }
       }
     },
-    "unclaimed_count": 755,
+    "unclaimed_count": 759,
     "unclaimed_note": "no formal claim-tier record exists yet for these kernels; absence here means unassessed, never a negative claim"
   },
   "still_trusted": {
@@ -871,11 +875,11 @@
       "root_hash": null,
       "deferred": true,
       "deferred_reason": "errata.json Sigsum anchor not yet wired (FV-ERRATA-BUILD-2 shipped this leg deferred, blocked on ci-policy-key private key access) — this field will carry the real tree head once that lands",
-      "checked_at": "2026-11-23T02:28:15.609Z"
+      "checked_at": "2026-11-27T13:55:17.319Z"
     },
     "matching_entries": [],
     "ttl_seconds": 86400,
-    "expires_at": "2026-11-24T02:28:15.609Z",
+    "expires_at": "2026-11-28T13:55:17.319Z",
     "on_expiry": "unknown-refresh-needed",
     "errata_feed_url": "/errata.json",
     "errata_page_url": "/errata.html"

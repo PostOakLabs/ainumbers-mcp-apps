@@ -7460,6 +7460,18 @@
       "format_nonconformance_count": {
         "type": "integer"
       },
+      "input_valid": {
+        "type": "boolean"
+      },
+      "input_issues": {
+        "type": "array"
+      },
+      "issues": {
+        "type": "array"
+      },
+      "timezone_note": {
+        "type": "string"
+      },
       "note": {
         "type": "string"
       },
@@ -7479,6 +7491,9 @@
             "type": "string"
           },
           "rule": {
+            "type": "string"
+          },
+          "statutory_basis": {
             "type": "string"
           }
         }
@@ -11710,8 +11725,41 @@
           "number"
         ]
       },
+      "fee_as_of": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "fee_market_category": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "crypto",
+          "finance",
+          "geopolitics",
+          "other",
+          null
+        ]
+      },
       "fee_paid": {
         "type": "number"
+      },
+      "fee_regime": {
+        "type": "string",
+        "enum": [
+          "kalshi",
+          "polymarket_global",
+          "polymarket_us"
+        ]
+      },
+      "fee_rounding": {
+        "type": "string"
+      },
+      "fee_theta": {
+        "type": "string"
       },
       "half_kelly_stake": {
         "type": [
@@ -11831,8 +11879,44 @@
       "fee_a": {
         "type": "number"
       },
+      "fee_as_of": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
       "fee_b": {
         "type": "number"
+      },
+      "fee_market_category": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fee_regime_a": {
+        "type": "string",
+        "enum": [
+          "kalshi",
+          "polymarket_global",
+          "polymarket_us"
+        ]
+      },
+      "fee_regime_b": {
+        "type": "string",
+        "enum": [
+          "cme_event_legacy",
+          "kalshi"
+        ]
+      },
+      "fee_theta_a": {
+        "type": "string"
+      },
+      "fee_theta_b": {
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "gross_profit": {
         "type": "number"
@@ -11897,7 +11981,13 @@
       "consensus_gap",
       "disclaimer",
       "fee_a",
+      "fee_as_of",
       "fee_b",
+      "fee_market_category",
+      "fee_regime_a",
+      "fee_regime_b",
+      "fee_theta_a",
+      "fee_theta_b",
       "gross_profit",
       "gross_spread",
       "gross_spread_pct",
@@ -13972,34 +14062,60 @@
     "type": "object",
     "properties": {
       "cbpr_plus_deadline": {
-        "type": [
-          "string",
-          "null"
-        ]
+        "type": "null"
       },
       "cbpr_plus_deadline_status": {
         "type": "string"
       },
       "compliant": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "enum": [
+          false,
+          true,
+          null
+        ]
       },
       "disambiguation": {
         "type": "string"
       },
       "error_count": {
-        "type": "integer"
+        "type": "number"
+      },
+      "missing_required_fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "address_lines",
+            "building_number",
+            "country_subdivision",
+            "post_code",
+            "street_name",
+            "town_name"
+          ]
+        }
       },
       "pii_note": {
         "type": "string"
       },
       "readiness_pct": {
-        "type": "integer"
+        "type": "number"
       },
       "regulatory_basis": {
         "type": "string"
       },
       "structure_type": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "EMPTY",
+          "FULLY_STRUCTURED",
+          "HYBRID",
+          "MIXED_INVALID",
+          "UNSTRUCTURED"
+        ]
       },
       "table_source": {
         "type": "string"
@@ -14007,10 +14123,58 @@
       "table_version": {
         "type": "string"
       },
+      "verdict": {
+        "type": "string"
+      },
       "violations": {
-        "type": "array"
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "EMPTY_ADDRESS",
+                "INVALID_MIX",
+                "SILENT_FAIL_DUPLICATION",
+                "UNSTRUCTURED_ADDRESS"
+              ]
+            },
+            "field": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "field",
+            "message",
+            "severity"
+          ],
+          "additionalProperties": false
+        }
       }
-    }
+    },
+    "required": [
+      "regulatory_basis",
+      "table_version",
+      "cbpr_plus_deadline",
+      "cbpr_plus_deadline_status",
+      "compliant",
+      "disambiguation",
+      "error_count",
+      "pii_note",
+      "readiness_pct",
+      "structure_type",
+      "table_source",
+      "violations"
+    ],
+    "additionalProperties": false
   },
   "validate_pacs008_party_completeness": {
     "type": "object",
@@ -14303,7 +14467,10 @@
         }
       },
       "compliant": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ]
       },
       "error_count": {
         "type": "integer"
@@ -19627,7 +19794,10 @@
     "type": "object",
     "properties": {
       "compliant": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ]
       },
       "disambiguation": {
         "type": "string"
@@ -29139,7 +29309,10 @@
     "type": "object",
     "properties": {
       "as_of_date": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "citations": {
         "type": "object",
@@ -33782,50 +33955,11 @@
   },
   "classify_ledger_consensus_finality": {
     "type": "object",
-    "description": "Derived from the kernel's golden conformance fixtures (chaingraph/kernels/fixtures/art-527-classify-ledger-consensus-finality.fixtures.json) per CONTRACT.md §2.7 truth maintenance.",
     "properties": {
-      "settlement_model": {
-        "type": "string",
-        "enum": [
-          "deadline_bounded_inclusion",
-          "federated_bft"
-        ]
+      "as_of_ts": {
+        "type": "number"
       },
-      "outcome": {
-        "type": "string",
-        "enum": [
-          "final_success",
-          "final_failure_tec",
-          "final_never_included",
-          "expired_unprovable",
-          "final",
-          "pending"
-        ]
-      },
-      "finality_tier": {
-        "type": "string",
-        "enum": [
-          "final_success",
-          "final_failure_tec",
-          "final_never_included",
-          "expired_unprovable",
-          "final",
-          "pending"
-        ]
-      },
-      "reorg_exposure": {
-        "type": "string",
-        "enum": [
-          "none"
-        ]
-      },
-      "required_tier": {
-        "type": "string"
-      },
-      "meets_required_tier": {
-        "type": "boolean"
-      },
-      "claimed_tier": {
+      "chain_label": {
         "type": [
           "string",
           "null"
@@ -33834,22 +33968,55 @@
       "claim_verdict": {
         "type": "string",
         "enum": [
-          "claim_supported",
           "claim_overstated",
+          "claim_supported",
           "no_claim"
         ]
       },
-      "chain_label": {
+      "claimed_tier": {
         "type": [
           "string",
           "null"
+        ],
+        "enum": [
+          "final",
+          "final_never_included",
+          "final_success",
+          "notarized_pending",
+          null
         ]
       },
-      "as_of_ts": {
-        "type": "integer"
-      },
       "draft_pinned": {
-        "type": "boolean"
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "finality_tier": {
+        "type": "string"
+      },
+      "highest_validated_ledger": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "included_in_ledger": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "meets_required_tier": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "outcome": {
+        "type": "string"
       },
       "rationale": {
         "type": "array",
@@ -33857,22 +34024,14 @@
           "type": "string"
         }
       },
-      "submitted_at_ledger": {
-        "type": [
-          "integer",
-          "null"
-        ]
+      "reorg_exposure": {
+        "type": "string"
       },
-      "included_in_ledger": {
-        "type": [
-          "integer",
-          "null"
-        ]
-      },
-      "highest_validated_ledger": {
-        "type": [
-          "integer",
-          "null"
+      "required_tier": {
+        "type": "string",
+        "enum": [
+          "final",
+          "final_success"
         ]
       },
       "result_class": {
@@ -33881,19 +34040,53 @@
           "null"
         ],
         "enum": [
-          "tes",
-          "tec",
           "other",
+          "tec",
+          "tes",
           null
+        ]
+      },
+      "settlement_model": {
+        "type": "string",
+        "enum": [
+          "alpenglow",
+          "deadline_bounded_inclusion",
+          "federated_bft"
+        ]
+      },
+      "submitted_at_ledger": {
+        "type": [
+          "number",
+          "null"
         ]
       },
       "time_bounds_max": {
         "type": [
-          "integer",
-          "null"
+          "null",
+          "number"
         ]
       }
-    }
+    },
+    "required": [
+      "as_of_ts",
+      "chain_label",
+      "claim_verdict",
+      "claimed_tier",
+      "draft_pinned",
+      "finality_tier",
+      "highest_validated_ledger",
+      "included_in_ledger",
+      "meets_required_tier",
+      "outcome",
+      "rationale",
+      "reorg_exposure",
+      "required_tier",
+      "result_class",
+      "settlement_model",
+      "submitted_at_ledger",
+      "time_bounds_max"
+    ],
+    "additionalProperties": false
   },
   "compare_cross_ccp_pqd_fields": {
     "type": "object",
@@ -43377,6 +43570,233 @@
       }
     }
   },
+  "compute_pta_verifier": {
+    "type": "object",
+    "properties": {
+      "accounts": {
+        "type": "object",
+        "properties": {
+          "Assets:Bank": {
+            "type": "number"
+          },
+          "Assets:Cash": {
+            "type": "number"
+          },
+          "Equity:Opening": {
+            "type": "number"
+          },
+          "Expenses:Food": {
+            "type": "number"
+          },
+          "Expenses:Misc": {
+            "type": "number"
+          },
+          "Income:Salary": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "balance_assertion_failures": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "actual_cents": {
+              "type": "number"
+            },
+            "expected_cents": {
+              "type": "number"
+            },
+            "line": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "account",
+            "actual_cents",
+            "expected_cents",
+            "line"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "balance_assertions_checked": {
+        "type": "number"
+      },
+      "balanced_transaction_count": {
+        "type": "number"
+      },
+      "evidence_envelope": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object",
+            "properties": {
+              "balance_assertion_failure_count": {
+                "type": "number"
+              },
+              "balance_assertions_checked": {
+                "type": "number"
+              },
+              "balanced_transaction_count": {
+                "type": "number"
+              },
+              "imbalanced_count": {
+                "type": "number"
+              },
+              "transaction_count": {
+                "type": "number"
+              },
+              "unsupported_directive_count": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "balance_assertion_failure_count",
+              "balance_assertions_checked",
+              "balanced_transaction_count",
+              "imbalanced_count",
+              "transaction_count",
+              "unsupported_directive_count"
+            ],
+            "additionalProperties": false
+          },
+          "input_hash": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array"
+          },
+          "output_hash": {
+            "type": "string"
+          },
+          "result_status": {
+            "type": "string",
+            "enum": [
+              "error",
+              "success"
+            ]
+          },
+          "schema": {
+            "type": "string"
+          },
+          "source_adapter": {
+            "type": "string"
+          },
+          "unprotected": {
+            "type": "object",
+            "properties": {
+              "proofs": {
+                "type": "object",
+                "properties": {
+                  "merkle_root": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "merkle_root"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "proofs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "event_type",
+          "extensions",
+          "input_hash",
+          "links",
+          "output_hash",
+          "result_status",
+          "schema",
+          "source_adapter",
+          "unprotected"
+        ],
+        "additionalProperties": false
+      },
+      "imbalanced_transactions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "imbalance_cents": {
+              "type": "number"
+            },
+            "index": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "description",
+            "imbalance_cents",
+            "index",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "merkle_root": {
+        "type": "string"
+      },
+      "parsed_transaction_count": {
+        "type": "number"
+      },
+      "unsupported_directives": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "line": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "line",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "accounts",
+      "balance_assertion_failures",
+      "balance_assertions_checked",
+      "balanced_transaction_count",
+      "evidence_envelope",
+      "imbalanced_transactions",
+      "merkle_root",
+      "parsed_transaction_count",
+      "unsupported_directives"
+    ],
+    "additionalProperties": false,
+    "x-derived-from": "fixture"
+  },
   "compute_perp_funding_implied_yield": {
     "type": "object",
     "properties": {
@@ -46550,7 +46970,7 @@
   },
   "model_scorp_break_even": {
     "type": "object",
-    "description": "output_payload: verdict (SCORP_WINS when net_annual_savings >= 0), net_se_income, reasonable_salary_pct, annual_admin_cost, filing_status, owner_health_premium_annual, reasonable_w2_salary, distribution, sole_prop_se_tax, scorp_payroll_tax (full-wage FICA: SS capped at $184,500, Medicare 2.9% uncapped), se_tax_savings, net_annual_savings, five_year_savings, break_even_income (first point of the 500-step grid, null when never reached), half_se_tax_deduction and scorp_employer_tax (diagnostics), qbi_199a_income, qbi_199a_deduction_tentative (20%), qbi_199a_value_at_risk (wages at the adjudicated 19.8% effective rate), net_annual_savings_qbi_adjusted, qbi_adjusted_break_even_income, caveats (flag-mirror advisories), scope_note."
+    "description": "output_payload: verdict (SCORP_WINS when net_annual_savings >= 0), tax_year_applied, net_se_income, reasonable_salary_pct, annual_admin_cost, filing_status, owner_health_premium_annual, reasonable_w2_salary, distribution, sole_prop_se_tax, scorp_payroll_tax (full-wage FICA: SS capped at the selected year's base, $184,500 for 2026 or $192,300 for 2027, Medicare 2.9% uncapped), se_tax_savings, net_annual_savings, five_year_savings, break_even_income (first point of the 500-step grid, null when never reached), half_se_tax_deduction and scorp_employer_tax (diagnostics), qbi_199a_income, qbi_199a_deduction_tentative (20%), qbi_199a_value_at_risk (wages at the adjudicated 19.8% effective rate), net_annual_savings_qbi_adjusted, qbi_adjusted_break_even_income, caveats (flag-mirror advisories), scope_note."
   },
   "reconcile_token2022_transfer_fee": {
     "type": "object",
@@ -49894,7 +50314,31 @@
             ],
             "additionalProperties": false
           },
+          "constructor": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "additionalProperties": false
+          },
           "dev.ucp.shopping.checkout": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "toString": {
             "type": "object",
             "properties": {
               "version": {
@@ -50442,6 +50886,127 @@
     "additionalProperties": false,
     "x-derived-from": "fixture"
   },
+  "compute_deferred_comp_457b": {
+    "type": "object",
+    "properties": {
+      "valid_input": {
+        "type": "boolean",
+        "description": "False when any input was refused; the scenarios are then null."
+      },
+      "domain_errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "One REFUSED_INPUT_* entry per violated bound."
+      },
+      "inputs": {
+        "type": "object",
+        "description": "Echo of the nine inputs exactly as given (raw, never rounded); null for a refused value."
+      },
+      "limits_used": {
+        "type": "object",
+        "description": "The declared 2026 limit constants the tier comparison used."
+      },
+      "limit_tier": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "STANDARD",
+          "AGE_50_CATCH_UP",
+          "AGE_60_TO_63_CATCH_UP",
+          "SPECIAL_CATCH_UP_RANGE",
+          null
+        ],
+        "description": "Smallest limit tier that would permit the deferral; eligibility is not tested."
+      },
+      "scenario_a": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The 457(b) path: tax saved now, balance at retirement, level annual after-tax withdrawal, total after tax and NPV, all USD at 2dp."
+      },
+      "scenario_b": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The taxable path: investable cash, gross balance, balance after gains tax, level annual withdrawal, total after tax and NPV, all USD at 2dp."
+      },
+      "advantage": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "total_usd and npv_usd (A minus B), break_even_retirement_rate_pct (4dp, clamped 0 to 100) and the verdict."
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Mirror of the conditional compliance flags."
+      },
+      "note": {
+        "type": "string"
+      }
+    }
+  },
+  "screen_shariah_equity": {
+    "type": "object",
+    "properties": {
+      "valid_input": {
+        "type": "boolean"
+      },
+      "not_a_shariah_ruling": {
+        "type": "boolean",
+        "const": true
+      },
+      "methodologies": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "verdicts": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "One verdict group per requested authority profile, keyed by profile name; null on refusal. Groups are never merged."
+      },
+      "domain_errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "purification": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "valid_input",
+      "not_a_shariah_ruling",
+      "verdicts",
+      "warnings"
+    ]
+  },
   "compute_murabahah_ibra_settle": {
     "type": "object",
     "properties": {
@@ -50703,6 +51268,201 @@
       "not_a_shariah_ruling",
       "warnings"
     ]
+  },
+  "allocate_average_price": {
+    "type": "object",
+    "properties": {
+      "allocations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "amount_minor": {
+              "type": "number"
+            },
+            "amount_minor_pre_residual": {
+              "type": "number"
+            },
+            "shares": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "account",
+            "amount_minor",
+            "amount_minor_pre_residual",
+            "shares"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "amount_basis": {
+        "type": "string",
+        "enum": [
+          "rounded_average_dp",
+          "unrounded_average"
+        ]
+      },
+      "amount_label": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "cost",
+          "proceeds",
+          null
+        ]
+      },
+      "average_price": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "average_price_dp": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "BHD",
+          "EUR",
+          "JPY",
+          "USD",
+          null
+        ]
+      },
+      "identity_holds": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "minor_unit_exponent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "note": {
+        "type": "string"
+      },
+      "overall": {
+        "type": "string",
+        "enum": [
+          "ALLOCATION_COMPUTED",
+          "INPUT_REFUSED"
+        ]
+      },
+      "refusals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "residual_account": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "residual_handling": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "assign_largest",
+          "report_unallocated",
+          null
+        ]
+      },
+      "residual_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "rounded_average_price": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "side": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "buy",
+          "sell",
+          null
+        ]
+      },
+      "total_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "total_shares": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "unallocated_residual_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "INPUT_REFUSED",
+            "RESIDUAL_ASSIGNED",
+            "RESIDUAL_UNALLOCATED"
+          ]
+        }
+      }
+    },
+    "required": [
+      "allocations",
+      "amount_basis",
+      "amount_label",
+      "average_price",
+      "average_price_dp",
+      "currency",
+      "identity_holds",
+      "minor_unit_exponent",
+      "note",
+      "overall",
+      "refusals",
+      "residual_account",
+      "residual_handling",
+      "residual_minor",
+      "rounded_average_price",
+      "side",
+      "total_minor",
+      "total_shares",
+      "unallocated_residual_minor",
+      "warnings"
+    ],
+    "additionalProperties": false
   },
   "generate_zk_compliance_proof": {
     "type": "object",

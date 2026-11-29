@@ -43,6 +43,7 @@ import { UTILITY_TOOL_NAMES } from './utility-tools.mjs';
 // inline error construction appears outside errors.mjs (or the frozen dev-server baseline).
 import { mintRequestId, protocolErrorResponse, toolDomainErrorResult, toolErrorResult, TOOL_ERRORS } from './errors.mjs';
 import { assertIJson, executionHash as sharedExecutionHash, policyParametersHash as sharedPolicyParametersHash, jcsStringify } from './kernels/_hash.mjs';
+import { hashesMatch } from './hash-match.mjs';
 import { normalizeNullMembers } from './_null_normalize.mjs';
 import { invokeKernel } from './kernel-invoke.mjs';
 import { verifyRfc3161, extractMessageImprintHex, FREETSA_ROOT_PEM } from './kernels/_rfc3161.mjs';
@@ -4299,10 +4300,8 @@ function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidge
           const ijsonBad = ijsonViolation({ policy_parameters: artifact.policy_parameters, output_payload: artifact.output_payload });
           if (ijsonBad) return ijsonErrorResult(ijsonBad, 'kernel-produced artifact (policy_parameters + output_payload)');
           const recomputed = await sharedExecutionHash(artifact.policy_parameters, artifact.output_payload);
-          // HASH-REFUSAL-WORKER-GUARDS-1: once the shared hasher returns null on unhashable input,
-          // `null === null` would serve a BigInt output with hash_valid: true. A null recomputed
-          // hash (or a null stored one) is never a verified hash.
-          const hash_valid = recomputed !== null && recomputed === artifact.execution_hash;
+          // HASH-NULL-NEVER-MATCHES-1: a null recompute (SSOT refusal) is never a match, even for a null claim.
+          const hash_valid = hashesMatch(recomputed, artifact.execution_hash);
           // §17 — attach the node's published kernel-source identity (advisory: which SOURCE ran — NOT a
           // proof of execution, that is §18). Digest is the Graph Index sha256-source compute_image, which
           // equals sourceDigest() of the vendored kernel that just ran. Hash-excluded; no execution_hash change.
@@ -6252,9 +6251,8 @@ function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidge
             const ijsonBad = ijsonViolation({ policy_parameters: artifact.policy_parameters, output_payload: artifact.output_payload });
             if (ijsonBad) return ijsonErrorResult(ijsonBad, 'kernel-produced artifact (policy_parameters + output_payload)');
             const recomputed = await sharedExecutionHash(artifact.policy_parameters, artifact.output_payload);
-            // HASH-REFUSAL-WORKER-GUARDS-1: same guard as emit_chaingraph_artifact Mode 4 — a null
-            // recomputed hash (or a null stored one) is never a verified hash (null === null trap).
-            const hash_valid = recomputed !== null && recomputed === artifact.execution_hash;
+            // HASH-NULL-NEVER-MATCHES-1: a null recompute (SSOT refusal) is never a match, even for a null claim.
+            const hash_valid = hashesMatch(recomputed, artifact.execution_hash);
             // §17 — attach the node's published kernel-source identity (advisory: which SOURCE ran — NOT a
             // proof of execution, that is §18). Digest is the Graph Index sha256-source compute_image, which
             // equals sourceDigest() of the vendored kernel that just ran. Hash-excluded; no execution_hash change.
