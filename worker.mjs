@@ -3205,6 +3205,12 @@ function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidge
     if (!steps.length) {
       return toolErrorResult('tool.invalid_args.chain_no_steps', { requestId, vars: { chain } });
     }
+    // WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1): a caller step input carrying a witness key refuses
+    // the whole run before the mandate check and before any step's kernel runs.
+    for (const tid of steps) {
+      const privKeys = privateInputKeys(inputSpecs?.[tid], inputs?.[tid]);
+      if (privKeys.length) return privateInputRefusalResult(tid, privKeys, requestId);
+    }
     const effectiveCompute = compute ?? 'auto';
 
     // --- §22.5 mandate binding: verify §16 signature (and that the signer IS the principal),
@@ -4210,6 +4216,11 @@ function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidge
     const node = cgById[tool_id];
     if (!node) {
       return toolErrorResult('tool.unknown_name.chaingraph_tool_id', { requestId, vars: { toolId: tool_id } });
+    }
+    // WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1): witness keys are refused before any mode runs.
+    {
+      const privKeys = privateInputKeys(inputSpecs?.[tool_id], policy_parameters);
+      if (privKeys.length) return privateInputRefusalResult(tool_id, privKeys, requestId);
     }
 
     const browser_url = node.url ?? (BASE_URL + '/chaingraph/' + tool_id + '.html');
@@ -6195,6 +6206,12 @@ function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidge
         if (rawKeys.length > 0 && !rawKeys.some((k) => DELEGATION_ARG_KEYS.includes(k))) {
           return toolErrorResult('tool.invalid_args.delegation_shape', { requestId, vars: { toolName, rawKeys, argKeys: DELEGATION_ARG_KEYS } });
         }
+      }
+      // --- Private-input witness key (WORKER-PRIVATE-PROFILE-EXCLUSION-1, H1) ---
+      // Refused in every compute mode, before the unknown-key warning and before any kernel runs.
+      {
+        const privKeys = privateInputKeys(inputSpec, policy_parameters);
+        if (privKeys.length) return privateInputRefusalResult(node.tool_id, privKeys, requestId);
       }
       // --- Unknown policy_parameters key (MCP-TOOL-SCHEMA-PARAMS-1) ---
       // A misspelt field (rate for rate_pct) validates at the schema level and the kernel silently
@@ -8393,3 +8410,34 @@ export default {
     }
   },
 };
+
+// ── WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1) ──────────────────────────────────────────────────────
+// A manifest input property marked `"x-private": true` or `"writeOnly": true` is a WITNESS field:
+// a private input the browser keeps. generate.mjs buildInputSchemas() leaves such keys out of the
+// tool's published `p`/`r` and lists them under `x`. The worker never accepts them: a call whose
+// policy_parameters carries any `x` key is refused BEFORE any kernel runs, with ONE structured
+// error naming the private-input profile and the refused KEY NAMES only. The refused values are
+// never logged, echoed, hashed or forwarded. A tool with no `x` (every tool today) is untouched.
+// Returns the refused key names in `x` order (empty when the spec has no `x` or nothing matches).
+export function privateInputKeys(spec, pp) {
+  if (!Array.isArray(spec?.x) || !spec.x.length || !pp || typeof pp !== 'object' || Array.isArray(pp)) return [];
+  return spec.x.filter((k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(pp, k));
+}
+// The one refusal result. Built on the registered errors.mjs `tool.input_refused` entry (single
+// construction site, -32602, retryable:false). Only key names enter it.
+export function privateInputRefusalResult(tool_id, keys, requestId = null) {
+  const r = toolErrorResult('tool.input_refused', {
+    requestId,
+    vars: {
+      reason: 'private_input_profile',
+      detail: 'witness field(s) ' + keys.join(', ') + ' are private inputs for this tool; the server never accepts them, compute in the browser instead',
+    },
+    data: { tool_id, profile: 'private-input', refused_keys: [...keys] },
+  });
+  const sc = r.structuredContent;
+  sc.error.name = 'tool.input_refused';
+  sc.tool_id = tool_id;
+  sc.execution_hash = null;
+  sc.refused_keys = [...keys];
+  return r;
+}
