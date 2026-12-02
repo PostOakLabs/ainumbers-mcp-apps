@@ -48202,6 +48202,31 @@
     "type": "object",
     "description": "output_payload: as_of, the nine echoed inputs plus has_accelerator/has_draw, base_commission_rate, variable_at_target, total_w2_at_target, after_tax_at_target, base_split_pct, variable_split_pct, risk_label, risk_rank, accelerator_insight{attainment_pct,variable,total_w2,threshold_pct,multiplier}|null, attainment_scenarios[]{attainment_pct,variable,total_w2,after_tax,vs_ote_pct,meets_or_exceeds_ote,highlighted}, draw{applies,draw_monthly,annual_draw,monthly_variable_at_target,months_to_payback,months_to_payback_rounded_1dp,payback_computable,clawback_elevated}|null, apex_zero_coercion_applied[], refusal_reason, domain_errors[], flsa_commission_basis, scope_note, constants_version."
   },
+  "dual_career_optimizer": {
+    "type": "object",
+    "properties": {
+      "tab1": {
+        "type": "object",
+        "description": "Childcare break-even leg: totalChildcare, childcareBreakevenSalary (null when combinedTaxRate >= 100), netContribution, householdNetBothWorking, householdNetOneStops, netHouseholdGainFromBothWorking, verdicts {belowBreakEven, netPositive}."
+      },
+      "tab2": {
+        "type": "object",
+        "description": "Sabbatical leg: directIncomeLost, matchLost, opportunityCost10yr, totalTrueCost, verdicts {substantialCost}."
+      },
+      "tab3": {
+        "type": "object",
+        "description": "Relocation leg: currentHousehold, newHousehold, nominalChange, nominalPct, colAdjustedChange, colPct, breakEvenMonths (null unless Partner B takes a cut), verdicts {nominalGain, colGain, colTrap, partnerBCut, partnerBNoJob}."
+      },
+      "compliance_flags": {
+        "type": "array",
+        "description": "DIV_ZERO_GUARD appears when a guard branch engaged (taxRate >= 100, currentHousehold == 0, or destCOL == 0); Apex has no such guard and would emit Infinity/NaN."
+      },
+      "warnings": {
+        "type": "array",
+        "description": "Flag-mirror doctrine (AUTHORING-STANDARD §2.2): the same conditional flag array as compliance_flags, truthy exactly when a guard branch engaged, so payload-only readers can route on it."
+      }
+    }
+  },
   "estimate_hdhp_ppo_breakeven": {
     "type": "object",
     "properties": {
@@ -51460,6 +51485,348 @@
       "total_minor",
       "total_shares",
       "unallocated_residual_minor",
+      "warnings"
+    ],
+    "additionalProperties": false
+  },
+  "recompute_book_mtm": {
+    "type": "object",
+    "properties": {
+      "aggregates": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "position_count": {
+            "type": "number"
+          },
+          "total_market_value_minor": {
+            "type": "number"
+          },
+          "total_cost_basis_minor": {
+            "type": "number"
+          },
+          "total_unrealised_pnl_minor": {
+            "type": "number"
+          },
+          "long_market_value_minor": {
+            "type": "number"
+          },
+          "short_market_value_minor": {
+            "type": "number"
+          },
+          "stale_market_value_minor": {
+            "type": "number"
+          },
+          "stale_position_count": {
+            "type": "number"
+          },
+          "by_level": {
+            "type": "object",
+            "properties": {
+              "L1": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "L2": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "L3": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "not_declared": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "L1",
+              "L2",
+              "L3",
+              "not_declared"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "by_level",
+          "long_market_value_minor",
+          "position_count",
+          "short_market_value_minor",
+          "stale_market_value_minor",
+          "stale_position_count",
+          "total_cost_basis_minor",
+          "total_market_value_minor",
+          "total_unrealised_pnl_minor"
+        ],
+        "additionalProperties": false
+      },
+      "as_of": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "book_currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "book_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "fence": {
+        "type": "string"
+      },
+      "minor_unit_exponent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "not_proven": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "positions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "position_id": {
+              "type": "string"
+            },
+            "instrument_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quantity": {
+              "type": "number"
+            },
+            "quantity_scale": {
+              "type": "number"
+            },
+            "cost_basis_minor": {
+              "type": "number"
+            },
+            "mark": {
+              "type": "object",
+              "properties": {
+                "price_minor": {
+                  "type": "number"
+                },
+                "price_scale": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "as_of": {
+                  "type": "string"
+                },
+                "source_label": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "L1",
+                    "L2",
+                    "L3",
+                    "not_declared"
+                  ]
+                },
+                "source_artifact_hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "as_of",
+                "currency",
+                "level",
+                "price_minor",
+                "price_scale",
+                "source_artifact_hash",
+                "source_label"
+              ],
+              "additionalProperties": false
+            },
+            "market_value_minor": {
+              "type": "number"
+            },
+            "unrealised_pnl_minor": {
+              "type": "number"
+            },
+            "mark_age_seconds": {
+              "type": "number"
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "not_declared"
+              ]
+            }
+          },
+          "required": [
+            "cost_basis_minor",
+            "instrument_ref",
+            "level",
+            "mark",
+            "mark_age_seconds",
+            "market_value_minor",
+            "position_id",
+            "quantity",
+            "quantity_scale",
+            "stale",
+            "unrealised_pnl_minor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "refusal": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "position_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "additionalProperties": false
+      },
+      "regulatory_framework": {
+        "type": "string"
+      },
+      "staleness_window_seconds": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "stale_positions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "BMTM_LEVEL3_PRESENT",
+            "BMTM_LEVEL_NOT_DECLARED_PRESENT",
+            "BMTM_REFUSED",
+            "BMTM_STALE_MARKS_PRESENT"
+          ]
+        }
+      }
+    },
+    "required": [
+      "aggregates",
+      "as_of",
+      "book_currency",
+      "book_id",
+      "errors",
+      "fence",
+      "minor_unit_exponent",
+      "not_proven",
+      "positions",
+      "refusal",
+      "regulatory_framework",
+      "stale_positions",
+      "staleness_window_seconds",
       "warnings"
     ],
     "additionalProperties": false
