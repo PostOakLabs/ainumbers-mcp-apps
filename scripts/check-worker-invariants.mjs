@@ -111,8 +111,12 @@ else ok.push('GET/HEAD -> 405 short-circuit present');
       const expected = ' Output schema: call describe_tool("' + t.name + '").';
       const has = typeof t.description === 'string' && t.description.endsWith(expected);
       const claims = typeof t.description === 'string' && / Output schema: call describe_tool\("[^"]+"\)\.$/.test(t.description);
-      if (schemas[t.name] && !has) fails.push(f + ': "' + t.name + '" lost its outputSchema without gaining the exact pointer sentence — re-run generate.mjs.');
-      if (!schemas[t.name] && claims) fails.push(f + ': "' + t.name + '" carries a pointer sentence but has no output schema in output-schemas.json — description drift.');
+      // TOOL-ANNOTATIONS-AUDIT-1: EVERY served tool declares an outputSchema (the manifest projection
+      // or the worker's minimal root-object one), so every entry but describe_tool (self-describing)
+      // carries the pointer sentence.
+      const wantsPointer = t.name !== 'describe_tool';
+      if (wantsPointer && !has) fails.push(f + ': "' + t.name + '" lost its outputSchema without gaining the exact pointer sentence — re-run generate.mjs.');
+      if (!wantsPointer && claims) fails.push(f + ': "' + t.name + '" carries a pointer sentence but is self-describing — description drift.');
     }
     if (f === 'tools-list.sse.txt') {
       // (c) greedy first-page scan over the template bytes — same rule as worker.mjs
@@ -161,8 +165,11 @@ else ok.push('GET/HEAD -> 405 short-circuit present');
     const extraDef = Object.keys(map).filter((n) => !servedNames.has(n));
     if (missingDef.length) fails.push('tool-describe.json is missing definitions for: ' + missingDef.slice(0, 5).join(', ') + (missingDef.length > 5 ? ' …' : '') + ' — re-run generate.mjs.');
     if (extraDef.length) fails.push('tool-describe.json carries entries the list does not serve: ' + extraDef.slice(0, 5).join(', ') + ' — re-run generate.mjs.');
+    // TOOL-ANNOTATIONS-AUDIT-1: every definition carries a root-object outputSchema; where
+    // output-schemas.json has a manifest projection it must be that projection, byte for byte.
     const schemaMismatch = Object.keys(map).filter((n) =>
-      ('outputSchema' in map[n]) !== (!!schemas[n] || n === 'describe_tool'));
+      map[n].outputSchema?.type !== 'object'
+      || (schemas[n] && JSON.stringify(map[n].outputSchema) !== JSON.stringify(schemas[n])));
     // (describe_tool's own schema is SDK-declared at registration, not manifest-projected —
     // output-schemas.json is the MANIFEST projection only, so it never lists describe_tool.)
     if (schemaMismatch.length) fails.push('tool-describe.json outputSchema presence diverges from output-schemas.json for: ' + schemaMismatch.slice(0, 5).join(', ') + ' — re-run generate.mjs.');

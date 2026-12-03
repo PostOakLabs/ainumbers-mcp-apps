@@ -47,6 +47,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lintRequired } from './lib/mcp-tool-lint.mjs'; // pure, dependency-free (TOOL-ANNOTATIONS-AUDIT-1)
 
 const ARGV = process.argv.slice(2);
 const SELF_TEST = ARGV.includes('--self-test');
@@ -632,6 +633,7 @@ async function paginationConformance() {
   const tplSet = new Set(tplTools);
 
   const walked = [...p1Names];
+  const walkedTools = [...(p1.obj.result.tools ?? [])];
   const pageBytes = [p1.bytes];
   let cursor = p1.obj.result.nextCursor;
   for (let page = 2, id = 701; cursor; page++, id++) {
@@ -641,6 +643,7 @@ async function paginationConformance() {
     const schemaEntries = (p.obj.result.tools ?? []).filter((t) => 'outputSchema' in t).length;
     if (schemaEntries) throw new Error(`page ${page} carries ${schemaEntries} outputSchema entries — the describe_tool trim regressed`);
     walked.push(...(p.obj.result.tools ?? []).map((t) => t.name));
+    walkedTools.push(...(p.obj.result.tools ?? []));
     pageBytes.push(p.bytes);
     cursor = p.obj.result.nextCursor;
     if (page > 100) throw new Error('cursor walk did not terminate within 100 pages');
@@ -650,6 +653,18 @@ async function paginationConformance() {
   if (walked.length !== tplTools.length) throw new Error(`cursor walk yielded ${walked.length} tools, but the committed template carries ${tplTools.length}`);
   for (const n of tplTools) if (!walkSet.has(n)) throw new Error(`cursor walk is missing tool "${n}" (template carries it)`);
   if (walkSet.size !== tplSet.size) throw new Error(`cursor walk advertises a tool the committed template does not carry (${walkSet.size} vs ${tplSet.size} unique)`);
+
+  // TOOL-ANNOTATIONS-AUDIT-1 required mode, asserted on the LIVE walk: every listed tool carries a
+  // title, the four boolean hints, and (list entries are trimmed) the one describe_tool pointer
+  // sentence that marks a declared outputSchema — describe_tool itself carries its schema inline
+  // in its own definition and has no pointer.
+  const requiredBad = [];
+  for (const t of walkedTools) {
+    const declared = t.name === 'describe_tool' || / Output schema: call describe_tool\("[^"]+"\)\.$/.test(String(t.description ?? ''));
+    const errs = lintRequired({ ...t, outputSchema: declared ? { type: 'object' } : undefined }).filter((f) => f.level === 'error');
+    if (errs.length) requiredBad.push(t.name + ': ' + errs.map((f) => f.msg).join(' | '));
+  }
+  if (requiredBad.length) throw new Error(`required mode: ${requiredBad.length}/${walkedTools.length} listed tools miss title/hints/outputSchema, first: ${requiredBad.slice(0, 5).join(' ;; ')}`);
 
   // (d) invalid cursor → -32602
   const bad = await pacedFetch(URL, () => ({

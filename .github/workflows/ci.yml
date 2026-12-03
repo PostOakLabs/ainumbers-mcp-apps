@@ -215,6 +215,13 @@ jobs:
         # counts-only-down) so it lands strict-forward without blocking on legacy debt.
         run: node scripts/check-tool-description-quality.mjs
 
+      - name: 🏷 Tool annotations audit (TOOL-ANNOTATIONS-AUDIT-1) — title + four hints + outputSchema on every tool
+        # `required` lint mode over the full paginated tools/list walk (0 tools may miss any of the
+        # three), then a sample of >=10 real tools/call results validated (ajv 2020-12) against the
+        # outputSchema describe_tool serves. The post-deploy smoke repeats the required check on the
+        # LIVE tools/list. precompute-discovery now throws instead of dropping a non-conformant tool.
+        run: node scripts/test-tool-annotations-audit.mjs
+
       - name: 🗑 Deprecation lifecycle (§M2.2) — Removed tools 404 cleanly, never 500
         run: node scripts/gate-deprecation-lifecycle.mjs
 

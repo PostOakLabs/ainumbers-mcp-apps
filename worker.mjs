@@ -2099,6 +2099,28 @@ function policyParamsSchema(spec) {
   return z.object(shape).catchall(z.any()).optional();
 }
 
+// Minimal root-object outputSchema (TOOL-ANNOTATIONS-AUDIT-1): the zod loose object converts to
+// {type:'object', properties:{}, additionalProperties:{}} - no fields guessed, no $ref.
+const MINIMAL_OUTPUT_SCHEMA = z.looseObject({});
+
+// Wrap a tool handler so a non-error result always carries structuredContent (the SDK refuses a
+// tool that declares an outputSchema and answers without one). Derived from the result's own text
+// block: a JSON object is used as-is, any other JSON value rides under `result`, plain text under
+// `text`. A result that already has structuredContent, or isError, is returned untouched.
+function withStructuredContent(cb) {
+  return async (...args) => {
+    const r = await cb(...args);
+    if (!r || typeof r !== 'object' || r.isError || r.structuredContent !== undefined) return r;
+    const text = Array.isArray(r.content) ? r.content.find((c) => c && c.type === 'text')?.text : undefined;
+    let sc;
+    try {
+      const p = JSON.parse(text);
+      sc = p && typeof p === 'object' && !Array.isArray(p) ? p : { result: p };
+    } catch { sc = { text: typeof text === 'string' ? text : '' }; }
+    return { ...r, structuredContent: sc };
+  };
+}
+
 function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex, chainFixtures, fvStatusIndex, recipes, showcasePrompts, describeMap, lifecycle, utilityIndex, promptContext, completionIndex, loadPromptContext, loadCompletionIndex, nodeViews }, { onlyTool = null, onlyPrompts = false, mrtr = null, requestId = null } = {}) {
   // WORKER-NULLPARITY-LIVE-FEED-1: the schema argument both kernel-dispatch sites hand to
   // normalizeNullMembers. PILOT widgets resolve their vendored manifest's input_schema exactly as
@@ -2131,6 +2153,19 @@ function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidge
   // `_meta.ui.resourceUri` (registerAppTool below), so a client that never declares the extension
   // still gets a working non-UI fallback for free; there is nothing to strip or special-case.
   server.server.registerCapabilities({ extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } });
+  // TOOL-ANNOTATIONS-AUDIT-1: every registered tool declares an outputSchema and returns
+  // structuredContent. A tool whose registration carries no outputSchema (the server-side utility
+  // and kernel tools, which have no manifest output_schema to project) gets the minimal
+  // self-contained root-object schema below (type:object, no $ref, no invented fields), and its
+  // handler result gains a structuredContent derived from its own text block when it returned none.
+  // Declared-schema tools and error results pass through untouched. Installed BEFORE the onlyTool
+  // filter below so the single-tool tools/call build sees the same wrapped registration.
+  {
+    const _registerTool = server.registerTool.bind(server);
+    server.registerTool = (name, config, cb) => (config && config.outputSchema === undefined
+      ? _registerTool(name, { ...config, outputSchema: MINIMAL_OUTPUT_SCHEMA }, withStructuredContent(cb))
+      : _registerTool(name, config, cb));
+  }
   // tools/call O(1): when a single tool is requested, register ONLY that tool instead of all ~186
   // — registering the full set per request trips the Cloudflare FREE-plan CPU limit (1102). Every
   // tool registration routes through server.registerTool (ext-apps registerAppTool + the exporters'
