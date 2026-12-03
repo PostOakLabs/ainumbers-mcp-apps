@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/precompute-discovery.mjs (MCP-REACH-DISPATCH-1 D1)",
   "rule": "annotations.readOnlyHint === true && annotations.openWorldHint === false, minus call_tool; a tool missing either annotation is excluded (fail closed)",
-  "tool_count": 828,
+  "tool_count": 830,
   "excluded_count": 10,
   "excluded": [
     "anchor_stamp",
@@ -433,6 +433,7 @@
     "digest_gleif_snapshot",
     "dispose_carf_status_message",
     "draft_ap2_mandate_credential",
+    "dual_career_optimizer",
     "emit_chaingraph_artifact",
     "estimate_ai_token_spend",
     "estimate_cross_margin_benefit",
@@ -558,6 +559,7 @@
     "rdarr_quality_scorecard",
     "recompute_bank_reconciliation",
     "recompute_best_execution",
+    "recompute_book_mtm",
     "recompute_bordereau",
     "recompute_ccd2_aprc_annex3",
     "recompute_ccp_default_waterfall",
