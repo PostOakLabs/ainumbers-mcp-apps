@@ -14,13 +14,19 @@
 // hit rates, 1 on any harness error).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { bm25Search } from '../worker.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TOP5_THRESHOLD = 0.8; // fixed per step 1; do not adjust after seeing numbers.
 
-const intents = JSON.parse(readFileSync(join(here, 'retrieval-intents.json'), 'utf8'));
+// `--intents <path>` selects another intent file (e.g. bench/retrieval-intents-holdout-2.json);
+// default stays bench/retrieval-intents.json. A relative path resolves against the cwd.
+const argv = process.argv.slice(2);
+const flagAt = argv.indexOf('--intents');
+if (flagAt !== -1 && !argv[flagAt + 1]) { console.error('--intents needs a path'); process.exit(1); }
+const intentsPath = flagAt === -1 ? join(here, 'retrieval-intents.json') : resolve(argv[flagAt + 1]);
+const intents = JSON.parse(readFileSync(intentsPath, 'utf8'));
 const searchIndex = JSON.parse(readFileSync(join(here, '..', 'data', 'search-index.json'), 'utf8'));
 
 const arms = {
