@@ -150,32 +150,50 @@ console.log(`null-exemptions registry: ${Object.keys(nullExemptions).length} too
 // the worker publishes these as policy_parameters.properties, polices unknown keys against them,
 // and puts `s`/`o` in tool descriptions and find_tool rows. ONE eager asset (same shape and reason
 // as null-exemptions.json); full schemas stay in the manifest / describe_tool.
+// WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1): a property whose schema carries `"x-private": true` or
+// `"writeOnly": true` is a WITNESS key (a private input the browser keeps). It is left out of `p`
+// and `r` and listed under the optional `x: [<witness keys>]`; the worker refuses any call whose
+// policy_parameters carries an `x` key before a kernel runs. `x` is emitted only when non-empty,
+// so a manifest with no marker produces a byte-identical entry.
 // ---------------------------------------------------------------------------
+// (Pure, no I/O: scripts/test-private-input-profile.mjs lifts these two from this file's source text,
+// since importing generate.mjs would run the whole vendor pass.)
+function isWitnessProperty(v) {
+  return !!v && typeof v === 'object' && (v['x-private'] === true || v.writeOnly === true);
+}
+function buildInputSchemaEntry(m) {
+  const props = m?.input_schema?.properties;
+  if (!props || typeof props !== 'object' || Array.isArray(props) || !Object.keys(props).length) return null;
+  const p = {};
+  const x = [];
+  for (const [k, v] of Object.entries(props)) {
+    if (isWitnessProperty(v)) { x.push(k); continue; }
+    const spec = {};
+    if (v && typeof v.type === 'string') spec.t = v.type;
+    else if (v && Array.isArray(v.type)) spec.t = v.type.join('|');
+    if (v && Array.isArray(v.enum) && v.enum.length <= 12 && v.enum.every((x) => typeof x === 'string')) spec.e = v.enum;
+    p[k] = spec;
+  }
+  const entry = { p };
+  const req = m.input_schema.required;
+  if (Array.isArray(req) && req.length) entry.r = req.filter((k) => typeof k === 'string' && !x.includes(k));
+  const desc = typeof m.description === 'string' ? m.description.trim() : '';
+  if (desc) {
+    const first = desc.split(/(?<=[.!?])\s/)[0];
+    entry.s = first.length > 300 ? first.slice(0, 297).trimEnd() + '...' : first;
+  }
+  const outKeys = Object.keys(m.output_schema?.properties ?? {});
+  if (outKeys.length) entry.o = outKeys;
+  if (x.length) entry.x = x;
+  return entry;
+}
 function buildInputSchemas() {
   const registry = {};
   for (const f of readdirSync(MANIFESTS_SRC).filter((f) => f.endsWith('.manifest.json')).sort()) {
     let m = null;
     try { m = JSON.parse(readFileSync(resolve(MANIFESTS_SRC, f), 'utf8')); } catch { continue; }
-    const props = m?.input_schema?.properties;
-    if (!props || typeof props !== 'object' || Array.isArray(props) || !Object.keys(props).length) continue;
-    const p = {};
-    for (const [k, v] of Object.entries(props)) {
-      const spec = {};
-      if (v && typeof v.type === 'string') spec.t = v.type;
-      else if (v && Array.isArray(v.type)) spec.t = v.type.join('|');
-      if (v && Array.isArray(v.enum) && v.enum.length <= 12 && v.enum.every((x) => typeof x === 'string')) spec.e = v.enum;
-      p[k] = spec;
-    }
-    const entry = { p };
-    const req = m.input_schema.required;
-    if (Array.isArray(req) && req.length) entry.r = req.filter((x) => typeof x === 'string');
-    const desc = typeof m.description === 'string' ? m.description.trim() : '';
-    if (desc) {
-      const first = desc.split(/(?<=[.!?])\s/)[0];
-      entry.s = first.length > 300 ? first.slice(0, 297).trimEnd() + '...' : first;
-    }
-    const outKeys = Object.keys(m.output_schema?.properties ?? {});
-    if (outKeys.length) entry.o = outKeys;
+    const entry = buildInputSchemaEntry(m);
+    if (!entry) continue;
     registry[f.slice(0, -'.manifest.json'.length)] = entry;
   }
   return registry;

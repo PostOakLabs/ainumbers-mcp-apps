@@ -11725,8 +11725,41 @@
           "number"
         ]
       },
+      "fee_as_of": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "fee_market_category": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "crypto",
+          "finance",
+          "geopolitics",
+          "other",
+          null
+        ]
+      },
       "fee_paid": {
         "type": "number"
+      },
+      "fee_regime": {
+        "type": "string",
+        "enum": [
+          "kalshi",
+          "polymarket_global",
+          "polymarket_us"
+        ]
+      },
+      "fee_rounding": {
+        "type": "string"
+      },
+      "fee_theta": {
+        "type": "string"
       },
       "half_kelly_stake": {
         "type": [
@@ -11846,8 +11879,44 @@
       "fee_a": {
         "type": "number"
       },
+      "fee_as_of": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
       "fee_b": {
         "type": "number"
+      },
+      "fee_market_category": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fee_regime_a": {
+        "type": "string",
+        "enum": [
+          "kalshi",
+          "polymarket_global",
+          "polymarket_us"
+        ]
+      },
+      "fee_regime_b": {
+        "type": "string",
+        "enum": [
+          "cme_event_legacy",
+          "kalshi"
+        ]
+      },
+      "fee_theta_a": {
+        "type": "string"
+      },
+      "fee_theta_b": {
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "gross_profit": {
         "type": "number"
@@ -11912,7 +11981,13 @@
       "consensus_gap",
       "disclaimer",
       "fee_a",
+      "fee_as_of",
       "fee_b",
+      "fee_market_category",
+      "fee_regime_a",
+      "fee_regime_b",
+      "fee_theta_a",
+      "fee_theta_b",
       "gross_profit",
       "gross_spread",
       "gross_spread_pct",
@@ -43495,6 +43570,233 @@
       }
     }
   },
+  "compute_pta_verifier": {
+    "type": "object",
+    "properties": {
+      "accounts": {
+        "type": "object",
+        "properties": {
+          "Assets:Bank": {
+            "type": "number"
+          },
+          "Assets:Cash": {
+            "type": "number"
+          },
+          "Equity:Opening": {
+            "type": "number"
+          },
+          "Expenses:Food": {
+            "type": "number"
+          },
+          "Expenses:Misc": {
+            "type": "number"
+          },
+          "Income:Salary": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "balance_assertion_failures": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "actual_cents": {
+              "type": "number"
+            },
+            "expected_cents": {
+              "type": "number"
+            },
+            "line": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "account",
+            "actual_cents",
+            "expected_cents",
+            "line"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "balance_assertions_checked": {
+        "type": "number"
+      },
+      "balanced_transaction_count": {
+        "type": "number"
+      },
+      "evidence_envelope": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object",
+            "properties": {
+              "balance_assertion_failure_count": {
+                "type": "number"
+              },
+              "balance_assertions_checked": {
+                "type": "number"
+              },
+              "balanced_transaction_count": {
+                "type": "number"
+              },
+              "imbalanced_count": {
+                "type": "number"
+              },
+              "transaction_count": {
+                "type": "number"
+              },
+              "unsupported_directive_count": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "balance_assertion_failure_count",
+              "balance_assertions_checked",
+              "balanced_transaction_count",
+              "imbalanced_count",
+              "transaction_count",
+              "unsupported_directive_count"
+            ],
+            "additionalProperties": false
+          },
+          "input_hash": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array"
+          },
+          "output_hash": {
+            "type": "string"
+          },
+          "result_status": {
+            "type": "string",
+            "enum": [
+              "error",
+              "success"
+            ]
+          },
+          "schema": {
+            "type": "string"
+          },
+          "source_adapter": {
+            "type": "string"
+          },
+          "unprotected": {
+            "type": "object",
+            "properties": {
+              "proofs": {
+                "type": "object",
+                "properties": {
+                  "merkle_root": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "merkle_root"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "proofs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "event_type",
+          "extensions",
+          "input_hash",
+          "links",
+          "output_hash",
+          "result_status",
+          "schema",
+          "source_adapter",
+          "unprotected"
+        ],
+        "additionalProperties": false
+      },
+      "imbalanced_transactions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "imbalance_cents": {
+              "type": "number"
+            },
+            "index": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "description",
+            "imbalance_cents",
+            "index",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "merkle_root": {
+        "type": "string"
+      },
+      "parsed_transaction_count": {
+        "type": "number"
+      },
+      "unsupported_directives": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "line": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "line",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "accounts",
+      "balance_assertion_failures",
+      "balance_assertions_checked",
+      "balanced_transaction_count",
+      "evidence_envelope",
+      "imbalanced_transactions",
+      "merkle_root",
+      "parsed_transaction_count",
+      "unsupported_directives"
+    ],
+    "additionalProperties": false,
+    "x-derived-from": "fixture"
+  },
   "compute_perp_funding_implied_yield": {
     "type": "object",
     "properties": {
@@ -47900,6 +48202,31 @@
     "type": "object",
     "description": "output_payload: as_of, the nine echoed inputs plus has_accelerator/has_draw, base_commission_rate, variable_at_target, total_w2_at_target, after_tax_at_target, base_split_pct, variable_split_pct, risk_label, risk_rank, accelerator_insight{attainment_pct,variable,total_w2,threshold_pct,multiplier}|null, attainment_scenarios[]{attainment_pct,variable,total_w2,after_tax,vs_ote_pct,meets_or_exceeds_ote,highlighted}, draw{applies,draw_monthly,annual_draw,monthly_variable_at_target,months_to_payback,months_to_payback_rounded_1dp,payback_computable,clawback_elevated}|null, apex_zero_coercion_applied[], refusal_reason, domain_errors[], flsa_commission_basis, scope_note, constants_version."
   },
+  "dual_career_optimizer": {
+    "type": "object",
+    "properties": {
+      "tab1": {
+        "type": "object",
+        "description": "Childcare break-even leg: totalChildcare, childcareBreakevenSalary (null when combinedTaxRate >= 100), netContribution, householdNetBothWorking, householdNetOneStops, netHouseholdGainFromBothWorking, verdicts {belowBreakEven, netPositive}."
+      },
+      "tab2": {
+        "type": "object",
+        "description": "Sabbatical leg: directIncomeLost, matchLost, opportunityCost10yr, totalTrueCost, verdicts {substantialCost}."
+      },
+      "tab3": {
+        "type": "object",
+        "description": "Relocation leg: currentHousehold, newHousehold, nominalChange, nominalPct, colAdjustedChange, colPct, breakEvenMonths (null unless Partner B takes a cut), verdicts {nominalGain, colGain, colTrap, partnerBCut, partnerBNoJob}."
+      },
+      "compliance_flags": {
+        "type": "array",
+        "description": "DIV_ZERO_GUARD appears when a guard branch engaged (taxRate >= 100, currentHousehold == 0, or destCOL == 0); Apex has no such guard and would emit Infinity/NaN."
+      },
+      "warnings": {
+        "type": "array",
+        "description": "Flag-mirror doctrine (AUTHORING-STANDARD §2.2): the same conditional flag array as compliance_flags, truthy exactly when a guard branch engaged, so payload-only readers can route on it."
+      }
+    }
+  },
   "estimate_hdhp_ppo_breakeven": {
     "type": "object",
     "properties": {
@@ -50966,6 +51293,543 @@
       "not_a_shariah_ruling",
       "warnings"
     ]
+  },
+  "allocate_average_price": {
+    "type": "object",
+    "properties": {
+      "allocations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "amount_minor": {
+              "type": "number"
+            },
+            "amount_minor_pre_residual": {
+              "type": "number"
+            },
+            "shares": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "account",
+            "amount_minor",
+            "amount_minor_pre_residual",
+            "shares"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "amount_basis": {
+        "type": "string",
+        "enum": [
+          "rounded_average_dp",
+          "unrounded_average"
+        ]
+      },
+      "amount_label": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "cost",
+          "proceeds",
+          null
+        ]
+      },
+      "average_price": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "average_price_dp": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "BHD",
+          "EUR",
+          "JPY",
+          "USD",
+          null
+        ]
+      },
+      "identity_holds": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "minor_unit_exponent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "note": {
+        "type": "string"
+      },
+      "overall": {
+        "type": "string",
+        "enum": [
+          "ALLOCATION_COMPUTED",
+          "INPUT_REFUSED"
+        ]
+      },
+      "refusals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "residual_account": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "residual_handling": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "assign_largest",
+          "report_unallocated",
+          null
+        ]
+      },
+      "residual_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "rounded_average_price": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "side": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "buy",
+          "sell",
+          null
+        ]
+      },
+      "total_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "total_shares": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "unallocated_residual_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "INPUT_REFUSED",
+            "RESIDUAL_ASSIGNED",
+            "RESIDUAL_UNALLOCATED"
+          ]
+        }
+      }
+    },
+    "required": [
+      "allocations",
+      "amount_basis",
+      "amount_label",
+      "average_price",
+      "average_price_dp",
+      "currency",
+      "identity_holds",
+      "minor_unit_exponent",
+      "note",
+      "overall",
+      "refusals",
+      "residual_account",
+      "residual_handling",
+      "residual_minor",
+      "rounded_average_price",
+      "side",
+      "total_minor",
+      "total_shares",
+      "unallocated_residual_minor",
+      "warnings"
+    ],
+    "additionalProperties": false
+  },
+  "recompute_book_mtm": {
+    "type": "object",
+    "properties": {
+      "aggregates": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "position_count": {
+            "type": "number"
+          },
+          "total_market_value_minor": {
+            "type": "number"
+          },
+          "total_cost_basis_minor": {
+            "type": "number"
+          },
+          "total_unrealised_pnl_minor": {
+            "type": "number"
+          },
+          "long_market_value_minor": {
+            "type": "number"
+          },
+          "short_market_value_minor": {
+            "type": "number"
+          },
+          "stale_market_value_minor": {
+            "type": "number"
+          },
+          "stale_position_count": {
+            "type": "number"
+          },
+          "by_level": {
+            "type": "object",
+            "properties": {
+              "L1": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "L2": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "L3": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "not_declared": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "L1",
+              "L2",
+              "L3",
+              "not_declared"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "by_level",
+          "long_market_value_minor",
+          "position_count",
+          "short_market_value_minor",
+          "stale_market_value_minor",
+          "stale_position_count",
+          "total_cost_basis_minor",
+          "total_market_value_minor",
+          "total_unrealised_pnl_minor"
+        ],
+        "additionalProperties": false
+      },
+      "as_of": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "book_currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "book_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "fence": {
+        "type": "string"
+      },
+      "minor_unit_exponent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "not_proven": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "positions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "position_id": {
+              "type": "string"
+            },
+            "instrument_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quantity": {
+              "type": "number"
+            },
+            "quantity_scale": {
+              "type": "number"
+            },
+            "cost_basis_minor": {
+              "type": "number"
+            },
+            "mark": {
+              "type": "object",
+              "properties": {
+                "price_minor": {
+                  "type": "number"
+                },
+                "price_scale": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "as_of": {
+                  "type": "string"
+                },
+                "source_label": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "L1",
+                    "L2",
+                    "L3",
+                    "not_declared"
+                  ]
+                },
+                "source_artifact_hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "as_of",
+                "currency",
+                "level",
+                "price_minor",
+                "price_scale",
+                "source_artifact_hash",
+                "source_label"
+              ],
+              "additionalProperties": false
+            },
+            "market_value_minor": {
+              "type": "number"
+            },
+            "unrealised_pnl_minor": {
+              "type": "number"
+            },
+            "mark_age_seconds": {
+              "type": "number"
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "not_declared"
+              ]
+            }
+          },
+          "required": [
+            "cost_basis_minor",
+            "instrument_ref",
+            "level",
+            "mark",
+            "mark_age_seconds",
+            "market_value_minor",
+            "position_id",
+            "quantity",
+            "quantity_scale",
+            "stale",
+            "unrealised_pnl_minor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "refusal": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "position_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "additionalProperties": false
+      },
+      "regulatory_framework": {
+        "type": "string"
+      },
+      "staleness_window_seconds": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "stale_positions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "BMTM_LEVEL3_PRESENT",
+            "BMTM_LEVEL_NOT_DECLARED_PRESENT",
+            "BMTM_REFUSED",
+            "BMTM_STALE_MARKS_PRESENT"
+          ]
+        }
+      }
+    },
+    "required": [
+      "aggregates",
+      "as_of",
+      "book_currency",
+      "book_id",
+      "errors",
+      "fence",
+      "minor_unit_exponent",
+      "not_proven",
+      "positions",
+      "refusal",
+      "regulatory_framework",
+      "stale_positions",
+      "staleness_window_seconds",
+      "warnings"
+    ],
+    "additionalProperties": false
   },
   "generate_zk_compliance_proof": {
     "type": "object",

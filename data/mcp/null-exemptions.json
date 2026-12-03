@@ -463,5 +463,27 @@
         "x_null_distinct": true
       }
     }
+  },
+  "art-862-recompute-book-mtm": {
+    "properties": {
+      "book_id": {
+        "x_null_distinct": true
+      },
+      "book_currency": {
+        "x_null_distinct": true
+      },
+      "minor_unit_exponent": {
+        "x_null_distinct": true
+      },
+      "as_of": {
+        "x_null_distinct": true
+      },
+      "staleness_window_seconds": {
+        "x_null_distinct": true
+      },
+      "positions": {
+        "x_null_distinct": true
+      }
+    }
   }
 }
