@@ -31,3 +31,31 @@ change no score, no order and no relevance_score for any query.
   outside top-5 (e.g. ccp-margin-monitor, cbam-liability behind cbam-fit).
 
 No index or scorer change was made in this row; these observations are recorded for a future row.
+
+## Holdout-2 baseline (2026-12-03, RETRIEVAL-HOLDOUT-2)
+
+- Set: `bench/retrieval-intents-holdout-2.json` — 44 fresh intents (22 find_tool, 22 find_chain),
+  committed (87e7ec7b) before `retrieval-results.md`, the MISS output or `retrieval-intents.json`
+  were read. Targets sampled across 16 mandate types (max 3 per type; compliance_mandate = 3);
+  no query shares 3+ consecutive words with its target's title, description or id (checked by script).
+- Harness: `node bench/retrieval-measure.mjs --intents bench/retrieval-intents-holdout-2.json`
+  (new flag; default file unchanged). Against origin/master 0b107249; no scorer, index or worker change.
+- Bar unchanged: top-5 ≥ 80% on BOTH arms.
+
+| arm        | top-1         | top-5         | threshold |
+|------------|---------------|---------------|-----------|
+| find_tool  | 7/22 (31.8%)  | 15/22 (68.2%) | FAIL |
+| find_chain | 7/22 (31.8%)  | 10/22 (45.5%) | FAIL |
+
+Misses (expected id, not in top 5): find_tool — art-07-basel31-reporting-delta-calculator,
+art-657-forecast-accuracy-scorer, art-682-rule-605-publication-composer,
+art-250-model-stablecoin-corridor-economics, art-40-tempo-agentic-checkout,
+ml-02-credit-default-risk-scorer, art-84-settlement-efficiency-kpi. find_chain —
+aca-226j-response-composer, agent-identity-verification, baas-sponsor-bank, cbdc-dlt-architecture,
+cfpb-1033-open-banking, einvoicing-vida, genius-act-issuer-licensing, kyc-onboarding-cdd,
+mica-travel-rule, pqc-tls-pki, supplier-invoice-three-way-match-check, treasury-clearing-access-model.
+
+Reading: find_chain is lower here (45.5% vs 68.2% on the first set); find_tool is higher
+(68.2% vs 45.5%). Different samples, so the two sets differ by a wide margin in both directions;
+neither arm clears the bar on either set. Any future alias/description row should tune against
+the first set only and claim success on this one.
