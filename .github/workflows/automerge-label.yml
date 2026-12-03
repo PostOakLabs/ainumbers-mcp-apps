@@ -53,23 +53,31 @@ jobs:
       # 2026-11-25: GraphQL "Something went wrong" on the state read). The
       # wrapper is installed as `gh` at the front of PATH, so every gh call
       # below retries transient failures without changing; any other error
-      # returns at once. Only the one script is checked out.
+      # returns at once. Only the one script is checked out, and from the
+      # default branch: on a pull_request run an unpinned checkout would put
+      # the PR's own copy on disk and run it as gh with the App token.
       - name: Check out the gh retry wrapper
         if: steps.guard.outputs.proceed == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           sparse-checkout: scripts/gh-retry.sh
           sparse-checkout-cone-mode: false
 
+      # Until this wrapper is on the default branch, fall back to plain gh.
       - name: Retry transient GitHub API failures
         if: steps.guard.outputs.proceed == 'true'
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/gh-retry"
-          install -m 0755 scripts/gh-retry.sh "$RUNNER_TEMP/gh-retry/gh"
-          echo "GH_RETRY_REAL=$(command -v gh)" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/gh-retry" >> "$GITHUB_PATH"
+          if [ -f scripts/gh-retry.sh ]; then
+            mkdir -p "$RUNNER_TEMP/gh-retry"
+            install -m 0755 scripts/gh-retry.sh "$RUNNER_TEMP/gh-retry/gh"
+            echo "GH_RETRY_REAL=$(command -v gh)" >> "$GITHUB_ENV"
+            echo "$RUNNER_TEMP/gh-retry" >> "$GITHUB_PATH"
+          else
+            echo "gh-retry.sh not on the default branch yet; using plain gh"
+          fi
 
       # Mints a credential scoped to this one repo, expiring with the job.
       # Same App + same action pin as derived-artifacts-regen.yml and
