@@ -1,8 +1,6 @@
 // OpenChainGraph shared canonicalizer + execution hash.
 // SINGLE SOURCE OF TRUTH for the execution_hash preimage (OCG Standard §2/§6).
-// The worker entry point imports the vendored site copy (kernels/_hash.mjs,
-// WORKER-HASH-SSOT-1); this embed/ copy backs the embedded runner, verifier and
-// export surfaces and is kept aligned with the site helper (JCS-CANON-WORKER-1).
+// The worker (mcp-apps-poc/worker.mjs) imports this file directly (WORKER-HASH-SSOT-1); there is no separate worker-local copy.
 // Runs unchanged in: browsers, Cloudflare Workers, Node 18+ (all expose
 // globalThis.crypto.subtle). Import this from BOTH the browser tool (inlined
 // at build by generate.mjs) and the Worker so the two runtimes can never drift.
@@ -22,15 +20,36 @@
 // round-trip). assertIJson() rejects those so a non-canonical value can never
 // silently produce an unstable hash.
 
-export function assertIJson(v) {
+// Structural limits. A payload deeper than MAX_DEPTH (or with more than MAX_ELEMENTS
+// values) used to blow the JS stack with a bare `RangeError: Maximum call stack size
+// exceeded` well below the worker's MAX_REQUEST_BODY_BYTES, i.e. an unbounded input
+// produced an un-attributable crash instead of a named refusal. No committed payload
+// comes near either ceiling, so nothing that hashes today starts failing.
+export const MAX_DEPTH = 512;
+export const MAX_ELEMENTS = 1_000_000;
+
+export class HashLimitError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'HashLimitError';
+  }
+}
+
+function walkIJson(v, depth, counter) {
+  if (depth > MAX_DEPTH) throw new HashLimitError(`Input nests deeper than MAX_DEPTH (${MAX_DEPTH}); cannot canonicalize for hashing.`);
+  if (++counter.n > MAX_ELEMENTS) throw new HashLimitError(`Input has more than MAX_ELEMENTS (${MAX_ELEMENTS}) values; cannot canonicalize for hashing.`);
   if (typeof v === 'number') {
     if (!Number.isFinite(v)) throw new Error(`Non-finite number (${v}) is not valid I-JSON; cannot canonicalize for hashing (RFC 8785 §3.2.2.3).`);
     if (Number.isInteger(v) && !Number.isSafeInteger(v)) throw new Error(`Integer ${v} exceeds 2^53 and is not safe I-JSON; pass it as a string (RFC 7493).`);
   } else if (Array.isArray(v)) {
-    v.forEach(assertIJson);
+    for (const el of v) walkIJson(el, depth + 1, counter);
   } else if (v && typeof v === 'object') {
-    for (const k of Object.keys(v)) assertIJson(v[k]);
+    for (const k of Object.keys(v)) walkIJson(v[k], depth + 1, counter);
   }
+}
+
+export function assertIJson(v) {
+  walkIJson(v, 1, { n: 0 });
 }
 
 // JSON.stringify semantics that the hash preimage inherits, reproduced without an
@@ -66,13 +85,17 @@ export function jcsStringify(v) {
   return s + '}';
 }
 
-// Legacy object sorter kept byte-stable for the scripts that import it; it is not
+// Legacy object sorter kept byte-stable for the kernels that import it; it is not
 // RFC 8785-complete for array-index member names, which a JavaScript engine enumerates
 // numerically; the §4 and §PPH-1 hash paths use jcsStringify.
+// The accumulator is null-prototype so that a JSON member literally named "__proto__"
+// lands as an ordinary own enumerable key in sorted position (RFC 8785 §3.2.3 knows no
+// special member names). With a `{}` accumulator that assignment set the prototype
+// instead, so the key AND its whole subtree silently vanished from the preimage.
 export const cgCanon = (v) =>
   Array.isArray(v) ? v.map(cgCanon)
   : (v && typeof v === 'object')
-    ? Object.keys(v).sort().reduce((o, k) => (o[k] = cgCanon(v[k]), o), {})
+    ? Object.keys(v).sort().reduce((o, k) => (o[k] = cgCanon(v[k]), o), Object.create(null))
     : v;
 
 // The exact string that gets hashed. Exposed for debugging / parity proofs.
@@ -83,8 +106,25 @@ export function canonicalPreimage(policy_parameters, output_payload) {
 }
 
 // Bare lowercase hex (matches worker.mjs and the browser tools). No "sha256:" prefix.
+//
+// HASH-REFUSAL-SHARED-1: returns null, never throws, when the preimage cannot be canonicalized
+// (outside I-JSON, past MAX_DEPTH / MAX_ELEMENTS, a BigInt, or any other value JSON cannot carry).
+// A kernel's buildArtifact then mints `execution_hash: null` instead of crashing, which is the
+// never-throw contract (OCG §4) without a per-kernel guard. Callers that need the reason still get
+// it from canonicalPreimage() / assertIJson(), which keep throwing their named errors, and every
+// repo script that consumes this value was null-guarded first (HASH-REFUSAL-GUARDS-SCRIPTS-1, #3248).
+// A caller comparing a recomputed hash against a claimed one must treat null as "no hash", never
+// as a match for a claimed null. Only canonicalization is caught: a WebCrypto failure still throws,
+// because it says nothing about the input.
+// Not in any kernel source digest: the RISC0 guest supplies its own _hash, so no receipt moves.
 export async function executionHash(policy_parameters, output_payload) {
-  const bytes = new TextEncoder().encode(canonicalPreimage(policy_parameters, output_payload));
+  let preimage;
+  try {
+    preimage = canonicalPreimage(policy_parameters, output_payload);
+  } catch {
+    return null;
+  }
+  const bytes = new TextEncoder().encode(preimage);
   const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
