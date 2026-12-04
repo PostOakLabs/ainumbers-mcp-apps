@@ -815,11 +815,7 @@ async function loadData(env) {
   // single utility tool — the ~48 tools a page-1-only host most needs to be told about were
   // findable by no discovery tool at all. Same tolerant-load discipline as recipes above.
   let utilityIndex = null;
-  try { utilityIndex = await (await get('mcp/utility-tool-index.json')).json(); } catch { utilityIndex = null; }
-  // FIND-TOOL-PARENT-CHAINS-1: node -> parent chains map for find_tool. Same tolerant-load
-  // discipline: a miss means every result carries parent_chains: [] and nothing else changes.
-  let nodeParentChains = null;
-  try { nodeParentChains = await (await get('mcp/node-parent-chains.json')).json(); } catch { nodeParentChains = null; }
+  try { utilityIndex = await (await get('mcp/utility-tool-index.json')).json(); } catch { utilityIndex = null; } let nodeParentChains = null; try { nodeParentChains = await (await get('mcp/node-parent-chains.json')).json(); } catch { nodeParentChains = null; } // FIND-TOOL-PARENT-CHAINS-1: tolerant, miss => parent_chains []
   // PROMPTS-WORKER-CONTEXT-1: the per-prompt tool context (P1) and the completion domains (P3),
   // both generate.mjs outputs — LOADED LAZILY, exactly like loadWidget above and for the same
   // reason. prompt-context.json is ~560KB: parsing it eagerly here would put a half-megabyte
