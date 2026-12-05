@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { buildServer, widgetGlue, stripCspMeta, HOT_TOOLS, orderToolsHotFirst, CALL_TOOL_NAME } from '../worker.mjs';
 import { PILOT } from '../pilot.mjs';
+import { lintRequired } from './lib/mcp-tool-lint.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = resolve(ROOT, 'data');
@@ -158,6 +159,22 @@ export async function precomputeDiscovery() {
   let outputSchemas = {};
   try { outputSchemas = JSON.parse(readFileSync(resolve(DATA, 'mcp', 'output-schemas.json'), 'utf8')); } catch { /* none yet */ }
   for (const t of toolsMsg.result.tools) if (outputSchemas[t.name]) t.outputSchema = outputSchemas[t.name];
+
+  // TOOL-ANNOTATIONS-AUDIT-1: fail LOUDLY instead of dropping. A tool without a title, one of the
+  // four hints or a root-object outputSchema used to fall silently out of the dispatch allowlist
+  // (fail-closed below) and ship a thinner definition; now the generate step refuses to emit.
+  // Schemas here are either the manifest projection above or the worker's minimal root-object
+  // declaration (buildServer MINIMAL_OUTPUT_SCHEMA) for tools that have no manifest output_schema.
+  {
+    const bad = toolsMsg.result.tools
+      .map((t) => ({ name: t.name, errs: lintRequired(t).filter((f) => f.level === 'error').map((f) => f.msg) }))
+      .filter((r) => r.errs.length);
+    if (bad.length) {
+      throw new Error('precompute-discovery: ' + bad.length + ' of ' + toolsMsg.result.tools.length
+        + ' tools fail required mode (title / four hints / outputSchema): '
+        + bad.slice(0, 8).map((r) => r.name + ' [' + r.errs.join('; ') + ']').join(' | '));
+    }
+  }
 
   // ── MCP-TOOLSLIST-TRIM-DESCRIBE-1 ────────────────────────────────────────────────────────────
   // (1) Capture the FULL definitions (outputSchema still attached, descriptions still original)

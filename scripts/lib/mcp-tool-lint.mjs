@@ -49,8 +49,32 @@ function lintAnnotations(a, out) {
   out.push(F('pass', "annotations present — remember these are advisory hints, never security controls; clients must not make trust decisions from an untrusted server's annotations.", 2));
 }
 
-export function lintToolDef(obj) {
+const HINT_KEYS = ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint'];
+
+// TOOL-ANNOTATIONS-AUDIT-1 `required` mode: the conventional-but-optional fields become errors.
+// A served tool must carry a title (top-level `title` or `annotations.title`), all four boolean
+// hints, and an outputSchema whose root is type:"object" with no external $ref. Separate from the
+// advisory ruleset above so the site-tool port stays logic-identical.
+export function lintRequired(obj) {
   const out = [];
+  if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) return [F('error', 'Top-level value must be a single tool-definition object.', 1)];
+  const a = (typeof obj.annotations === 'object' && obj.annotations !== null) ? obj.annotations : {};
+  if (typeof obj.title !== 'string' && typeof a.title !== 'string') out.push(F('error', 'required: missing "title".', 1));
+  else if (!(obj.title || a.title)) out.push(F('error', 'required: "title" is empty.', 1));
+  HINT_KEYS.forEach(function (k) { if (typeof a[k] !== 'boolean') out.push(F('error', 'required: annotations.' + k + ' missing or not a boolean.', 3)); });
+  const os = obj.outputSchema;
+  if (os === undefined) out.push(F('error', 'required: missing "outputSchema".', 1));
+  else if (typeof os !== 'object' || os === null || Array.isArray(os)) out.push(F('error', 'required: "outputSchema" must be a JSON Schema object.', 1));
+  else {
+    if (os.type !== 'object') out.push(F('error', 'required: "outputSchema" root must be type:"object".', 1));
+    if (/"\$ref":"https?:/i.test(JSON.stringify(os))) out.push(F('error', 'required: "outputSchema" carries an external $ref.', 4));
+  }
+  return out;
+}
+
+export function lintToolDef(obj, opts) {
+  const out = [];
+  if (opts && opts.required) out.push.apply(out, lintRequired(obj));
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) { out.push(F('error', 'Top-level value must be a single tool-definition object.', 1)); return out; }
   if (!('name' in obj)) out.push(F('error', 'Missing required "name".', 1));
   else if (typeof obj.name !== 'string' || !obj.name) out.push(F('error', '"name" must be a non-empty string.', 1));
