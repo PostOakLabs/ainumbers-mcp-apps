@@ -3,7 +3,10 @@
     "type": "object",
     "properties": {
       "domain_scores": {
-        "type": "object",
+        "type": [
+          "object",
+          "null"
+        ],
         "properties": {
           "aml_kya": {
             "type": "number"
@@ -48,8 +51,17 @@
           ]
         }
       },
+      "missing_answers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
       "total_score": {
-        "type": "number"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "verdict": {
         "type": "string"
@@ -43819,12 +43831,7 @@
       "domain_errors": {
         "type": "array",
         "items": {
-          "type": "string",
-          "enum": [
-            "INVALID_FUNDING_MECHANISM",
-            "INVALID_MARK_PRICE",
-            "INVALID_PREV_FUNDING_HASH"
-          ]
+          "type": "string"
         }
       },
       "funding_mechanism": {
@@ -43843,6 +43850,12 @@
         "type": [
           "string",
           "null"
+        ],
+        "enum": [
+          "flat",
+          "position_pays",
+          "position_receives",
+          null
         ]
       },
       "funding_rate_pct": {
@@ -43859,6 +43872,32 @@
       },
       "index_price": {
         "type": "number"
+      },
+      "input_issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "field",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "input_valid": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
       },
       "interest_rate_pct": {
         "type": "number"
@@ -43907,6 +43946,13 @@
         "type": [
           "string",
           "null"
+        ],
+        "enum": [
+          "venue-a",
+          "venue-b",
+          "venue-c",
+          "x",
+          null
         ]
       }
     },
@@ -43918,6 +43964,8 @@
       "funding_payment_direction",
       "funding_rate_pct",
       "implied_annual_funding_yield_pct",
+      "input_issues",
+      "input_valid",
       "interval_hours",
       "periods_per_year",
       "position_side",
