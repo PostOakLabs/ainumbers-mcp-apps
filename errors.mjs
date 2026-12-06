@@ -175,6 +175,14 @@ export const PROTOCOL_ERRORS = {
   'protocol.tool_not_found.zero_tools': {
     code: -32602, status: 200,
     message: (vars) => 'Tool not found: ' + vars.toolName,
+    // WEBMCP-FEEDBACK-COLLECTOR-1: nearest_names + hint are ADDITIVE (code/message/status frozen;
+    // the envelope smoke and deprecation gates read the message, never the absence of data).
+    // The hint points at the out-of-band enum-only feedback collector -- the loop's bootstrap
+    // [BF-2], the nearest_names hint pattern reused from 'protocol.tool_not_found.nearest'.
+    data: (vars) => ({
+      ...(Array.isArray(vars.nearest) && vars.nearest.length ? { nearest_names: vars.nearest } : {}),
+      hint: vars.hint,
+    }),
     retryable: false,
   },
 
@@ -299,6 +307,16 @@ export const TOOL_ERRORS = {
     code: -32603,
     message: null,
     reason: 'compute_error',
+    retryable: false,
+  },
+  // KERNEL-REFUSAL-BOUNDARY-WORKER-1: unhashable INPUT refused at the kernel-invoke boundary,
+  // before the kernel runs. Deterministic validation, so retryable:false and code -32602.
+  // The caller adds the additive top-level tool_id / execution_hash:null / hash_refusal members
+  // to structuredContent (BUILD-SPEC A1 discipline: content[].text is the registry-built message).
+  'tool.input_refused': {
+    code: -32602,
+    message: (vars) => 'Input refused before kernel execution: ' + vars.reason + ' (' + vars.detail + ').',
+    reason: 'input_refused',
     retryable: false,
   },
   // Forwarded core-builder validation message (buildSessionReceiptCore throw text).

@@ -6,6 +6,23 @@
       }
     }
   },
+  "783-emv-mpm-qr-validator": {
+    "properties": {
+      "expect": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "845-je-period-lock-gate": {
+    "properties": {
+      "soft_lock_exempt_roles": {
+        "x_null_distinct": true
+      },
+      "entries": {
+        "x_null_distinct": true
+      }
+    }
+  },
   "art-116-product-lineage-builder": {
     "properties": {
       "stages": {
@@ -285,6 +302,187 @@
             }
           }
         }
+      }
+    }
+  },
+  "art-756-sales-ote-commission-analyzer": {
+    "properties": {
+      "base_salary": {
+        "x_null_distinct": true
+      },
+      "ote": {
+        "x_null_distinct": true
+      },
+      "quota": {
+        "x_null_distinct": true
+      },
+      "attainment_pct": {
+        "x_null_distinct": true
+      },
+      "federal_tax_rate_pct": {
+        "x_null_distinct": true
+      },
+      "has_accelerator": {
+        "x_null_distinct": true
+      },
+      "accelerator_threshold_pct": {
+        "x_null_distinct": true
+      },
+      "accelerator_multiplier": {
+        "x_null_distinct": true
+      },
+      "has_draw": {
+        "x_null_distinct": true
+      },
+      "draw_monthly": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-768-medicare-plan-comparison": {
+    "properties": {
+      "bad_year_admissions": {
+        "x_null_distinct": true
+      },
+      "bad_year_length_of_stay_days": {
+        "x_null_distinct": true
+      },
+      "bad_year_charge_multiplier": {
+        "x_null_distinct": true
+      },
+      "part_b_premium_by_irmaa_tier_usd": {
+        "x_null_distinct": true
+      },
+      "part_d_irmaa_surcharge_by_tier_usd": {
+        "x_null_distinct": true
+      },
+      "part_b_deductible_usd": {
+        "x_null_distinct": true
+      },
+      "part_a_deductible_usd": {
+        "x_null_distinct": true
+      },
+      "part_a_days_61_to_90_coinsurance_usd": {
+        "x_null_distinct": true
+      },
+      "part_a_lifetime_reserve_coinsurance_usd": {
+        "x_null_distinct": true
+      },
+      "part_d_max_deductible_usd": {
+        "x_null_distinct": true
+      },
+      "part_d_out_of_pocket_cap_usd": {
+        "x_null_distinct": true
+      },
+      "plan_n_office_visit_copay_usd": {
+        "x_null_distinct": true
+      },
+      "high_deductible_plan_g_deductible_usd": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-81-allocation-affirmation-conformance": {
+    "properties": {
+      "cutoff_local": {
+        "x_null_distinct": true
+      },
+      "events": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-846-assess-pfmi-proportional": {
+    "properties": {
+      "linked_system": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-847-cashleg-window-exposure": {
+    "properties": {
+      "funding_rate_bp": {
+        "x_null_distinct": true
+      },
+      "horizon_days": {
+        "x_null_distinct": true
+      },
+      "cash_instrument": {
+        "x_null_distinct": true
+      },
+      "cash_leg_open_windows": {
+        "x_null_distinct": true
+      },
+      "rail_calendar": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-852-murabahah-ibra-settlement": {
+    "properties": {
+      "authority": {
+        "x_null_distinct": true
+      },
+      "cost_of_purchase_minor": {
+        "x_null_distinct": true
+      },
+      "cpr_bp": {
+        "x_null_distinct": true
+      },
+      "tenor_months": {
+        "x_null_distinct": true
+      },
+      "instalment_minor": {
+        "x_null_distinct": true
+      },
+      "selling_price_minor": {
+        "x_null_distinct": true
+      },
+      "selling_price_stated_minor": {
+        "x_null_distinct": true
+      },
+      "epr_periods": {
+        "x_null_distinct": true
+      },
+      "settlement_month": {
+        "x_null_distinct": true
+      },
+      "instalment_due_minor": {
+        "x_null_distinct": true
+      },
+      "early_settlement_charges": {
+        "x_null_distinct": true
+      },
+      "late_payment_minor": {
+        "x_null_distinct": true
+      },
+      "non_delivery": {
+        "x_null_distinct": true
+      },
+      "conventional_loan": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-862-recompute-book-mtm": {
+    "properties": {
+      "book_id": {
+        "x_null_distinct": true
+      },
+      "book_currency": {
+        "x_null_distinct": true
+      },
+      "minor_unit_exponent": {
+        "x_null_distinct": true
+      },
+      "as_of": {
+        "x_null_distinct": true
+      },
+      "staleness_window_seconds": {
+        "x_null_distinct": true
+      },
+      "positions": {
+        "x_null_distinct": true
       }
     }
   }

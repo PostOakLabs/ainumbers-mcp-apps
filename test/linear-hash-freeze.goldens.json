@@ -79,6 +79,10 @@
     "composite_execution_hash": "b0783e72b33678a2f6585d693d69b0a5309517d95ab92478fb489e606b66523a",
     "steps_ran": 8
   },
+  "ai-agent-incident-multi-regime": {
+    "composite_execution_hash": "9686b291be961b8864e4af1d1501261ceec613f77473d2e7620ea5ed7e65271a",
+    "steps_ran": 4
+  },
   "ai-content-disclosure-conformance": {
     "composite_execution_hash": "8d0697fe83234214a3e02d17f7153b29637e66981b32b444fc541f86d5b7c3a5",
     "steps_ran": 3
@@ -316,12 +320,16 @@
     "steps_ran": 1
   },
   "cbpr-address-lint-chain": {
-    "composite_execution_hash": "d0539c74c9c7e378cd3b808f066ac28896fde10b4b1ea6640e20f8395f4d4351",
+    "composite_execution_hash": "ea6d5a143f2044debf7e4816daacbc4576b47a3e9df9e1fefceca6ab4b376af3",
     "steps_ran": 3
   },
   "ccp-margin-monitor": {
     "composite_execution_hash": "24fd65e46763893885c229d60753dba3fb01023097376828fa66e3cfb11f3265",
     "steps_ran": 1
+  },
+  "ccp-tokenized-margin": {
+    "composite_execution_hash": "66e3a21e24905b57958e344cc24dfa43ce72e1e57bc16c0deb8d56f7d937fbaa",
+    "steps_ran": 3
   },
   "cecl-allowance-quarterly": {
     "composite_execution_hash": "961f5ca260b4180701f9707b0d3f280bce7d0ef6d6bf8bf3b0e078b8a407a123",
@@ -440,11 +448,11 @@
     "steps_ran": 1
   },
   "dora-roi-annual-cycle": {
-    "composite_execution_hash": "3217a0220d601baa71ed13e25e047fd1c6a5c5c0595ae1873d313780da406534",
+    "composite_execution_hash": "9a120e3f9ef34a90f655af7aec23c14baa9c77bba41a840883646d6182547cbe",
     "steps_ran": 1
   },
   "dora-roi-gleif-preflight-pack": {
-    "composite_execution_hash": "a3ccae941fc535ac71546e9455e9b5fe68779b2dd417ff8d9d6c7dfddcdaf807",
+    "composite_execution_hash": "0afa1a4f5c77c21e25f12867536f207e07cb360878ef3ff7d1b1bdd589bf1b92",
     "steps_ran": 4
   },
   "dw-capacity-check": {
@@ -456,7 +464,7 @@
     "steps_ran": 2
   },
   "einvoice-validation-pipeline": {
-    "composite_execution_hash": "75106a897988732f4173c763002f87763c5de537d736af0277995ca0950a0074",
+    "composite_execution_hash": "e0421e21cd4e3cce507fb14ca21aa51612a171edc55b2b19f5aeb20e355508a3",
     "steps_ran": 4
   },
   "emir-recon-cycle": {
@@ -528,7 +536,7 @@
     "steps_ran": 2
   },
   "garnishment-withholding-check": {
-    "composite_execution_hash": "573d2a3a9fb0ba87cd427cf953a6c01028eb47a143a817449227b516ff1ef583",
+    "composite_execution_hash": "2d64d2845db8f554ec438d7f9e868311edf281a539a70e62f3f351f66e952e37",
     "steps_ran": 4
   },
   "genius-listing-acceptance-pack": {
@@ -548,7 +556,7 @@
     "steps_ran": 3
   },
   "government-payment-lifecycle": {
-    "composite_execution_hash": "6b414234e48fa870a6125409e294b4627e2b7dd64df9f56409f8b0c264a2deb2",
+    "composite_execution_hash": "2c8f69ec9a34862997560eded012ff93816a87de6d215eb037fe1d74d18edfee",
     "steps_ran": 11
   },
   "government-payment-programme-assurance": {
@@ -600,7 +608,7 @@
     "steps_ran": 1
   },
   "intl-wire-iso-preflight": {
-    "composite_execution_hash": "67d363fedac0e9d12c9afbf1bf54b11e5f4b8b034d86aabe9ad473293c981d4d",
+    "composite_execution_hash": "f415e5fc7984f9c76e9d07c8e8d1189f4ab31c9760ca36a002eb181588c9f7b3",
     "steps_ran": 4
   },
   "intraday-finality-attestation": {
@@ -732,7 +740,7 @@
     "steps_ran": 1
   },
   "multilateral-netting-settlement": {
-    "composite_execution_hash": "efa6f1ebc146c66a382abaacc3603dda494d7add3ea76242d33a0fed7b0d487b",
+    "composite_execution_hash": "a0de71a367ac6917f8bf4a1e2cca528f51ce9cea4364b8cad18ff93c3ef8b61f",
     "steps_ran": 2
   },
   "muni-spending-exception-tracker-pack": {
@@ -776,7 +784,7 @@
     "steps_ran": 2
   },
   "overtime-paycheck-garnishment-check": {
-    "composite_execution_hash": "86b492a9c4561cc172b4658b6018a137e447f271698993508800a27cdc22007e",
+    "composite_execution_hash": "ae64bdaef38440e10d6d7ea63a33ebb08d453b84de212fcd911f9ece4207c0bb",
     "steps_ran": 5
   },
   "parametric-index-to-trigger-payout-check": {
@@ -788,7 +796,7 @@
     "steps_ran": 2
   },
   "paycheck-take-home-check": {
-    "composite_execution_hash": "aeec217c824cfc4a46894a436987cd8669f535416f6422226b905a545dc77e52",
+    "composite_execution_hash": "42f0c3b9e1e759c98b358d73b741778561f3b20c4f5f24cc13448375a3f59a8d",
     "steps_ran": 3
   },
   "pe-waterfall-true-up-pack": {
@@ -920,7 +928,7 @@
     "steps_ran": 3
   },
   "scorp-owner-paycheck-check": {
-    "composite_execution_hash": "fd58112f09407e94f97f5ff9d6d6236ee6f0e954d052d9543ec9507f56f381fe",
+    "composite_execution_hash": "01fd67ae340300da2f803a4a96f06ff8add8d640917a026f8e188d33fa108103",
     "steps_ran": 4
   },
   "sec16b-early-warning-pack": {
@@ -940,7 +948,7 @@
     "steps_ran": 3
   },
   "settlement-discipline-alloc-affirm": {
-    "composite_execution_hash": "a10292df3c32e7098e7e78ab1933f159b96954db9b5c7b5547df6d57e59811fa",
+    "composite_execution_hash": "38c74652aac7bd0179bb791ac0975e88ac148d71511b46d86232576d6b2be9a9",
     "steps_ran": 3
   },
   "settlement-discipline-audit-pack": {
@@ -988,7 +996,7 @@
     "steps_ran": 3
   },
   "stablecoin-examiner-pack": {
-    "composite_execution_hash": "26c035ecaa75c75e933f87a78ddd939016fa0d85c7a53da6d1b608af6a413964",
+    "composite_execution_hash": "ecec4a91c7e8a037271d354f0d342f41c792b40d086e0750c8d306e81fab96e5",
     "steps_ran": 4
   },
   "stablecoin-remittance-corridor-economics": {
@@ -1108,7 +1116,7 @@
     "steps_ran": 3
   },
   "visa-tap-agent-verification": {
-    "composite_execution_hash": "4ea646be27f9a7c5bc44b22953465ff501689edaa35c007d174213c0605ae03a",
+    "composite_execution_hash": "1dfd20ee90d6226e9597358d4ceedec12bf47a95d8ea279ca564d83276eddbfa",
     "steps_ran": 4
   },
   "vop-liability-evidence": {

@@ -147,6 +147,20 @@ jobs:
       - name: 🔗 Validate named chains
         run: node scripts/validate-chains.mjs
 
+      - name: 📮 Agent-feedback collector contract (WEBMCP-FEEDBACK-COLLECTOR-1)
+        # Drives the real worker over a local ASSETS stub: the full POST /feedback response
+        # matrix [AF-11], the two dedicated limiters (3003 per-IP, 3004 constant-key global —
+        # never the shared 3002 bucket) [AF-5], the no-PII shape of the FEEDBACK datapoint (R2),
+        # collector-derived tool_known [BF-5], the additive unknown-tool hint [BF-2], and all
+        # four R5 outcome classes incl. the escaping-soundness case [BF-1].
+        run: node scripts/test-agent-feedback.mjs
+
+      - name: 🧬 Agent-feedback schema twin byte-equality (WEBMCP-FEEDBACK-COLLECTOR-1)
+        # The vendored twin (data/mcp/agent-feedback.schema.json) must stay byte-equal to the
+        # site's published .well-known file (local site origin/main when present, else raw
+        # main). RED = re-run `node generate.mjs` and commit the refreshed twin.
+        run: node scripts/check-agent-feedback-vendor.mjs
+
       - name: 🧾 Input-attestations gate (§23)
         # SPEC.md §15 row: real rfc3161-snapshot verify (reuses the §20 rfc3161-tst verifier, no
         # second impl), real vc-2.0 Data Integrity verify, c2pa-manifest structural check, zktls
@@ -224,6 +238,14 @@ jobs:
         # documents ({"n":9007199254740992} / {"n":9007199254740993}) received the SAME
         # execution_hash on the live endpoint. A comment asserting parity is not a gate; this is.
         run: node scripts/gate-hash-ssot.mjs
+
+      - name: 🚫 A null hash never counts as a match (HASH-NULL-NEVER-MATCHES-1)
+        # The site SSOT executionHash() is moving from throwing to returning null on a preimage it
+        # cannot canonicalize (site HASH-REFUSAL-SHARED-1). A bare `recomputed === claimed` would
+        # then read null === null as a verified receipt. Runs checkrun/redline/otelspan against a
+        # null-returning hasher (plus a naive-comparison mutation control) and pins worker.mjs's
+        # kernel round-trip self-checks to hashesMatch().
+        run: node scripts/test-hash-null-never-matches.mjs
 
       - name: 🧮 I-JSON refusal on the hash surface (WORKER-HASH-SSOT-1)
         # Runtime half: over a real tools/call round-trip, verify_execution_hash and
@@ -313,7 +335,34 @@ jobs:
         # COMMITTED vendored data/chaingraph.json + bundled kernels/ match the site source, so a
         # "edited chaingraph.json but forgot to re-vendor" can never deploy a stale catalog.
         # Semantic compare (parsed-JSON / \r-normalized) — robust to line-ending + formatting noise.
-        run: SITE_REPO=_site node scripts/check-vendor-fresh.mjs
+        #
+        # WORKER-VENDOR-ON-SITE-REGEN-1: ADVISORY on a non-vendor PR that touches no vendored file
+        # (data/, kernels/, server.json) — unrelated site drift must not fail it. Still BLOCKING on
+        # master pushes and on vendor/* PRs, and on any PR that edits a vendored file.
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -uo pipefail
+          ADVISORY=false
+          if [ "$EVENT" = "pull_request" ] && [ "${HEAD_REF#vendor/}" = "$HEAD_REF" ]; then
+            git fetch --quiet --depth=1 origin "$BASE_REF"
+            # HEAD is the PR merge ref, so a two-dot diff vs base is exactly the PR's change set.
+            if CHANGED=$(git diff --name-only "origin/$BASE_REF" HEAD); then
+              if printf '%s\n' "$CHANGED" | grep -qE '^(data/|kernels/|server\.json$)'; then
+                echo "PR touches a vendored file — blocking."
+              else
+                ADVISORY=true
+              fi
+            fi
+          fi
+          SITE_REPO=_site node scripts/check-vendor-fresh.mjs && exit 0
+          if [ "$ADVISORY" = "true" ]; then
+            echo "::warning title=Vendor freshness (advisory)::vendored tree is stale vs site, but this PR touches no vendored file; the vendor refresh PR owns it."
+            exit 0
+          fi
+          exit 1
 
       - name: 🔢 utility-tools count parity vs site (MCPCOUNTS-FIX-1)
         # Compares this worker's own UTILITY_TOOL_COUNT (utility-tools.mjs, the actual
