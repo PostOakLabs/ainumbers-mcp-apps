@@ -3,7 +3,10 @@
     "type": "object",
     "properties": {
       "domain_scores": {
-        "type": "object",
+        "type": [
+          "object",
+          "null"
+        ],
         "properties": {
           "aml_kya": {
             "type": "number"
@@ -48,8 +51,17 @@
           ]
         }
       },
+      "missing_answers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
       "total_score": {
-        "type": "number"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "verdict": {
         "type": "string"
@@ -1836,8 +1848,11 @@
         "type": "string"
       },
       "currency": {
-        "description": "The document currency when a string of 16 characters or fewer",
-        "type": "string"
+        "description": "The document currency when a string of 16 characters or fewer, null when the call is refused",
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "rounding_applied": {
         "description": "The rounding rule applied to lines",
@@ -1848,16 +1863,25 @@
         "type": "boolean"
       },
       "totals_identity_ok": {
-        "description": "True when the declared breakdown entries sum to the declared total",
-        "type": "boolean"
+        "description": "True when the declared breakdown entries sum to the declared total, null when not evaluated",
+        "type": [
+          "boolean",
+          "null"
+        ]
       },
       "declared_total": {
-        "description": "The declared total entry amount in minor units",
-        "type": "integer"
+        "description": "The declared total entry amount in minor units, null when not evaluated",
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "computed_total": {
         "description": "The recomputed breakdown sum in minor units, null when not evaluated",
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "negative_total": {
         "description": "True when the declared total is negative, reported informationally per UCP issue #1025",
@@ -2341,6 +2365,376 @@
       }
     }
   },
+  "gate_je_period_lock": {
+    "type": "object",
+    "properties": {
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "decision": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "allow_exempt",
+                "refuse"
+              ]
+            },
+            "entry_id": {
+              "type": "string"
+            },
+            "exempt_role_used": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            "lock_state_at_entry": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "hard_closed",
+                "open",
+                "soft_locked",
+                null
+              ]
+            },
+            "period_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "refusal_code": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "enum": [
+                "BAD_DATE",
+                "HARD_CLOSED",
+                "MISSING_ENTERED_ON_AND_AS_OF",
+                "NO_OPEN_PERIOD_FOR_REVERSAL",
+                "NO_PERIOD_FOR_DATE",
+                "SOFT_LOCKED",
+                null
+              ]
+            },
+            "resolved_effective_date": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            "self_approval": {
+              "type": [
+                "null",
+                "boolean"
+              ],
+              "enum": [
+                false,
+                true,
+                null
+              ]
+            }
+          },
+          "required": [
+            "decision",
+            "entry_id",
+            "exempt_role_used",
+            "lock_state_at_entry",
+            "period_id",
+            "refusal_code",
+            "resolved_effective_date",
+            "self_approval"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "entry_count": {
+        "type": "number"
+      },
+      "execution_state": {
+        "type": "string",
+        "enum": [
+          "did_not_run",
+          "ran"
+        ]
+      },
+      "policy_digest": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "policy_version": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "totals_by_decision": {
+        "type": "object",
+        "properties": {
+          "allow": {
+            "type": "number"
+          },
+          "allow_exempt": {
+            "type": "number"
+          },
+          "refuse": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "allow",
+          "allow_exempt",
+          "refuse"
+        ],
+        "additionalProperties": false
+      },
+      "totals_by_period": {
+        "type": "object",
+        "properties": {
+          "FY26-01": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "FY26-02": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "FY26-03": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "FY26-12": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "FY27-01": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "FY27-01B": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "FY28-02": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "constructor": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "hasOwnProperty": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          },
+          "toString": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "number"
+              },
+              "allow_exempt": {
+                "type": "number"
+              },
+              "refuse": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allow",
+              "allow_exempt",
+              "refuse"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "PERIOD_LOCK_ENTRIES_REFUSED",
+            "PERIOD_LOCK_EXEMPT_USED",
+            "PERIOD_LOCK_POLICY_FAULT"
+          ]
+        }
+      }
+    },
+    "required": [
+      "entries",
+      "entry_count",
+      "execution_state",
+      "policy_digest",
+      "policy_version",
+      "reason",
+      "totals_by_decision",
+      "totals_by_period",
+      "warnings"
+    ],
+    "additionalProperties": false,
+    "x-derived-from": "fixture"
+  },
   "validate_ap2_mandate_chain": {
     "type": "object",
     "properties": {
@@ -2617,11 +3011,35 @@
   "classify_dora_incident": {
     "type": "object",
     "properties": {
+      "determination_code": {
+        "type": "string",
+        "enum": [
+          "major",
+          "not_major",
+          "not_evaluable",
+          "malformed"
+        ]
+      },
       "major_incident": {
         "type": "boolean"
       },
-      "determination_code": {
-        "type": "string"
+      "determination_reason_codes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "gateway": {
+        "type": "object"
+      },
+      "malicious_access_single_condition": {
+        "type": "object"
+      },
+      "other_thresholds_met_count": {
+        "type": "integer"
+      },
+      "two_other_thresholds_branch_met": {
+        "type": "boolean"
       },
       "qualifying_criteria": {
         "type": "array",
@@ -2629,43 +3047,44 @@
           "type": "string"
         }
       },
-      "reporting_clock": {
-        "type": "object",
-        "properties": {
-          "detection_datetime": {
-            "type": "string"
-          },
-          "classification_datetime": {
-            "type": "string"
-          },
-          "initial_notification_deadline": {
-            "type": "string"
-          },
-          "intermediate_report_deadline": {
-            "type": "string"
-          },
-          "final_report_deadline": {
-            "type": "string"
-          }
+      "criteria_detail": {
+        "type": "array",
+        "items": {
+          "type": "object"
         }
       },
-      "entity_type": {
+      "recurring_incident_aggregation": {
+        "type": "object"
+      },
+      "reporting_clock": {
+        "type": "object"
+      },
+      "reporting_clock_notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "malformed_inputs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "table_version": {
         "type": "string"
       },
-      "incident_type": {
+      "table_source": {
         "type": "string"
       },
-      "cross_border": {
-        "type": "boolean"
-      },
-      "third_party_ict": {
-        "type": "boolean"
-      },
-      "competent_authority_note": {
+      "note": {
         "type": "string"
       },
-      "regulatory_framework": {
-        "type": "string"
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       }
     }
   },
@@ -7078,6 +7497,18 @@
       "format_nonconformance_count": {
         "type": "integer"
       },
+      "input_valid": {
+        "type": "boolean"
+      },
+      "input_issues": {
+        "type": "array"
+      },
+      "issues": {
+        "type": "array"
+      },
+      "timezone_note": {
+        "type": "string"
+      },
       "note": {
         "type": "string"
       },
@@ -7097,6 +7528,9 @@
             "type": "string"
           },
           "rule": {
+            "type": "string"
+          },
+          "statutory_basis": {
             "type": "string"
           }
         }
@@ -11328,8 +11762,41 @@
           "number"
         ]
       },
+      "fee_as_of": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "fee_market_category": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "crypto",
+          "finance",
+          "geopolitics",
+          "other",
+          null
+        ]
+      },
       "fee_paid": {
         "type": "number"
+      },
+      "fee_regime": {
+        "type": "string",
+        "enum": [
+          "kalshi",
+          "polymarket_global",
+          "polymarket_us"
+        ]
+      },
+      "fee_rounding": {
+        "type": "string"
+      },
+      "fee_theta": {
+        "type": "string"
       },
       "half_kelly_stake": {
         "type": [
@@ -11449,8 +11916,44 @@
       "fee_a": {
         "type": "number"
       },
+      "fee_as_of": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
       "fee_b": {
         "type": "number"
+      },
+      "fee_market_category": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fee_regime_a": {
+        "type": "string",
+        "enum": [
+          "kalshi",
+          "polymarket_global",
+          "polymarket_us"
+        ]
+      },
+      "fee_regime_b": {
+        "type": "string",
+        "enum": [
+          "cme_event_legacy",
+          "kalshi"
+        ]
+      },
+      "fee_theta_a": {
+        "type": "string"
+      },
+      "fee_theta_b": {
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "gross_profit": {
         "type": "number"
@@ -11515,7 +12018,13 @@
       "consensus_gap",
       "disclaimer",
       "fee_a",
+      "fee_as_of",
       "fee_b",
+      "fee_market_category",
+      "fee_regime_a",
+      "fee_regime_b",
+      "fee_theta_a",
+      "fee_theta_b",
       "gross_profit",
       "gross_spread",
       "gross_spread_pct",
@@ -13590,34 +14099,60 @@
     "type": "object",
     "properties": {
       "cbpr_plus_deadline": {
-        "type": [
-          "string",
-          "null"
-        ]
+        "type": "null"
       },
       "cbpr_plus_deadline_status": {
         "type": "string"
       },
       "compliant": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "enum": [
+          false,
+          true,
+          null
+        ]
       },
       "disambiguation": {
         "type": "string"
       },
       "error_count": {
-        "type": "integer"
+        "type": "number"
+      },
+      "missing_required_fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "address_lines",
+            "building_number",
+            "country_subdivision",
+            "post_code",
+            "street_name",
+            "town_name"
+          ]
+        }
       },
       "pii_note": {
         "type": "string"
       },
       "readiness_pct": {
-        "type": "integer"
+        "type": "number"
       },
       "regulatory_basis": {
         "type": "string"
       },
       "structure_type": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "EMPTY",
+          "FULLY_STRUCTURED",
+          "HYBRID",
+          "MIXED_INVALID",
+          "UNSTRUCTURED"
+        ]
       },
       "table_source": {
         "type": "string"
@@ -13625,10 +14160,58 @@
       "table_version": {
         "type": "string"
       },
+      "verdict": {
+        "type": "string"
+      },
       "violations": {
-        "type": "array"
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "EMPTY_ADDRESS",
+                "INVALID_MIX",
+                "SILENT_FAIL_DUPLICATION",
+                "UNSTRUCTURED_ADDRESS"
+              ]
+            },
+            "field": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "field",
+            "message",
+            "severity"
+          ],
+          "additionalProperties": false
+        }
       }
-    }
+    },
+    "required": [
+      "regulatory_basis",
+      "table_version",
+      "cbpr_plus_deadline",
+      "cbpr_plus_deadline_status",
+      "compliant",
+      "disambiguation",
+      "error_count",
+      "pii_note",
+      "readiness_pct",
+      "structure_type",
+      "table_source",
+      "violations"
+    ],
+    "additionalProperties": false
   },
   "validate_pacs008_party_completeness": {
     "type": "object",
@@ -13921,7 +14504,10 @@
         }
       },
       "compliant": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ]
       },
       "error_count": {
         "type": "integer"
@@ -19245,7 +19831,10 @@
     "type": "object",
     "properties": {
       "compliant": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ]
       },
       "disambiguation": {
         "type": "string"
@@ -26433,48 +27022,53 @@
   "classify_dora_ict_incident_and_clock_deadlines": {
     "type": "object",
     "properties": {
-      "criteria_detail": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "article": {
-              "type": "string"
-            },
-            "criterion_id": {
-              "type": "string"
-            },
-            "met": {
-              "type": "boolean"
-            },
-            "value": {
-              "type": "string"
-            }
+      "schedule_state": {
+        "type": "string",
+        "enum": [
+          "evaluable",
+          "not_evaluable",
+          "malformed"
+        ]
+      },
+      "entity_class": {
+        "type": "string"
+      },
+      "reporting_clock": {
+        "type": "object",
+        "properties": {
+          "entity_class": {
+            "type": "string"
+          },
+          "classification_at": {
+            "type": "string"
+          },
+          "awareness_at": {
+            "type": "string"
+          },
+          "logical_date": {
+            "type": "string"
+          },
+          "bank_holiday_calendar_ref": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "object"
           }
         }
       },
-      "incident_id": {
-        "type": "string"
-      },
-      "major_incident": {
+      "tpp_aggregated_submission": {
         "type": "boolean"
       },
-      "note": {
-        "type": "string"
-      },
-      "qualifying_criteria": {
-        "type": "array"
-      },
-      "reporting_clock": {
-        "type": "string"
-      },
-      "table_source": {
+      "reporting_path_note": {
         "type": "string"
       },
       "table_version": {
         "type": "string"
       },
-      "verdict": {
+      "table_source": {
+        "type": "string"
+      },
+      "note": {
         "type": "string"
       }
     }
@@ -28757,7 +29351,10 @@
     "type": "object",
     "properties": {
       "as_of_date": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "citations": {
         "type": "object",
@@ -33400,50 +33997,11 @@
   },
   "classify_ledger_consensus_finality": {
     "type": "object",
-    "description": "Derived from the kernel's golden conformance fixtures (chaingraph/kernels/fixtures/art-527-classify-ledger-consensus-finality.fixtures.json) per CONTRACT.md §2.7 truth maintenance.",
     "properties": {
-      "settlement_model": {
-        "type": "string",
-        "enum": [
-          "deadline_bounded_inclusion",
-          "federated_bft"
-        ]
+      "as_of_ts": {
+        "type": "number"
       },
-      "outcome": {
-        "type": "string",
-        "enum": [
-          "final_success",
-          "final_failure_tec",
-          "final_never_included",
-          "expired_unprovable",
-          "final",
-          "pending"
-        ]
-      },
-      "finality_tier": {
-        "type": "string",
-        "enum": [
-          "final_success",
-          "final_failure_tec",
-          "final_never_included",
-          "expired_unprovable",
-          "final",
-          "pending"
-        ]
-      },
-      "reorg_exposure": {
-        "type": "string",
-        "enum": [
-          "none"
-        ]
-      },
-      "required_tier": {
-        "type": "string"
-      },
-      "meets_required_tier": {
-        "type": "boolean"
-      },
-      "claimed_tier": {
+      "chain_label": {
         "type": [
           "string",
           "null"
@@ -33452,22 +34010,55 @@
       "claim_verdict": {
         "type": "string",
         "enum": [
-          "claim_supported",
           "claim_overstated",
+          "claim_supported",
           "no_claim"
         ]
       },
-      "chain_label": {
+      "claimed_tier": {
         "type": [
           "string",
           "null"
+        ],
+        "enum": [
+          "final",
+          "final_never_included",
+          "final_success",
+          "notarized_pending",
+          null
         ]
       },
-      "as_of_ts": {
-        "type": "integer"
-      },
       "draft_pinned": {
-        "type": "boolean"
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "finality_tier": {
+        "type": "string"
+      },
+      "highest_validated_ledger": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "included_in_ledger": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "meets_required_tier": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "outcome": {
+        "type": "string"
       },
       "rationale": {
         "type": "array",
@@ -33475,22 +34066,14 @@
           "type": "string"
         }
       },
-      "submitted_at_ledger": {
-        "type": [
-          "integer",
-          "null"
-        ]
+      "reorg_exposure": {
+        "type": "string"
       },
-      "included_in_ledger": {
-        "type": [
-          "integer",
-          "null"
-        ]
-      },
-      "highest_validated_ledger": {
-        "type": [
-          "integer",
-          "null"
+      "required_tier": {
+        "type": "string",
+        "enum": [
+          "final",
+          "final_success"
         ]
       },
       "result_class": {
@@ -33499,19 +34082,53 @@
           "null"
         ],
         "enum": [
-          "tes",
-          "tec",
           "other",
+          "tec",
+          "tes",
           null
+        ]
+      },
+      "settlement_model": {
+        "type": "string",
+        "enum": [
+          "alpenglow",
+          "deadline_bounded_inclusion",
+          "federated_bft"
+        ]
+      },
+      "submitted_at_ledger": {
+        "type": [
+          "number",
+          "null"
         ]
       },
       "time_bounds_max": {
         "type": [
-          "integer",
-          "null"
+          "null",
+          "number"
         ]
       }
-    }
+    },
+    "required": [
+      "as_of_ts",
+      "chain_label",
+      "claim_verdict",
+      "claimed_tier",
+      "draft_pinned",
+      "finality_tier",
+      "highest_validated_ledger",
+      "included_in_ledger",
+      "meets_required_tier",
+      "outcome",
+      "rationale",
+      "reorg_exposure",
+      "required_tier",
+      "result_class",
+      "settlement_model",
+      "submitted_at_ledger",
+      "time_bounds_max"
+    ],
+    "additionalProperties": false
   },
   "compare_cross_ccp_pqd_fields": {
     "type": "object",
@@ -39729,6 +40346,20 @@
           "null"
         ]
       },
+      "signature_form": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "present": {
+            "type": "boolean"
+          },
+          "s_above_half_order": {
+            "type": "boolean"
+          }
+        }
+      },
       "disclosure": {
         "type": "string"
       }
@@ -39762,7 +40393,8 @@
         "type": "string",
         "enum": [
           "ACCEPT",
-          "REFUSE"
+          "REFUSE",
+          "REPLAY_CHECK_NOT_EVALUATED"
         ]
       }
     }
@@ -42980,6 +43612,233 @@
       }
     }
   },
+  "compute_pta_verifier": {
+    "type": "object",
+    "properties": {
+      "accounts": {
+        "type": "object",
+        "properties": {
+          "Assets:Bank": {
+            "type": "number"
+          },
+          "Assets:Cash": {
+            "type": "number"
+          },
+          "Equity:Opening": {
+            "type": "number"
+          },
+          "Expenses:Food": {
+            "type": "number"
+          },
+          "Expenses:Misc": {
+            "type": "number"
+          },
+          "Income:Salary": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "balance_assertion_failures": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "actual_cents": {
+              "type": "number"
+            },
+            "expected_cents": {
+              "type": "number"
+            },
+            "line": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "account",
+            "actual_cents",
+            "expected_cents",
+            "line"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "balance_assertions_checked": {
+        "type": "number"
+      },
+      "balanced_transaction_count": {
+        "type": "number"
+      },
+      "evidence_envelope": {
+        "type": "object",
+        "properties": {
+          "event_type": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object",
+            "properties": {
+              "balance_assertion_failure_count": {
+                "type": "number"
+              },
+              "balance_assertions_checked": {
+                "type": "number"
+              },
+              "balanced_transaction_count": {
+                "type": "number"
+              },
+              "imbalanced_count": {
+                "type": "number"
+              },
+              "transaction_count": {
+                "type": "number"
+              },
+              "unsupported_directive_count": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "balance_assertion_failure_count",
+              "balance_assertions_checked",
+              "balanced_transaction_count",
+              "imbalanced_count",
+              "transaction_count",
+              "unsupported_directive_count"
+            ],
+            "additionalProperties": false
+          },
+          "input_hash": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array"
+          },
+          "output_hash": {
+            "type": "string"
+          },
+          "result_status": {
+            "type": "string",
+            "enum": [
+              "error",
+              "success"
+            ]
+          },
+          "schema": {
+            "type": "string"
+          },
+          "source_adapter": {
+            "type": "string"
+          },
+          "unprotected": {
+            "type": "object",
+            "properties": {
+              "proofs": {
+                "type": "object",
+                "properties": {
+                  "merkle_root": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "merkle_root"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "proofs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "event_type",
+          "extensions",
+          "input_hash",
+          "links",
+          "output_hash",
+          "result_status",
+          "schema",
+          "source_adapter",
+          "unprotected"
+        ],
+        "additionalProperties": false
+      },
+      "imbalanced_transactions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "imbalance_cents": {
+              "type": "number"
+            },
+            "index": {
+              "type": "number"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "description",
+            "imbalance_cents",
+            "index",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "merkle_root": {
+        "type": "string"
+      },
+      "parsed_transaction_count": {
+        "type": "number"
+      },
+      "unsupported_directives": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "line": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "line",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "accounts",
+      "balance_assertion_failures",
+      "balance_assertions_checked",
+      "balanced_transaction_count",
+      "evidence_envelope",
+      "imbalanced_transactions",
+      "merkle_root",
+      "parsed_transaction_count",
+      "unsupported_directives"
+    ],
+    "additionalProperties": false,
+    "x-derived-from": "fixture"
+  },
   "compute_perp_funding_implied_yield": {
     "type": "object",
     "properties": {
@@ -43002,12 +43861,7 @@
       "domain_errors": {
         "type": "array",
         "items": {
-          "type": "string",
-          "enum": [
-            "INVALID_FUNDING_MECHANISM",
-            "INVALID_MARK_PRICE",
-            "INVALID_PREV_FUNDING_HASH"
-          ]
+          "type": "string"
         }
       },
       "funding_mechanism": {
@@ -43026,6 +43880,12 @@
         "type": [
           "string",
           "null"
+        ],
+        "enum": [
+          "flat",
+          "position_pays",
+          "position_receives",
+          null
         ]
       },
       "funding_rate_pct": {
@@ -43042,6 +43902,32 @@
       },
       "index_price": {
         "type": "number"
+      },
+      "input_issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "field",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "input_valid": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
       },
       "interest_rate_pct": {
         "type": "number"
@@ -43090,6 +43976,13 @@
         "type": [
           "string",
           "null"
+        ],
+        "enum": [
+          "venue-a",
+          "venue-b",
+          "venue-c",
+          "x",
+          null
         ]
       }
     },
@@ -43101,6 +43994,8 @@
       "funding_payment_direction",
       "funding_rate_pct",
       "implied_annual_funding_yield_pct",
+      "input_issues",
+      "input_valid",
       "interval_hours",
       "periods_per_year",
       "position_side",
@@ -46153,7 +47048,7 @@
   },
   "model_scorp_break_even": {
     "type": "object",
-    "description": "output_payload: verdict (SCORP_WINS when net_annual_savings >= 0), net_se_income, reasonable_salary_pct, annual_admin_cost, filing_status, owner_health_premium_annual, reasonable_w2_salary, distribution, sole_prop_se_tax, scorp_payroll_tax (full-wage FICA: SS capped at $184,500, Medicare 2.9% uncapped), se_tax_savings, net_annual_savings, five_year_savings, break_even_income (first point of the 500-step grid, null when never reached), half_se_tax_deduction and scorp_employer_tax (diagnostics), qbi_199a_income, qbi_199a_deduction_tentative (20%), qbi_199a_value_at_risk (wages at the adjudicated 19.8% effective rate), net_annual_savings_qbi_adjusted, qbi_adjusted_break_even_income, caveats (flag-mirror advisories), scope_note."
+    "description": "output_payload: verdict (SCORP_WINS when net_annual_savings >= 0), tax_year_applied, net_se_income, reasonable_salary_pct, annual_admin_cost, filing_status, owner_health_premium_annual, reasonable_w2_salary, distribution, sole_prop_se_tax, scorp_payroll_tax (full-wage FICA: SS capped at the selected year's base, $184,500 for 2026 or $192,300 for 2027, Medicare 2.9% uncapped), se_tax_savings, net_annual_savings, five_year_savings, break_even_income (first point of the 500-step grid, null when never reached), half_se_tax_deduction and scorp_employer_tax (diagnostics), qbi_199a_income, qbi_199a_deduction_tentative (20%), qbi_199a_value_at_risk (wages at the adjudicated 19.8% effective rate), net_annual_savings_qbi_adjusted, qbi_adjusted_break_even_income, caveats (flag-mirror advisories), scope_note."
   },
   "reconcile_token2022_transfer_fee": {
     "type": "object",
@@ -46902,7 +47797,320 @@
   },
   "calculate_home_office_augusta": {
     "type": "object",
-    "description": "output_payload: refusal_reason (null unless refused), echoes office_sq_ft, home_sq_ft, business_use_fraction, gross_business_income_usd, entity_type_ho, rental_days, daily_rental_rate_usd, corp_tax_rate, owner_marginal_rate, entity_type_aug; home office total_home_expenses_usd, regular_deduction_before_gross_income_cap_usd, regular_deduction_usd, simplified_deduction_before_gross_income_cap_usd, simplified_deduction_usd, simplified_method_selectable, simplified_wins_on_amounts, best_home_office_deduction_usd, best_home_office_method ('Regular'|'Simplified'), gross_income_cap_applied_to ('regular'|'both'); Augusta rule total_rental_income_usd, qualifies_280a_g_day_test, augusta_tax_free_income_usd, augusta_corp_deduction_usd, augusta_tax_benefit_usd, augusta_tax_benefit_at_owner_rate_usd; benefits home_office_tax_benefit_usd, combined_tax_benefit_usd, combined_tax_benefit_at_owner_rate_basis_usd; provenance switches{}, fallback_fields[] (objects with field, apex_fallback, raw_input), compliance_flags[], notes[]. On a refusal, output_payload carries refusal_reason 'REFUSED_NON_FINITE_INPUT', every computed field null, and compliance_flags ['ART753_INPUT_REFUSED']."
+    "description": "output_payload: refusal_reason (null unless refused), echoes office_sq_ft, home_sq_ft, business_use_fraction, gross_business_income_usd, entity_type_ho, rental_days, daily_rental_rate_usd, corp_tax_rate, owner_marginal_rate, entity_type_aug; home office total_home_expenses_usd, regular_deduction_before_gross_income_cap_usd, regular_deduction_usd, simplified_deduction_before_gross_income_cap_usd, simplified_deduction_usd, simplified_method_selectable, simplified_wins_on_amounts, best_home_office_deduction_usd, best_home_office_method ('Regular'|'Simplified'), gross_income_cap_applied_to ('regular'|'both'); Augusta rule total_rental_income_usd, qualifies_280a_g_day_test, augusta_tax_free_income_usd, augusta_corp_deduction_usd, augusta_tax_benefit_usd, augusta_tax_benefit_at_owner_rate_usd; benefits home_office_tax_benefit_usd, combined_tax_benefit_usd, combined_tax_benefit_at_owner_rate_basis_usd; provenance switches{}, fallback_fields[] (objects with field, apex_fallback, raw_input), compliance_flags[], notes[]. On a refusal (non-finite input, a wrong-typed numeric, an unlisted entity_type_ho or entity_type_aug, or a non-object input), output_payload carries a refusal_reason code, every computed field null, and compliance_flags ['ART753_INPUT_REFUSED'].",
+    "properties": {
+      "refusal_reason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null on a computed result; otherwise a refusal code (REFUSED_NON_FINITE_INPUT, REFUSED_INPUT_NOT_OBJECT, REFUSED_WRONG_TYPE_<FIELD>, REFUSED_ENTITY_TYPE_HO_NOT_ALLOWED, REFUSED_ENTITY_TYPE_AUG_NOT_ALLOWED)."
+      },
+      "office_sq_ft": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "home_sq_ft": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "business_use_fraction": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "gross_business_income_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "entity_type_ho": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "soleProp",
+          "scorp",
+          null
+        ]
+      },
+      "rental_days": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "daily_rental_rate_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "corp_tax_rate": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "owner_marginal_rate": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "entity_type_aug": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "soleProp",
+          "scorp",
+          null
+        ]
+      },
+      "total_home_expenses_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "regular_deduction_before_gross_income_cap_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "regular_deduction_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "simplified_deduction_before_gross_income_cap_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "simplified_deduction_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "simplified_method_selectable": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "simplified_wins_on_amounts": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "best_home_office_deduction_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "best_home_office_method": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "Regular",
+          "Simplified",
+          null
+        ]
+      },
+      "gross_income_cap_applied_to": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "regular",
+          "both",
+          null
+        ]
+      },
+      "total_rental_income_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "qualifies_280a_g_day_test": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "augusta_tax_free_income_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "augusta_corp_deduction_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "augusta_tax_benefit_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "augusta_tax_benefit_at_owner_rate_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "home_office_tax_benefit_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "combined_tax_benefit_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "combined_tax_benefit_at_owner_rate_basis_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "switches": {
+        "type": "object",
+        "properties": {
+          "apex_faithful_mode": {
+            "type": "boolean"
+          },
+          "gross_income_cap_applies_to_simplified_method": {
+            "type": "boolean"
+          },
+          "simplified_method_available_to_s_corp_employee": {
+            "type": "boolean"
+          },
+          "effective_cap_applied": {
+            "type": "boolean"
+          },
+          "effective_gate_applied": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "apex_faithful_mode",
+          "gross_income_cap_applies_to_simplified_method",
+          "simplified_method_available_to_s_corp_employee",
+          "effective_cap_applied",
+          "effective_gate_applied"
+        ]
+      },
+      "fallback_fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "apex_fallback": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "raw_input": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "apex_fallback",
+            "raw_input"
+          ]
+        }
+      },
+      "compliance_flags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "refusal_reason",
+      "office_sq_ft",
+      "home_sq_ft",
+      "business_use_fraction",
+      "gross_business_income_usd",
+      "entity_type_ho",
+      "rental_days",
+      "daily_rental_rate_usd",
+      "corp_tax_rate",
+      "owner_marginal_rate",
+      "entity_type_aug",
+      "total_home_expenses_usd",
+      "regular_deduction_before_gross_income_cap_usd",
+      "regular_deduction_usd",
+      "simplified_deduction_before_gross_income_cap_usd",
+      "simplified_deduction_usd",
+      "simplified_method_selectable",
+      "simplified_wins_on_amounts",
+      "best_home_office_deduction_usd",
+      "best_home_office_method",
+      "gross_income_cap_applied_to",
+      "total_rental_income_usd",
+      "qualifies_280a_g_day_test",
+      "augusta_tax_free_income_usd",
+      "augusta_corp_deduction_usd",
+      "augusta_tax_benefit_usd",
+      "augusta_tax_benefit_at_owner_rate_usd",
+      "home_office_tax_benefit_usd",
+      "combined_tax_benefit_usd",
+      "combined_tax_benefit_at_owner_rate_basis_usd",
+      "switches",
+      "fallback_fields",
+      "compliance_flags",
+      "warnings",
+      "notes"
+    ]
   },
   "calc_equity_exit_waterfall": {
     "type": "object",
@@ -47071,6 +48279,31 @@
   "analyze_sales_ote_commission": {
     "type": "object",
     "description": "output_payload: as_of, the nine echoed inputs plus has_accelerator/has_draw, base_commission_rate, variable_at_target, total_w2_at_target, after_tax_at_target, base_split_pct, variable_split_pct, risk_label, risk_rank, accelerator_insight{attainment_pct,variable,total_w2,threshold_pct,multiplier}|null, attainment_scenarios[]{attainment_pct,variable,total_w2,after_tax,vs_ote_pct,meets_or_exceeds_ote,highlighted}, draw{applies,draw_monthly,annual_draw,monthly_variable_at_target,months_to_payback,months_to_payback_rounded_1dp,payback_computable,clawback_elevated}|null, apex_zero_coercion_applied[], refusal_reason, domain_errors[], flsa_commission_basis, scope_note, constants_version."
+  },
+  "dual_career_optimizer": {
+    "type": "object",
+    "properties": {
+      "tab1": {
+        "type": "object",
+        "description": "Childcare break-even leg: totalChildcare, childcareBreakevenSalary (null when combinedTaxRate >= 100), netContribution, householdNetBothWorking, householdNetOneStops, netHouseholdGainFromBothWorking, verdicts {belowBreakEven, netPositive}."
+      },
+      "tab2": {
+        "type": "object",
+        "description": "Sabbatical leg: directIncomeLost, matchLost, opportunityCost10yr, totalTrueCost, verdicts {substantialCost}."
+      },
+      "tab3": {
+        "type": "object",
+        "description": "Relocation leg: currentHousehold, newHousehold, nominalChange, nominalPct, colAdjustedChange, colPct, breakEvenMonths (null unless Partner B takes a cut), verdicts {nominalGain, colGain, colTrap, partnerBCut, partnerBNoJob}."
+      },
+      "compliance_flags": {
+        "type": "array",
+        "description": "DIV_ZERO_GUARD appears when a guard branch engaged (taxRate >= 100, currentHousehold == 0, or destCOL == 0); Apex has no such guard and would emit Infinity/NaN."
+      },
+      "warnings": {
+        "type": "array",
+        "description": "Flag-mirror doctrine (AUTHORING-STANDARD §2.2): the same conditional flag array as compliance_flags, truthy exactly when a guard branch engaged, so payload-only readers can route on it."
+      }
+    }
   },
   "estimate_hdhp_ppo_breakeven": {
     "type": "object",
@@ -48679,6 +49912,117 @@
       }
     }
   },
+  "verify_x402_svm_outcome": {
+    "type": "object",
+    "properties": {
+      "requirements_echo": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of requirements_echo."
+      },
+      "transaction_version": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of transaction_version."
+      },
+      "instruction_summary": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of instruction_summary."
+      },
+      "recipient_atas": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of recipient_atas."
+      },
+      "matching_transfers": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of matching_transfers."
+      },
+      "net_received": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of net_received."
+      },
+      "signature_checks": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of signature_checks."
+      },
+      "verdicts": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of verdicts."
+      },
+      "clause_summary": {
+        "type": [
+          "object",
+          "array",
+          "null"
+        ],
+        "description": "See the tool page output table for the shape of clause_summary."
+      },
+      "error": {
+        "type": "string",
+        "description": "Lowercase refusal code when the input is refused."
+      },
+      "detail": {
+        "type": "string",
+        "description": "Human-readable refusal detail."
+      },
+      "domain_errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Pins and limits, restated with every output."
+      }
+    }
+  },
   "compute_modified_premium": {
     "type": "object",
     "properties": {
@@ -48777,6 +50121,108 @@
       }
     }
   },
+  "check_je_multicurrency_balance": {
+    "type": "object",
+    "properties": {
+      "execution_state": {
+        "type": "string",
+        "enum": [
+          "ran",
+          "did_not_run"
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "description": "Batch-level refusal reason when execution_state is did_not_run."
+      },
+      "basis": {
+        "type": "string",
+        "enum": [
+          "functional",
+          "per_currency"
+        ]
+      },
+      "functional_currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "tolerance_used": {
+        "type": "object",
+        "description": "The declared tolerance map actually used; default empty (0 everywhere)."
+      },
+      "entry_cap": {
+        "type": "integer"
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "entry_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "balanced",
+                "within_tolerance",
+                "imbalanced",
+                "refused"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "description": "Refusal code when status is refused."
+            },
+            "residual_minor": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "By currency on per_currency; keyed by the functional currency on functional; null when refused."
+            },
+            "tolerance_used": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "ZERO_AMOUNT_LINE"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "totals": {
+        "type": "object",
+        "properties": {
+          "balanced": {
+            "type": "integer"
+          },
+          "within_tolerance": {
+            "type": "integer"
+          },
+          "imbalanced": {
+            "type": "integer"
+          },
+          "refused": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
   "assess_gov_stablecoin_accept": {
     "type": "object",
     "properties": {
@@ -48830,6 +50276,9 @@
   "check_reserves_cover_private": {
     "type": "object",
     "properties": {
+      "as_of": {
+        "type": "string"
+      },
       "basis": {
         "type": "string"
       },
@@ -48845,13 +50294,18 @@
           false,
           true
         ]
+      },
+      "unit": {
+        "type": "string"
       }
     },
     "required": [
+      "as_of",
       "basis",
       "not_legal_advice",
       "privacy_note",
-      "reserves_cover_outstanding"
+      "reserves_cover_outstanding",
+      "unit"
     ],
     "additionalProperties": false,
     "x-derived-from": "fixture"
@@ -48963,7 +50417,31 @@
             ],
             "additionalProperties": false
           },
+          "constructor": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "additionalProperties": false
+          },
           "dev.ucp.shopping.checkout": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "toString": {
             "type": "object",
             "properties": {
               "version": {
@@ -49324,6 +50802,1327 @@
         "type": "string"
       }
     }
+  },
+  "cashleg_window_exposure": {
+    "type": "object",
+    "properties": {
+      "as_of": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "calendar_version": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "carry_cost_minor_units": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "carry_rounding": {
+        "type": "string"
+      },
+      "cash_instrument": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "fiat_bank_money",
+          "future_instrument",
+          null
+        ]
+      },
+      "crosses_weekend": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "enum": [
+          false,
+          true,
+          null
+        ]
+      },
+      "day_count": {
+        "type": "string"
+      },
+      "domain_errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "exposure_principal_seconds": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "exposure_seconds": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "funding_rate_bp": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "horizon_days": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "next_cash_window_close": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "next_cash_window_open": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "principal_minor_units": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "rail_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "fednow-service",
+          "fedwire-funds-service",
+          null
+        ]
+      },
+      "refusal_code": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "source_pin": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "token_leg_time": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "valid_input": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "verdict": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "ATOMIC_POSSIBLE",
+          "NO_WINDOW_IN_HORIZON",
+          "WINDOWED",
+          null
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "CASH_LEG_LAGS_TOKEN_LEG",
+            "EXPOSURE_CROSSES_WEEKEND",
+            "INPUT_REFUSED",
+            "NO_CASH_WINDOW_IN_HORIZON",
+            "TOKEN_LEG_AFTER_AS_OF"
+          ]
+        }
+      }
+    },
+    "required": [
+      "as_of",
+      "calendar_version",
+      "carry_cost_minor_units",
+      "carry_rounding",
+      "cash_instrument",
+      "crosses_weekend",
+      "day_count",
+      "domain_errors",
+      "exposure_principal_seconds",
+      "exposure_seconds",
+      "funding_rate_bp",
+      "horizon_days",
+      "next_cash_window_close",
+      "next_cash_window_open",
+      "principal_minor_units",
+      "rail_id",
+      "refusal_code",
+      "source_pin",
+      "token_leg_time",
+      "valid_input",
+      "verdict",
+      "warnings"
+    ],
+    "additionalProperties": false,
+    "x-derived-from": "fixture"
+  },
+  "compute_deferred_comp_457b": {
+    "type": "object",
+    "properties": {
+      "valid_input": {
+        "type": "boolean",
+        "description": "False when any input was refused; the scenarios are then null."
+      },
+      "domain_errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "One REFUSED_INPUT_* entry per violated bound."
+      },
+      "inputs": {
+        "type": "object",
+        "description": "Echo of the nine inputs exactly as given (raw, never rounded); null for a refused value."
+      },
+      "limits_used": {
+        "type": "object",
+        "description": "The declared 2026 limit constants the tier comparison used."
+      },
+      "limit_tier": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "STANDARD",
+          "AGE_50_CATCH_UP",
+          "AGE_60_TO_63_CATCH_UP",
+          "SPECIAL_CATCH_UP_RANGE",
+          null
+        ],
+        "description": "Smallest limit tier that would permit the deferral; eligibility is not tested."
+      },
+      "scenario_a": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The 457(b) path: tax saved now, balance at retirement, level annual after-tax withdrawal, total after tax and NPV, all USD at 2dp."
+      },
+      "scenario_b": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The taxable path: investable cash, gross balance, balance after gains tax, level annual withdrawal, total after tax and NPV, all USD at 2dp."
+      },
+      "advantage": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "total_usd and npv_usd (A minus B), break_even_retirement_rate_pct (4dp, clamped 0 to 100) and the verdict."
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Mirror of the conditional compliance flags."
+      },
+      "note": {
+        "type": "string"
+      }
+    }
+  },
+  "screen_shariah_equity": {
+    "type": "object",
+    "properties": {
+      "valid_input": {
+        "type": "boolean"
+      },
+      "not_a_shariah_ruling": {
+        "type": "boolean",
+        "const": true
+      },
+      "methodologies": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "verdicts": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "One verdict group per requested authority profile, keyed by profile name; null on refusal. Groups are never merged."
+      },
+      "domain_errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "purification": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "valid_input",
+      "not_a_shariah_ruling",
+      "verdicts",
+      "warnings"
+    ]
+  },
+  "compute_murabahah_ibra_settle": {
+    "type": "object",
+    "properties": {
+      "authority": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "authority_profile": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contracted_rate_bp": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "conventional_comparison": {
+        "type": [
+          "null",
+          "object"
+        ]
+      },
+      "cost_of_purchase_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "domain_errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "instalment_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "markup_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "non_delivery": {
+        "type": [
+          "null",
+          "object"
+        ]
+      },
+      "not_a_shariah_ruling": {
+        "type": "boolean"
+      },
+      "profit_rounding": {
+        "type": "string"
+      },
+      "refusal_code": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "refused_cost_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "CHARGE_LOST_PROFIT_REFUSED",
+            "CHARGE_MARKETING_REFUSED"
+          ]
+        }
+      },
+      "schedule": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "cop_payment_minor": {
+              "type": "number"
+            },
+            "deferred_profit_minor": {
+              "type": "number"
+            },
+            "epr_instalment_minor": {
+              "type": "number"
+            },
+            "epr_profit_minor": {
+              "type": "number"
+            },
+            "epr_rate_bp": {
+              "type": "number"
+            },
+            "instalment_minor": {
+              "type": "number"
+            },
+            "month": {
+              "type": "number"
+            },
+            "outstanding_cop_minor": {
+              "type": "number"
+            },
+            "outstanding_selling_price_minor": {
+              "type": "number"
+            },
+            "period_ibra_minor": {
+              "type": "number"
+            },
+            "profit_minor": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "cop_payment_minor",
+            "deferred_profit_minor",
+            "instalment_minor",
+            "month",
+            "outstanding_cop_minor",
+            "outstanding_selling_price_minor",
+            "profit_minor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "selling_price_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "selling_price_residual_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "selling_price_stated_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "settlement": {
+        "type": [
+          "null",
+          "object"
+        ]
+      },
+      "tenor_months": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "valid_input": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "variable_rate_applied": {
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "authority",
+      "authority_profile",
+      "contracted_rate_bp",
+      "conventional_comparison",
+      "cost_of_purchase_minor",
+      "domain_errors",
+      "instalment_minor",
+      "markup_minor",
+      "non_delivery",
+      "not_a_shariah_ruling",
+      "profit_rounding",
+      "refusal_code",
+      "refused_cost_types",
+      "schedule",
+      "selling_price_minor",
+      "selling_price_residual_minor",
+      "selling_price_stated_minor",
+      "settlement",
+      "tenor_months",
+      "valid_input",
+      "variable_rate_applied",
+      "warnings"
+    ],
+    "additionalProperties": false
+  },
+  "check_murabahah_tawarruq_seq": {
+    "type": "object",
+    "properties": {
+      "refused": {
+        "type": "boolean"
+      },
+      "refusal_code": {
+        "type": "string"
+      },
+      "refusal_detail": {
+        "type": "string"
+      },
+      "supported_authorities": {
+        "type": "array"
+      },
+      "structure": {
+        "type": "string"
+      },
+      "authority_profile": {
+        "type": "string"
+      },
+      "authority_note": {
+        "type": "string"
+      },
+      "not_a_shariah_ruling": {
+        "type": "boolean"
+      },
+      "step_count": {
+        "type": "number"
+      },
+      "checks": {
+        "type": "array"
+      },
+      "order_ok": {
+        "type": "boolean"
+      },
+      "rules_ok": {
+        "type": "boolean"
+      },
+      "first_failing_step": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array"
+      }
+    },
+    "required": [
+      "refused",
+      "not_a_shariah_ruling",
+      "warnings"
+    ]
+  },
+  "allocate_average_price": {
+    "type": "object",
+    "properties": {
+      "allocations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "amount_minor": {
+              "type": "number"
+            },
+            "amount_minor_pre_residual": {
+              "type": "number"
+            },
+            "shares": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "account",
+            "amount_minor",
+            "amount_minor_pre_residual",
+            "shares"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "amount_basis": {
+        "type": "string",
+        "enum": [
+          "rounded_average_dp",
+          "unrounded_average"
+        ]
+      },
+      "amount_label": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "cost",
+          "proceeds",
+          null
+        ]
+      },
+      "average_price": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "average_price_dp": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "BHD",
+          "EUR",
+          "JPY",
+          "USD",
+          null
+        ]
+      },
+      "identity_holds": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "minor_unit_exponent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "note": {
+        "type": "string"
+      },
+      "overall": {
+        "type": "string",
+        "enum": [
+          "ALLOCATION_COMPUTED",
+          "INPUT_REFUSED"
+        ]
+      },
+      "refusals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "residual_account": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "residual_handling": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "assign_largest",
+          "report_unallocated",
+          null
+        ]
+      },
+      "residual_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "rounded_average_price": {
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "side": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "buy",
+          "sell",
+          null
+        ]
+      },
+      "total_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "total_shares": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "unallocated_residual_minor": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "INPUT_REFUSED",
+            "RESIDUAL_ASSIGNED",
+            "RESIDUAL_UNALLOCATED"
+          ]
+        }
+      }
+    },
+    "required": [
+      "allocations",
+      "amount_basis",
+      "amount_label",
+      "average_price",
+      "average_price_dp",
+      "currency",
+      "identity_holds",
+      "minor_unit_exponent",
+      "note",
+      "overall",
+      "refusals",
+      "residual_account",
+      "residual_handling",
+      "residual_minor",
+      "rounded_average_price",
+      "side",
+      "total_minor",
+      "total_shares",
+      "unallocated_residual_minor",
+      "warnings"
+    ],
+    "additionalProperties": false
+  },
+  "recompute_book_mtm": {
+    "type": "object",
+    "properties": {
+      "aggregates": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "position_count": {
+            "type": "number"
+          },
+          "total_market_value_minor": {
+            "type": "number"
+          },
+          "total_cost_basis_minor": {
+            "type": "number"
+          },
+          "total_unrealised_pnl_minor": {
+            "type": "number"
+          },
+          "long_market_value_minor": {
+            "type": "number"
+          },
+          "short_market_value_minor": {
+            "type": "number"
+          },
+          "stale_market_value_minor": {
+            "type": "number"
+          },
+          "stale_position_count": {
+            "type": "number"
+          },
+          "by_level": {
+            "type": "object",
+            "properties": {
+              "L1": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "L2": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "L3": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              },
+              "not_declared": {
+                "type": "object",
+                "properties": {
+                  "position_count": {
+                    "type": "number"
+                  },
+                  "market_value_minor": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "market_value_minor",
+                  "position_count"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "L1",
+              "L2",
+              "L3",
+              "not_declared"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "by_level",
+          "long_market_value_minor",
+          "position_count",
+          "short_market_value_minor",
+          "stale_market_value_minor",
+          "stale_position_count",
+          "total_cost_basis_minor",
+          "total_market_value_minor",
+          "total_unrealised_pnl_minor"
+        ],
+        "additionalProperties": false
+      },
+      "as_of": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "book_currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "book_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "fence": {
+        "type": "string"
+      },
+      "minor_unit_exponent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "not_proven": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "positions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "position_id": {
+              "type": "string"
+            },
+            "instrument_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quantity": {
+              "type": "number"
+            },
+            "quantity_scale": {
+              "type": "number"
+            },
+            "cost_basis_minor": {
+              "type": "number"
+            },
+            "mark": {
+              "type": "object",
+              "properties": {
+                "price_minor": {
+                  "type": "number"
+                },
+                "price_scale": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "as_of": {
+                  "type": "string"
+                },
+                "source_label": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "L1",
+                    "L2",
+                    "L3",
+                    "not_declared"
+                  ]
+                },
+                "source_artifact_hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "as_of",
+                "currency",
+                "level",
+                "price_minor",
+                "price_scale",
+                "source_artifact_hash",
+                "source_label"
+              ],
+              "additionalProperties": false
+            },
+            "market_value_minor": {
+              "type": "number"
+            },
+            "unrealised_pnl_minor": {
+              "type": "number"
+            },
+            "mark_age_seconds": {
+              "type": "number"
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "not_declared"
+              ]
+            }
+          },
+          "required": [
+            "cost_basis_minor",
+            "instrument_ref",
+            "level",
+            "mark",
+            "mark_age_seconds",
+            "market_value_minor",
+            "position_id",
+            "quantity",
+            "quantity_scale",
+            "stale",
+            "unrealised_pnl_minor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "refusal": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "position_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "additionalProperties": false
+      },
+      "regulatory_framework": {
+        "type": "string"
+      },
+      "staleness_window_seconds": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "stale_positions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "BMTM_LEVEL3_PRESENT",
+            "BMTM_LEVEL_NOT_DECLARED_PRESENT",
+            "BMTM_REFUSED",
+            "BMTM_STALE_MARKS_PRESENT"
+          ]
+        }
+      }
+    },
+    "required": [
+      "aggregates",
+      "as_of",
+      "book_currency",
+      "book_id",
+      "errors",
+      "fence",
+      "minor_unit_exponent",
+      "not_proven",
+      "positions",
+      "refusal",
+      "regulatory_framework",
+      "stale_positions",
+      "staleness_window_seconds",
+      "warnings"
+    ],
+    "additionalProperties": false
+  },
+  "compute_uk_crypto_app_clock": {
+    "type": "object",
+    "properties": {
+      "refused": {
+        "type": "boolean"
+      },
+      "refusal_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "field": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "detail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "expected_regime_snapshot": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "regime_snapshot": {
+        "type": "string"
+      },
+      "window_status": {
+        "type": "string",
+        "enum": [
+          "BEFORE_WINDOW",
+          "WINDOW_OPEN",
+          "WINDOW_BOUNDARY_INDETERMINATE",
+          "WINDOW_CLOSED"
+        ]
+      },
+      "time_to_close": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "days": {
+            "type": "number"
+          },
+          "hours": {
+            "type": "number"
+          }
+        }
+      },
+      "submission_position": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "BEFORE_WINDOW_OPENED",
+          "IN_WINDOW",
+          "BOUNDARY_INDETERMINATE",
+          "AFTER_WINDOW",
+          null
+        ]
+      },
+      "provision_path": {
+        "type": "string",
+        "enum": [
+          "SAVING_PROVISION_IF_CONDITIONS_MET",
+          "TRANSITIONAL_IF_UNDETERMINED_AT_COMMENCEMENT",
+          "RUN_OFF_BEFORE_COMMENCEMENT",
+          "APPLY_IN_WINDOW_TO_PRESERVE_SAVING_PATH",
+          "NEW_ENTRANT_NO_SAVING_PATH",
+          "PRE_WINDOW_SUBMISSION_TREATMENT_NOT_DETERMINED",
+          "INDETERMINATE_AT_WINDOW_BOUNDARY",
+          "SUBMITTED_AT_OR_AFTER_COMMENCEMENT_NOT_COVERED"
+        ]
+      },
+      "restrictions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "expedition": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "registration_notes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "registration": {
+              "type": "string"
+            },
+            "converts": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "docket_records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "done": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "date",
+            "action",
+            "type",
+            "source",
+            "done"
+          ]
+        }
+      },
+      "due_soon_days": {
+        "type": "number"
+      },
+      "due_soon_days_is_default": {
+        "type": "boolean"
+      },
+      "regime_watch": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "snapshot_expired": {
+        "type": "boolean"
+      },
+      "as_of_after_commencement": {
+        "type": "boolean"
+      },
+      "gate_policy": {
+        "type": "string",
+        "enum": [
+          "review_required",
+          "auto_pass",
+          "did_not_run"
+        ]
+      },
+      "fit_read_only": {
+        "type": "boolean"
+      },
+      "not_legal_advice": {
+        "type": "boolean"
+      },
+      "not_an_authorisation_opinion": {
+        "type": "boolean"
+      },
+      "does_not_predict_fca_outcome": {
+        "type": "boolean"
+      },
+      "reliance_notice": {
+        "type": "string"
+      },
+      "caveats": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "refused",
+      "gate_policy",
+      "fit_read_only",
+      "not_legal_advice",
+      "not_an_authorisation_opinion",
+      "does_not_predict_fca_outcome",
+      "reliance_notice",
+      "warnings"
+    ]
   },
   "generate_zk_compliance_proof": {
     "type": "object",
