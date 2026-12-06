@@ -188,8 +188,8 @@
       "mcp_name": "reconcile_ucp_checkout_totals",
       "display_name": "Reconcile UCP Checkout Totals",
       "uri": "ui://ainumbers/node/825-reconcile-ucp-checkout-totals",
-      "bytes": 33887,
-      "sha256": "8f7d692fdca4213275eea8e26057f85c45444f3ac5233252c4a8cd119cf0ff31"
+      "bytes": 34137,
+      "sha256": "0c607a2b8579208054d60f107aede2b85dd8d21683487f30acc5082f1b2260cd"
     },
     {
       "tool_id": "827-agent-cred-class-matrix",
@@ -330,10 +330,10 @@
     {
       "tool_id": "art-09-dora-incident-classifier",
       "mcp_name": "classify_dora_incident",
-      "display_name": "DORA Major-Incident Reporting Threshold Classifier",
+      "display_name": "DORA Major-Incident Classifier (2024/1772 Art. 8(1) Gateway)",
       "uri": "ui://ainumbers/node/art-09-dora-incident-classifier",
-      "bytes": 86944,
-      "sha256": "84c1ba4341ede03d300f2e22a66f245b12358818305bb7e2aeef84773e6c265a"
+      "bytes": 98523,
+      "sha256": "8c33c606654370dcd62c16e4ed6595c6a936d64d683e85878026880ef015eca2"
     },
     {
       "tool_id": "art-10-amla-transaction-typology-risk-scorer",
@@ -956,32 +956,32 @@
       "mcp_name": "check_iso20022_pqc_readiness",
       "display_name": "SWIFT / ISO 20022 PQC Readiness Checker",
       "uri": "ui://ainumbers/node/art-87-iso20022-pqc-readiness-checker",
-      "bytes": 54604,
-      "sha256": "b5bfc7b720bdf32d4f1e8bfa4b2752f717ab24310d34006ac5e7f34d2f586aff"
+      "bytes": 64320,
+      "sha256": "ba2872fc05ac7c08981c12607076f4a1f42a5603e024cb16abca10499e4facc3"
     },
     {
       "tool_id": "art-88-fido-pqc-conformance-checker",
       "mcp_name": "check_fido_pqc_conformance",
       "display_name": "FIDO2 / WebAuthn PQC Conformance Checker",
       "uri": "ui://ainumbers/node/art-88-fido-pqc-conformance-checker",
-      "bytes": 52411,
-      "sha256": "e4d3e4392df20339f35a8a618d8850f315ccfd732ce0636ef6e4eca739aa5c0c"
+      "bytes": 62981,
+      "sha256": "6d38dfba9d408912912dc9158114ad85e27d9ed2e515244d14fcd74f0970f8b1"
     },
     {
       "tool_id": "art-89-blockchain-quantum-risk-classifier",
       "mcp_name": "classify_blockchain_quantum_risk",
       "display_name": "Blockchain / Stablecoin Quantum-Risk Classifier",
       "uri": "ui://ainumbers/node/art-89-blockchain-quantum-risk-classifier",
-      "bytes": 52972,
-      "sha256": "34f93c377a2c79ffb4da1d97f88e3a5043a6e72b67f5d7405b7c11b3072c3c54"
+      "bytes": 63610,
+      "sha256": "19aaea51d6ba0d5b9c1bfcaaf06ec68cc3a3d583a57be6ee53ef38065f921f81"
     },
     {
       "tool_id": "art-90-sanctions-screening-fit-diagnostic",
       "mcp_name": "run_sanctions_screening_fit",
       "display_name": "Sanctions & Export-Control Screening Fit Diagnostic",
       "uri": "ui://ainumbers/node/art-90-sanctions-screening-fit-diagnostic",
-      "bytes": 64570,
-      "sha256": "def500d05f168bb4ae1406eea466e9b29eeefc52722104692147add5ace44457"
+      "bytes": 79547,
+      "sha256": "ac09045d8f906acfcfaeddf68dc096821e32d747375d7bdd185c71268f9559a4"
     },
     {
       "tool_id": "art-91-ownership-50pct-aggregator",
@@ -996,8 +996,8 @@
       "mcp_name": "check_screening_list_coverage",
       "display_name": "Screening List-Coverage Checker",
       "uri": "ui://ainumbers/node/art-92-screening-list-coverage-checker",
-      "bytes": 57947,
-      "sha256": "51378eed969ed49a04acb8f1776afe252f0aa1628431b2656bda4bd5a68ab9c2"
+      "bytes": 64063,
+      "sha256": "1737a04b116b096d20f758bddcaea92500a64f14876638c999cf6e7cdd6a750c"
     },
     {
       "tool_id": "art-93-fuzzy-match-calibration-scorer",
@@ -1012,40 +1012,40 @@
       "mcp_name": "classify_eccn_dual_use",
       "display_name": "ECCN / Dual-Use Classifier",
       "uri": "ui://ainumbers/node/art-94-eccn-dual-use-classifier",
-      "bytes": 61061,
-      "sha256": "79630f33a3192940745e1f01a89d916a8119c93bf0b9959c78a49058eb282b93"
+      "bytes": 67184,
+      "sha256": "5f093f40986e3af2bed9ffb6f25aee97037045e2184a3d90ed43e92c2d7a72b3"
     },
     {
       "tool_id": "art-95-circumvention-diligence-assessor",
       "mcp_name": "assess_circumvention_diligence",
       "display_name": "Circumvention Diligence Assessor",
       "uri": "ui://ainumbers/node/art-95-circumvention-diligence-assessor",
-      "bytes": 61045,
-      "sha256": "afacc411d8e28bc4013fb791b3f919289ce002cfb5eefdbb1957c0ed4c55d3db"
+      "bytes": 67254,
+      "sha256": "7a60ad0c075af6fe5440f11b72b03e7d7bb2135c5b7bb5305e3aabab7aebc936"
     },
     {
       "tool_id": "art-96-no-russia-clause-pack-builder",
       "mcp_name": "build_no_russia_clause_pack",
       "display_name": "No-Russia-Clause Pack Builder",
       "uri": "ui://ainumbers/node/art-96-no-russia-clause-pack-builder",
-      "bytes": 58815,
-      "sha256": "ce53f3ee9c47c8d8daf898cdd5c81767b4d3504026a465e85b3aa32d26d82972"
+      "bytes": 65214,
+      "sha256": "80ecef544ea7fa0d1eb58769d1d03cc85fc92268fb04811845440ab3b31441fc"
     },
     {
       "tool_id": "art-97-sanctions-screening-quality-scorer",
       "mcp_name": "score_sanctions_screening_quality",
       "display_name": "Sanctions Screening-Program Quality Scorer",
       "uri": "ui://ainumbers/node/art-97-sanctions-screening-quality-scorer",
-      "bytes": 56375,
-      "sha256": "8bf5ff19bcced636e8cc7d4113fd498945cc7db57dfa91927c9e984b1b68ef22"
+      "bytes": 63395,
+      "sha256": "75638109008fb6b161b3e61863318dd9063ad4724a98359401f91a8a8cc5ff15"
     },
     {
       "tool_id": "art-98-mica-casp-fit-diagnostic",
       "mcp_name": "run_mica_casp_fit",
       "display_name": "MiCA CASP Fit Diagnostic",
       "uri": "ui://ainumbers/node/art-98-mica-casp-fit-diagnostic",
-      "bytes": 61815,
-      "sha256": "2b43f9652fb3c0fe0d29555cef620409f0bab47c4963b5aba35481397c8d885f"
+      "bytes": 75313,
+      "sha256": "dae134fb73b30c14ef587dd87fefdba391b90064cf12294249c098f3499c5468"
     },
     {
       "tool_id": "art-100-mica-casp-authorization-readiness",
@@ -1996,8 +1996,8 @@
       "mcp_name": "check_qm_points_and_fees",
       "display_name": "QM Points and Fees Test",
       "uri": "ui://ainumbers/node/art-218-qm-points-and-fees",
-      "bytes": 46401,
-      "sha256": "af585c67a4403b6c9f5e472cd710315ef6b872567cba4041348439f568733fa1"
+      "bytes": 49585,
+      "sha256": "9f3c93ee4072ab41890d0d1da12e98b8f05c9b76370a6794938509369ae8a4b4"
     },
     {
       "tool_id": "art-219-qm-apr-apor-spread",
@@ -3762,10 +3762,10 @@
     {
       "tool_id": "art-467-dora-incident-classifier",
       "mcp_name": "classify_dora_ict_incident_and_clock_deadlines",
-      "display_name": "DORA ICT Incident Classifier & Reporting Clock",
+      "display_name": "DORA Major-Incident Reporting Clock (2025/301 Art. 5 Stage Deadlines)",
       "uri": "ui://ainumbers/node/art-467-dora-incident-classifier",
-      "bytes": 84817,
-      "sha256": "0a6c4cae73b9d171d75f82749966a3c4e8fa9d59aca06e9787e86327efa3af60"
+      "bytes": 97722,
+      "sha256": "eee3ac252c357cb6b00ed517e33a976fc6a82077c3eb32d0428d9895729620cf"
     },
     {
       "tool_id": "art-470-lookback-completeness-reconciler",
@@ -4300,8 +4300,8 @@
       "mcp_name": "compute_custody_segregation_ratio",
       "display_name": "Custody Segregation Ratio",
       "uri": "ui://ainumbers/node/art-538-custody-segregation-ratio",
-      "bytes": 43866,
-      "sha256": "a2d36cee6e4721a7b5c345f7541a8a5ef0f6f514c8bbe586c7d96cda38e8677d"
+      "bytes": 43919,
+      "sha256": "bc033b73fd626b5f8c0a56e93cafa9fda981c839677b3034c50a2e6de4ed6c75"
     },
     {
       "tool_id": "art-539-asset-liability-coverage",
@@ -4316,8 +4316,8 @@
       "mcp_name": "compute_por_liabilities_composite",
       "display_name": "PoR Liabilities Composer",
       "uri": "ui://ainumbers/node/art-540-por-liabilities-composer",
-      "bytes": 41172,
-      "sha256": "2ac1b172feb83c6cee0658d07da697eebd7f7b33aefa0c8eb3be47d7afb5386c"
+      "bytes": 41295,
+      "sha256": "fc6b1e1616fbf1262505b9bcb1a5981778deeef664e7806b5216fa80809c3c47"
     },
     {
       "tool_id": "art-541-best-execution-recompute",
@@ -5125,7 +5125,7 @@
       "display_name": "X402 Permit2 Evidence Recomputer",
       "uri": "ui://ainumbers/node/art-699-x402-permit2-evidence-recomputer",
       "bytes": 136397,
-      "sha256": "dae13437ea50ed60fa4a300e64d4a3e04f57240b50e51cba6270ae9fd0847b49"
+      "sha256": "2b0665798298f9956f12b572542a54d2522ae9b0f3e2f4af5aabfc2d09c9537a"
     },
     {
       "tool_id": "art-700-authorization-payload-linter",
@@ -5244,8 +5244,8 @@
       "mcp_name": "reconcile_token2022_transfer_fee",
       "display_name": "Token-2022 Transfer-Fee Payment Reconciler",
       "uri": "ui://ainumbers/node/art-715-token2022-transfer-fee-reconciler",
-      "bytes": 91940,
-      "sha256": "fbf85b30e2f47e1635b8012754d65cbb640852f40070a765dcacd80d2c47591f"
+      "bytes": 92611,
+      "sha256": "3c5be695e9fc24c7609622f11b571fc59dca8f4b1ebac0e675006d967b6ad58b"
     },
     {
       "tool_id": "art-734-force-placed-insurance-checker",
@@ -5742,6 +5742,14 @@
       "uri": "ui://ainumbers/node/art-862-recompute-book-mtm",
       "bytes": 61029,
       "sha256": "84222f30d4524d7a71ef4e216688254b84fdfbd0cdd1fe230108a2ff4808e884"
+    },
+    {
+      "tool_id": "art-864-uk-crypto-application-clock",
+      "mcp_name": "compute_uk_crypto_app_clock",
+      "display_name": "UK Crypto Application Clock",
+      "uri": "ui://ainumbers/node/art-864-uk-crypto-application-clock",
+      "bytes": 59018,
+      "sha256": "693cf8a82959f8803f3578be669cd697263d59058471c12a0810d6bbd15aea1e"
     },
     {
       "tool_id": "cry-01-zk-compliance-proof-generator",

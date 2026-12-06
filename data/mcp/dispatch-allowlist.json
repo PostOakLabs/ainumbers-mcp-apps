@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/precompute-discovery.mjs (MCP-REACH-DISPATCH-1 D1)",
   "rule": "annotations.readOnlyHint === true && annotations.openWorldHint === false, minus call_tool; a tool missing either annotation is excluded (fail closed)",
-  "tool_count": 830,
+  "tool_count": 831,
   "excluded_count": 10,
   "excluded": [
     "anchor_stamp",
@@ -403,6 +403,7 @@
     "compute_stress_test_scenarios",
     "compute_tempo_mainnet_fee_capacity",
     "compute_trid_tolerance_cure",
+    "compute_uk_crypto_app_clock",
     "compute_va_funding_fee_residual",
     "compute_var_backtest_traffic_light",
     "compute_verify_receipt",

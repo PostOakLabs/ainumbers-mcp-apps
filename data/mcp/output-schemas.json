@@ -3011,11 +3011,35 @@
   "classify_dora_incident": {
     "type": "object",
     "properties": {
+      "determination_code": {
+        "type": "string",
+        "enum": [
+          "major",
+          "not_major",
+          "not_evaluable",
+          "malformed"
+        ]
+      },
       "major_incident": {
         "type": "boolean"
       },
-      "determination_code": {
-        "type": "string"
+      "determination_reason_codes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "gateway": {
+        "type": "object"
+      },
+      "malicious_access_single_condition": {
+        "type": "object"
+      },
+      "other_thresholds_met_count": {
+        "type": "integer"
+      },
+      "two_other_thresholds_branch_met": {
+        "type": "boolean"
       },
       "qualifying_criteria": {
         "type": "array",
@@ -3023,43 +3047,44 @@
           "type": "string"
         }
       },
-      "reporting_clock": {
-        "type": "object",
-        "properties": {
-          "detection_datetime": {
-            "type": "string"
-          },
-          "classification_datetime": {
-            "type": "string"
-          },
-          "initial_notification_deadline": {
-            "type": "string"
-          },
-          "intermediate_report_deadline": {
-            "type": "string"
-          },
-          "final_report_deadline": {
-            "type": "string"
-          }
+      "criteria_detail": {
+        "type": "array",
+        "items": {
+          "type": "object"
         }
       },
-      "entity_type": {
+      "recurring_incident_aggregation": {
+        "type": "object"
+      },
+      "reporting_clock": {
+        "type": "object"
+      },
+      "reporting_clock_notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "malformed_inputs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "table_version": {
         "type": "string"
       },
-      "incident_type": {
+      "table_source": {
         "type": "string"
       },
-      "cross_border": {
-        "type": "boolean"
-      },
-      "third_party_ict": {
-        "type": "boolean"
-      },
-      "competent_authority_note": {
+      "note": {
         "type": "string"
       },
-      "regulatory_framework": {
-        "type": "string"
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       }
     }
   },
@@ -26997,48 +27022,53 @@
   "classify_dora_ict_incident_and_clock_deadlines": {
     "type": "object",
     "properties": {
-      "criteria_detail": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "article": {
-              "type": "string"
-            },
-            "criterion_id": {
-              "type": "string"
-            },
-            "met": {
-              "type": "boolean"
-            },
-            "value": {
-              "type": "string"
-            }
+      "schedule_state": {
+        "type": "string",
+        "enum": [
+          "evaluable",
+          "not_evaluable",
+          "malformed"
+        ]
+      },
+      "entity_class": {
+        "type": "string"
+      },
+      "reporting_clock": {
+        "type": "object",
+        "properties": {
+          "entity_class": {
+            "type": "string"
+          },
+          "classification_at": {
+            "type": "string"
+          },
+          "awareness_at": {
+            "type": "string"
+          },
+          "logical_date": {
+            "type": "string"
+          },
+          "bank_holiday_calendar_ref": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "object"
           }
         }
       },
-      "incident_id": {
-        "type": "string"
-      },
-      "major_incident": {
+      "tpp_aggregated_submission": {
         "type": "boolean"
       },
-      "note": {
-        "type": "string"
-      },
-      "qualifying_criteria": {
-        "type": "array"
-      },
-      "reporting_clock": {
-        "type": "string"
-      },
-      "table_source": {
+      "reporting_path_note": {
         "type": "string"
       },
       "table_version": {
         "type": "string"
       },
-      "verdict": {
+      "table_source": {
+        "type": "string"
+      },
+      "note": {
         "type": "string"
       }
     }
@@ -51878,6 +51908,221 @@
       "warnings"
     ],
     "additionalProperties": false
+  },
+  "compute_uk_crypto_app_clock": {
+    "type": "object",
+    "properties": {
+      "refused": {
+        "type": "boolean"
+      },
+      "refusal_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "field": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "detail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "expected_regime_snapshot": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "regime_snapshot": {
+        "type": "string"
+      },
+      "window_status": {
+        "type": "string",
+        "enum": [
+          "BEFORE_WINDOW",
+          "WINDOW_OPEN",
+          "WINDOW_BOUNDARY_INDETERMINATE",
+          "WINDOW_CLOSED"
+        ]
+      },
+      "time_to_close": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "days": {
+            "type": "number"
+          },
+          "hours": {
+            "type": "number"
+          }
+        }
+      },
+      "submission_position": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "BEFORE_WINDOW_OPENED",
+          "IN_WINDOW",
+          "BOUNDARY_INDETERMINATE",
+          "AFTER_WINDOW",
+          null
+        ]
+      },
+      "provision_path": {
+        "type": "string",
+        "enum": [
+          "SAVING_PROVISION_IF_CONDITIONS_MET",
+          "TRANSITIONAL_IF_UNDETERMINED_AT_COMMENCEMENT",
+          "RUN_OFF_BEFORE_COMMENCEMENT",
+          "APPLY_IN_WINDOW_TO_PRESERVE_SAVING_PATH",
+          "NEW_ENTRANT_NO_SAVING_PATH",
+          "PRE_WINDOW_SUBMISSION_TREATMENT_NOT_DETERMINED",
+          "INDETERMINATE_AT_WINDOW_BOUNDARY",
+          "SUBMITTED_AT_OR_AFTER_COMMENCEMENT_NOT_COVERED"
+        ]
+      },
+      "restrictions": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "expedition": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "registration_notes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "registration": {
+              "type": "string"
+            },
+            "converts": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "docket_records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "done": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "date",
+            "action",
+            "type",
+            "source",
+            "done"
+          ]
+        }
+      },
+      "due_soon_days": {
+        "type": "number"
+      },
+      "due_soon_days_is_default": {
+        "type": "boolean"
+      },
+      "regime_watch": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "snapshot_expired": {
+        "type": "boolean"
+      },
+      "as_of_after_commencement": {
+        "type": "boolean"
+      },
+      "gate_policy": {
+        "type": "string",
+        "enum": [
+          "review_required",
+          "auto_pass",
+          "did_not_run"
+        ]
+      },
+      "fit_read_only": {
+        "type": "boolean"
+      },
+      "not_legal_advice": {
+        "type": "boolean"
+      },
+      "not_an_authorisation_opinion": {
+        "type": "boolean"
+      },
+      "does_not_predict_fca_outcome": {
+        "type": "boolean"
+      },
+      "reliance_notice": {
+        "type": "string"
+      },
+      "caveats": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "refused",
+      "gate_policy",
+      "fit_read_only",
+      "not_legal_advice",
+      "not_an_authorisation_opinion",
+      "does_not_predict_fca_outcome",
+      "reliance_notice",
+      "warnings"
+    ]
   },
   "generate_zk_compliance_proof": {
     "type": "object",
