@@ -12,4 +12,4 @@ Email **security@postoaklabs.com**. The full vulnerability-disclosure program, s
 
 ## Supported versions
 
-The `main` branch is the supported line; production deploys from it through GitHub Actions only.
+The `master` branch is the supported line; production deploys from it through GitHub Actions only.
