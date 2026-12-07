@@ -161,7 +161,7 @@ const TWIN_A = { ...SCHEDULE };
 const TWIN_B = { ...SCHEDULE, periods_per_year: null };
 
 // Captured from origin/master BEFORE this change (see PR body); must never move for clean input.
-const PINNED_CLEAN_HASH = 'PIN-ME';
+const PINNED_CLEAN_HASH = 'ca6aff0f021df1024097142a5247c2bc4a7bd82cdb2e1bf19fd5481f08814f4e';
 
 function loadDataFromDisk() {
   const get = (p) => readFileSync(resolve(DATA, p), 'utf8');
@@ -260,32 +260,51 @@ function assertForbiddenKeyRefusal(result, keyName) {
   assert.equal(body.execution_hash, undefined, 'no receipt minted');
 }
 
-test('(a) per-node tool: policy_parameters with own "__proto__" is refused, no receipt', async () => {
+// The MCP SDK's zod schema layer (z.record) already DROPS an own "__proto__" key before the
+// handler runs (measured: Object.getOwnPropertyNames after parse lacks it), so over the transport
+// that key is never honoured or hidden: the receipt equals the clean one. "constructor" and nested
+// "prototype" DO survive zod and reach the handler, where findForbiddenKey refuses them. The
+// handler guard stays as defence in depth for any path that skips zod (embed / direct calls).
+test('(a) per-node tool: own "__proto__" never reaches the kernel; "constructor"/nested "prototype" refused', async () => {
   await withCallTool(ART215_MCP_NAME, async (callTool) => {
-    const pp = JSON.parse('{"__proto__":{"notional_usd":50000000}}');
-    assertForbiddenKeyRefusal(await callTool.raw(ART215_MCP_NAME, { policy_parameters: pp }), '__proto__');
+    const hidden = JSON.parse('{"__proto__":{"notional_usd":50000000}}');
+    const res = await callTool.raw(ART215_MCP_NAME, { policy_parameters: { ...SCHEDULE, ...hidden } });
+    if (res.isError) assertForbiddenKeyRefusal(res, '__proto__');
+    else {
+      const art = JSON.parse(res.content[0].text);
+      assert.equal(art.execution_hash, PINNED_CLEAN_HASH, 'dropped key must not change the receipt');
+      assert.ok(!JSON.stringify(art.policy_parameters).includes('50000000'));
+    }
+    assertForbiddenKeyRefusal(await callTool.raw(ART215_MCP_NAME,
+      { policy_parameters: JSON.parse('{"constructor":{"x":1}}') }), 'constructor');
+    assertForbiddenKeyRefusal(await callTool.raw(ART215_MCP_NAME,
+      { policy_parameters: JSON.parse('{"a":{"prototype":{"x":1}}}') }), 'a.prototype');
   });
 });
 
-test('(a) emit_chaingraph_artifact Mode 4: policy_parameters with own "__proto__" is refused, no receipt', async () => {
+test('(a) emit_chaingraph_artifact Mode 4: "constructor"/nested "prototype" in policy_parameters refused, no receipt', async () => {
   await withCallTool('emit_chaingraph_artifact', async (callTool) => {
-    const pp = JSON.parse('{"__proto__":{"notional_usd":50000000}}');
-    assertForbiddenKeyRefusal(
-      await callTool.raw('emit_chaingraph_artifact', { tool_id: ART215_TOOL_ID, policy_parameters: pp }), '__proto__');
+    for (const [json, key] of [['{"constructor":{"x":1}}', 'constructor'], ['{"a":{"prototype":{"x":1}}}', 'a.prototype']]) {
+      assertForbiddenKeyRefusal(await callTool.raw('emit_chaingraph_artifact',
+        { tool_id: ART215_TOOL_ID, policy_parameters: JSON.parse(json) }), key);
+    }
   });
 });
 
-test('(b) run_chain per-step inputs: __proto__, constructor and nested prototype are refused', async () => {
+test('(b) run_chain per-step inputs: "constructor" and nested "prototype" refused; "__proto__" never honoured', async () => {
   await withCallTool('run_chain', async (callTool) => {
     const chain = 'agent-commerce-conformance';
     const cases = [
-      ['{"' + ART215_TOOL_ID + '":{"__proto__":{"notional_usd":50000000}}}', '__proto__'],
       ['{"' + ART215_TOOL_ID + '":{"constructor":{"x":1}}}', 'constructor'],
-      ['{"' + ART215_TOOL_ID + '":{"a":{"prototype":{"x":1}}}}', 'prototype'],
+      ['{"' + ART215_TOOL_ID + '":{"a":{"prototype":{"x":1}}}}', 'a.prototype'],
     ];
     for (const [json, key] of cases) {
       assertForbiddenKeyRefusal(await callTool.raw('run_chain', { chain, inputs: JSON.parse(json) }), key);
     }
+    const res = await callTool.raw('run_chain',
+      { chain, inputs: { [ART215_TOOL_ID]: JSON.parse('{"__proto__":{"notional_usd":50000000}}') } });
+    if (res.isError) assertForbiddenKeyRefusal(res, '__proto__');
+    else assert.ok(!res.content[0].text.includes('50000000'), 'dropped key must not surface in the receipt');
   });
 });
 
