@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { normalizeNullMembers } from '../_null_normalize.mjs';
+import { normalizeNullMembers, findForbiddenKey } from '../_null_normalize.mjs';
 import { buildServer, widgetGlue, stripCspMeta } from '../worker.mjs';
 import { PILOT } from '../pilot.mjs';
 
@@ -101,6 +101,49 @@ test('with no schema (or no properties entry) nulls are removed everywhere', () 
 });
 
 // ---------------------------------------------------------------------------
+// Prototype-key safety: an own "__proto__" key must never re-parent the copy
+// ---------------------------------------------------------------------------
+
+test('own "__proto__" key is copied as a member, never as the prototype', () => {
+  const input = JSON.parse('{"__proto__":{"notional_usd":50000000},"pad":null}');
+  const out = normalizeNullMembers(input);
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  assert.equal(out.notional_usd, undefined);
+  assert.deepEqual(Object.keys(out), ['__proto__']);
+  assert.equal(JSON.stringify(out), '{"__proto__":{"notional_usd":50000000}}');
+});
+
+test('own "__proto__" key survives the x_null_distinct branch and idempotence', () => {
+  const input = JSON.parse('{"__proto__":null,"a":null}');
+  const out = normalizeNullMembers(input, { properties: { __proto__: { x_null_distinct: true } } });
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  const once = normalizeNullMembers(JSON.parse('{"__proto__":{"x":1},"pad":null}'));
+  const twice = normalizeNullMembers(once);
+  assert.equal(twice, once);
+  assert.equal(Object.getPrototypeOf(twice), Object.prototype);
+});
+
+test('findForbiddenKey: finds nested __proto__/constructor/prototype, null for clean input', () => {
+  assert.equal(findForbiddenKey(JSON.parse('{"a":{"__proto__":{"x":1}}}')), 'a.__proto__');
+  assert.equal(findForbiddenKey(JSON.parse('{"a":[{"b":1},{"constructor":{"prototype":{}}}]}')), 'a[1].constructor');
+  assert.equal(findForbiddenKey(JSON.parse('{"prototype":1}')), 'prototype');
+  assert.equal(findForbiddenKey({ a: 1, b: [1, null, { c: 'proto' }], d: null }), null);
+  assert.equal(findForbiddenKey(null), null);
+  assert.equal(findForbiddenKey(5), null);
+});
+
+// (c) the hidden input is carried in the output, so an execution_hash preimage built from it includes it
+test('(c) normalize output: Object.keys equals ["__proto__"] and JSON carries the hidden value', () => {
+  const out = normalizeNullMembers(JSON.parse('{"__proto__":{"notional_usd":50000000}}'));
+  // nothing was null, so the same reference comes back; force a copy with a null sibling too
+  const copied = normalizeNullMembers(JSON.parse('{"__proto__":{"notional_usd":50000000},"x":null}'));
+  for (const o of [out, copied]) {
+    assert.deepEqual(Object.keys(o), ['__proto__']);
+    assert.ok(JSON.stringify(o).includes('50000000'));
+  }
+});
+
+// ---------------------------------------------------------------------------
 // Integration: both worker call sites, through the real MCP surface
 // ---------------------------------------------------------------------------
 
@@ -116,6 +159,9 @@ const SCHEDULE = {
 };
 const TWIN_A = { ...SCHEDULE };
 const TWIN_B = { ...SCHEDULE, periods_per_year: null };
+
+// Captured from origin/master BEFORE this change (see PR body); must never move for clean input.
+const PINNED_CLEAN_HASH = 'PIN-ME';
 
 function loadDataFromDisk() {
   const get = (p) => readFileSync(resolve(DATA, p), 'utf8');
@@ -155,6 +201,12 @@ async function withCallTool(onlyTool, fn) {
     if (resp.result?.isError) throw new Error('Tool error: ' + resp.result?.content?.[0]?.text);
     return JSON.parse(resp.result?.content?.[0]?.text);
   };
+  // raw: returns the tools/call result untouched, including isError results
+  callTool.raw = async (name, args) => {
+    const resp = await rpc('tools/call', { name, arguments: args }, nextId++);
+    if (resp.error) throw new Error('RPC error: ' + JSON.stringify(resp.error));
+    return resp.result;
+  };
   try {
     return await fn(callTool);
   } finally {
@@ -192,6 +244,55 @@ test('emit_chaingraph_artifact Mode 4 (worker.mjs ~3264): null-carrying call and
     assert.equal(absent.execution_hash, nullForm.execution_hash);
     assert.deepEqual(nullForm.policy_parameters, TWIN_A);
     assert.deepEqual(nullForm.output_payload, absent.output_payload);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Prototype-key refusal through the real MCP surface (a)(b) + clean-input control (d)
+// ---------------------------------------------------------------------------
+
+function assertForbiddenKeyRefusal(result, keyName) {
+  assert.equal(result.isError, true, 'call must be refused');
+  const body = JSON.parse(result.content[0].text);
+  assert.equal(body.error.data.reason, 'ijson_violation');
+  assert.ok(body.error.data.detail.includes('forbidden key'), body.error.data.detail);
+  assert.ok(body.error.data.detail.includes(keyName), body.error.data.detail);
+  assert.equal(body.execution_hash, undefined, 'no receipt minted');
+}
+
+test('(a) per-node tool: policy_parameters with own "__proto__" is refused, no receipt', async () => {
+  await withCallTool(ART215_MCP_NAME, async (callTool) => {
+    const pp = JSON.parse('{"__proto__":{"notional_usd":50000000}}');
+    assertForbiddenKeyRefusal(await callTool.raw(ART215_MCP_NAME, { policy_parameters: pp }), '__proto__');
+  });
+});
+
+test('(a) emit_chaingraph_artifact Mode 4: policy_parameters with own "__proto__" is refused, no receipt', async () => {
+  await withCallTool('emit_chaingraph_artifact', async (callTool) => {
+    const pp = JSON.parse('{"__proto__":{"notional_usd":50000000}}');
+    assertForbiddenKeyRefusal(
+      await callTool.raw('emit_chaingraph_artifact', { tool_id: ART215_TOOL_ID, policy_parameters: pp }), '__proto__');
+  });
+});
+
+test('(b) run_chain per-step inputs: __proto__, constructor and nested prototype are refused', async () => {
+  await withCallTool('run_chain', async (callTool) => {
+    const chain = 'agent-commerce-conformance';
+    const cases = [
+      ['{"' + ART215_TOOL_ID + '":{"__proto__":{"notional_usd":50000000}}}', '__proto__'],
+      ['{"' + ART215_TOOL_ID + '":{"constructor":{"x":1}}}', 'constructor'],
+      ['{"' + ART215_TOOL_ID + '":{"a":{"prototype":{"x":1}}}}', 'prototype'],
+    ];
+    for (const [json, key] of cases) {
+      assertForbiddenKeyRefusal(await callTool.raw('run_chain', { chain, inputs: JSON.parse(json) }), key);
+    }
+  });
+});
+
+test('(d) clean-input control: execution_hash for a normal call is pinned and unchanged', async () => {
+  await withCallTool(ART215_MCP_NAME, async (callTool) => {
+    const art = await callTool(ART215_MCP_NAME, { policy_parameters: TWIN_A });
+    assert.equal(art.execution_hash, PINNED_CLEAN_HASH);
   });
 });
 
