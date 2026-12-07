@@ -15,6 +15,16 @@ import { toReqRes, toFetchResponse } from 'fetch-to-node';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { z } from 'zod';
 import { PILOT } from './pilot.mjs';
+// Counts SSOT (generate.mjs writes data/counts.json): the tool total in SERVER_INSTRUCTIONS
+// derives from it, so the served prose can never drift from the catalog the tools/list gate
+// cross-checks. Hand-typed totals went stale here — the same class MCPCOUNTS-DRIFT-CAUSE
+// -2026-07-25 documented for utility counts.
+import counts from './data/counts.json' with { type: 'json' };
+// WEBMCP-FEEDBACK-COLLECTOR-1: the vendored agent-feedback schema twin (generate.mjs copies it
+// byte-for-byte from the site's published .well-known file; scripts/check-agent-feedback-vendor.mjs
+// asserts the byte equality in CI). The /feedback route validates against THESE bytes, so the
+// schema agents read and the schema the collector enforces can never drift apart.
+import AGENT_FEEDBACK_SCHEMA from './data/mcp/agent-feedback.schema.json' with { type: 'json' };
 import { getKernel } from './kernels/index.mjs';
 import { evaluateGate as gvEvaluateGate, stepId as gvStepId, isEscalationTarget, isTerminalTarget } from './kernels/_gateval.mjs';
 import { isConformantEvidence as haIsConformantEvidence, evaluateHaGate } from './kernels/_hagate.mjs';
@@ -24,16 +34,18 @@ import { verifyProofs, didKeyToPublicKey } from './embed/lib/_proof.mjs';
 import { issueVc, issueSdJwt, presentSdJwtTool } from './credwork.mjs';
 import { validateDefinition as checklistValidateDefinition, definitionDigest as checklistDefinitionDigest, buildStepReceipt as checklistBuildStepReceipt, verifyRun as checklistVerifyRun } from './checkrun.mjs';
 import { recordChainRunAsLinks } from './intoto.mjs';
-import { validateOtlpTrace, generateSpanReceiptBundle, verifySpanReceiptBundle, chainRunToOtlpTrace } from './otelspan.mjs';
+import { validateOtlpTrace, generateSpanReceiptBundle, verifySpanReceiptBundle, chainRunToOtlpTrace, parseW3cTraceparent } from './otelspan.mjs';
 import { registerExportArtifact } from './exporters/index.mjs';
 import { UTILITY_TOOL_NAMES } from './utility-tools.mjs';
 // ERROR-REGISTRY-REQUEST-ID-SPEC (row AICONTRACT-PART-B-1): the SINGLE CONSTRUCTION SITE for
 // JSON-RPC error responses — stable string names over the frozen wire codes, plus the additive
 // per-request `request_id` envelope member. scripts/gate-error-registry.mjs enforces that no
 // inline error construction appears outside errors.mjs (or the frozen dev-server baseline).
-import { mintRequestId, protocolErrorResponse, TOOL_ERRORS } from './errors.mjs';
+import { mintRequestId, protocolErrorResponse, toolDomainErrorResult, toolErrorResult, TOOL_ERRORS } from './errors.mjs';
 import { assertIJson, executionHash as sharedExecutionHash, policyParametersHash as sharedPolicyParametersHash, jcsStringify } from './kernels/_hash.mjs';
+import { hashesMatch } from './hash-match.mjs';
 import { normalizeNullMembers } from './_null_normalize.mjs';
+import { invokeKernel } from './kernel-invoke.mjs';
 import { verifyRfc3161, extractMessageImprintHex, FREETSA_ROOT_PEM } from './kernels/_rfc3161.mjs';
 import { compute as c2paCompute } from './kernels/art-123-c2pa-manifest-validator.kernel.mjs';
 import { dueForRenewal, verifyAllBindings } from './_blta.mjs';
@@ -708,6 +720,13 @@ await app.connect();
 // sandboxed widget iframe it would fight the inline glue. The host enforces its own CSP -- strip ours.
 const stripCspMeta = (html) => html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\s*/i, '');
 
+// MCP-WORKER-1102-LIMITS-1: the ONLY tools whose registration or handler reads `searchIndex`
+// (find_chain / find_tool BM25, describe_tool's nearest-name fallback). A single-tool tools/call
+// for any other name skips the lazy search-index load. ⛔ A new reader of `searchIndex` inside
+// buildServer MUST be added here, or its single-tool call sees null (check-worker-invariants.mjs
+// counts the readers against this set).
+const SEARCH_INDEX_TOOLS = new Set(['find_chain', 'find_tool', 'describe_tool']);
+
 // Module-scope cache: assets are immutable per deploy, so load once per isolate.
 let dataCache = null;
 async function loadData(env) {
@@ -722,6 +741,22 @@ async function loadData(env) {
   for (const slug of PILOT) {
     manifests[slug] = await (await get('manifests/' + slug + '.manifest.json')).json();
   }
+  // WORKER-NULLPARITY-LIVE-FEED-1: the per-tool x_null_distinct exemption registry — generate.mjs's
+  // projection of every site manifests/<tool_id>.manifest.json that declares one, shaped directly for
+  // normalizeNullMembers' recursive properties/items walk. The PILOT manifests above carry their
+  // input_schema verbatim, but no other tool's schema is vendored (catalog.json is x_*-stripped,
+  // chaingraph nodes carry only input_schema_ref), so before this registry both kernel-dispatch
+  // sites passed `undefined` as the schema for every non-PILOT tool and the normalizer stripped ALL
+  // null members unconditionally — the whole declared class (20 tools / 27 paths, #2180/#436) could
+  // never reach the live M leg. ONE eager static-asset fetch keeps the feed off the tools/call hot
+  // path: cold-start subrequests go 27 -> 28 of the Free-plan 50 (22 spare); the file is emitted
+  // unconditionally by generate.mjs in the same push as this reader, so a miss here means a broken
+  // deploy that fails CI's wrangler dry-run + smoke first, and the throw is the honest signal.
+  const nullExemptions = await (await get('mcp/null-exemptions.json')).json();
+  // MCP-TOOL-SCHEMA-PARAMS-1: the compact per-tool input spec registry (field names/types, required,
+  // manifest summary, output keys). ONE eager asset like null-exemptions; tolerant (null) so a missing
+  // file degrades to today's free-form policy_parameters instead of poisoning the cold isolate.
+  const inputSpecs = await get('mcp/input-schemas.json').then((r) => r.json()).catch(() => null);
   // Widget HTML bodies load LAZILY (only when a widget resource is actually READ), NOT eagerly
   // per PILOT here. On the Cloudflare FREE plan (50 subrequests/invocation) eager-loading every
   // widget's HTML at cold start put buildServer right at the ceiling; adding one widget (VM-1a
@@ -743,7 +778,17 @@ async function loadData(env) {
     (nodeViewPages[toolId] ??= await (await get('chaingraph/pages/' + toolId + '.html')).text());
   const catalog = await (await get('mcp/catalog.json')).json();
   const chaingraph = await (await get('chaingraph/chaingraph.json')).json();
-  const searchIndex = await (await get('search-index.json')).json();
+  // MCP-WORKER-1102-LIMITS-1: search-index.json (~3.6MB, the BM25 index) loads LAZILY. It was the
+  // single largest eager parse here (measured ~29ms of ~67ms total, ~10MB retained heap) and only
+  // find_chain / find_tool / describe_tool read it (SEARCH_INDEX_TOOLS) — every other tools/call
+  // and prompts/get paid for it on each cold isolate, the post-deploy smoke's 1102 shape.
+  // `data.searchIndex` stays null until loadSearchIndex() runs; the /mcp handler awaits it before
+  // any build that can reach a reader (see SEARCH_INDEX_TOOLS there). NOT tolerant: a miss throws,
+  // exactly as the old eager load did.
+  let _searchIndexP = null;
+  const loadSearchIndex = () => (_searchIndexP ??= get('search-index.json').then((r) => r.json())
+    .then((idx) => { dataCache.searchIndex = idx; return idx; })
+    .catch((e) => { _searchIndexP = null; throw e; }));
   const chainFixtures = await (await get('chain-fixtures.json')).json();
   const lifecycle = await (await get('mcp/lifecycle.json')).json();
   const fvStatusIndex = await (await get('mcp/fv-status-index.json')).json();
@@ -784,7 +829,7 @@ async function loadData(env) {
   let _completionIndexP = null;
   const loadCompletionIndex = () => (_completionIndexP ??= get('mcp/completion-index.json')
     .then((r) => r.json()).catch(() => null));
-  dataCache = { manifests, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex, chainFixtures, lifecycle, fvStatusIndex, recipes, showcasePrompts, utilityIndex, loadPromptContext, loadCompletionIndex, nodeViews };
+  dataCache = { manifests, nullExemptions, inputSpecs, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex: null, loadSearchIndex, chainFixtures, lifecycle, fvStatusIndex, recipes, showcasePrompts, utilityIndex, loadPromptContext, loadCompletionIndex, nodeViews };
   return dataCache;
 }
 
@@ -804,6 +849,23 @@ function lifecycleStatusOf(data, name) {
 // ⛔ MCP-REACH-DISPATCH-1 D2: this set is ALSO the page-1 head — orderToolsHotFirst() below puts
 // these 13 names at tools/list positions 1-13 on both the precompute and the runtime path, and
 // scripts/check-hot-tool-order.mjs reds if any of them falls outside that window.
+// CGMCP-TOOLSCHEMA-400-CURE-1 — the only JSON Schema dialect the Anthropic API's tool-schema
+// validation accepts (draft 2020-12 meta-schema, hard-400 otherwise, measured 2026-10-21).
+const SCHEMA_DIALECT_2020 = 'https://json-schema.org/draft/2020-12/schema';
+// VENDOR-507-PIPEUNION-CURE-1 — a string `type` carrying `|` (kernel doc-comment unions emitted
+// verbatim) is invalid under the draft 2020-12 meta-schema; the JSON-Schema-valid form is the
+// type array. Recursive so nested properties/applies are covered.
+const normalizePipeUnionTypes = (node) => {
+  if (Array.isArray(node)) { for (const item of node) normalizePipeUnionTypes(item); return; }
+  if (!node || typeof node !== 'object') return;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'type' && typeof value === 'string' && value.includes('|')) {
+      node.type = value.split('|').map((s) => s.trim()).filter(Boolean);
+    } else if (value && typeof value === 'object') {
+      normalizePipeUnionTypes(value);
+    }
+  }
+};
 const HOT_TOOLS = new Set([
   'list_ainumbers_tools', 'build_workflow_links', 'verify_execution_hash',
   'build_chaingraph', 'emit_chaingraph_artifact', 'build_session_receipt',
@@ -834,13 +896,24 @@ const DISPATCH_STEER = 'If a tool named above is not in your tool list, call ' +
 // build time and the two paths cannot diverge. ⛔ KEEP IT ≤600 CHARS: it is prepended to the model's
 // context on every session by hosts that surface instructions, and scripts/check-hot-tool-order.mjs
 // asserts the bound. It says exactly what a host cannot work out from a truncated tool list:
-// the list is paginated, and there is a door to the rest of it.
+// the list is paginated, and there is a door to the rest of it. The tool total comes from the
+// counts import above — ⛔ NEVER hand-type it (hand-typed totals went stale here; both the
+// "722" total and the "page 1 is 75" figure were served prose contradicting the real
+// no-cursor-returns-everything behavior).
 const SERVER_INSTRUCTIONS =
-  'AINumbers: 722 deterministic finance/compliance calculators (zero PII, zero network, every result carries a verifiable execution_hash). '
-  + 'tools/list is PAGINATED — page 1 is 75 of 722 tools. '
+  'AINumbers: ' + counts.mcp_tools_total + ' deterministic finance/compliance calculators (zero PII, zero network, every result carries a verifiable execution_hash). '
+  + 'tools/list is PAGINATED — page via nextCursor; the full set is ' + counts.mcp_tools_total + ' tools. '
   + 'Find: find_tool(query) for one calculator, find_chain(query) for a multi-step workflow, describe_tool(name) for the exact schema. '
   + 'Run: the tools in your list directly; ANY other tool with call_tool({ name, arguments }) — same execution, same hash. '
-  + 'Verify with verify_execution_hash; aggregate a session with build_session_receipt.';
+  + 'Verify with verify_execution_hash; aggregate a session with build_session_receipt. '
+  // WEBMCP-FEEDBACK-COLLECTOR-1 [BF-2] (i): the one feedback line in the MCP instructions — the
+  // loop's bootstrap. Kept to a single terse pointer: precompute-discovery.mjs pins the WHOLE
+  // instructions string at 600 chars (D2: it is prepended to model context every session), and
+  // that pin is NOT raised here — the enum-only contract and the schema URL live on the fuller
+  // discovery surfaces (the unknown-tool hint, the server-card pointer, the published twin).
+  // Regenerated into the static initialize capture by generate.mjs (precomputeDiscovery), so
+  // the capture and this string move in the same commit.
+  + 'Tool broken/missing? POST https://mcp.ainumbers.co/feedback';
 const dispatchSteerFor = (name) => 'If ' + name + ' is not in your tool list, call ' + CALL_TOOL_NAME + ' with { name, arguments } to run it.';
 
 // MCP-REACH-DISPATCH-1 D2 — THE ONE ordering function, used by BOTH the build-time precompute
@@ -1637,7 +1710,7 @@ function paginateToolsListFrame(sse, offset) {
 }
 
 // BM25 scorer (Workers-runtime safe — no Node APIs).
-function bm25Search(query, index, { k1 = 1.2, b = 0.75, topN = 5 } = {}) {
+export function bm25Search(query, index, { k1 = 1.2, b = 0.75, topN = 5 } = {}) {
   const terms = query.toLowerCase()
     .replace(/[^a-z0-9_-]/g, ' ')
     .split(/\s+/)
@@ -1686,6 +1759,39 @@ function matchUtilityTools(query, utilityIndex, topN = 3) {
     if (score > 0) scored.push({ mcp_name: name, title: e?.title ?? null, description: String(e?.description ?? '').slice(0, 240), match_score: score });
   }
   return scored.sort((a, b) => b.match_score - a.match_score).slice(0, topN);
+}
+
+// TOOL-RETRIEVAL-MEASURE-1 step 5 — auditability keys for the find_tool / find_chain result maps.
+// Measured 2026-10-09 on bench/retrieval-intents.json (44 held-out intents): top-5 hit rates sat
+// below the 80% pass bar on both arms, so per the row these two keys ship. Deliberately NEVER
+// inside bm25Search: these helpers only READ the index's idf map and the returned docs — they do
+// not touch scoring, ordering or relevance_score (purely additive keys, row hard-STOP).
+function explainTerms(query) {
+  // EXACTLY the bm25Search tokenizer: lowercase, strip non [a-z0-9_-], split whitespace, drop ≤1.
+  return String(query ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, ' ').split(/\s+/).filter((t) => t.length > 1);
+}
+const EXPLAIN_SEARCH_FIELDS = ['mcp_name', 'display_name', 'mandate_type', 'tool_id', 'chain_name', 'title', 'description'];
+// why_matched: the query terms that actually scored (idf > 0), each with the returned doc field(s)
+// whose tokenized text contains the term. A term with zero idf contributed nothing to the score and
+// must never appear here — that is coverage_gaps' job. A term can hit indexed text that the clean
+// doc does not carry (nodes index description/consumes/feeds, chains index step tool_ids); such a
+// term is reported against 'indexed_text' rather than inventing a field it did not hit.
+function whyMatched(query, index, doc) {
+  return explainTerms(query)
+    .filter((t) => (index?.idf?.[t] ?? 0) > 0)
+    .map((term) => {
+      const fields = EXPLAIN_SEARCH_FIELDS.filter((f) =>
+        typeof doc?.[f] === 'string' && explainTerms(doc[f]).includes(term));
+      return { term, fields: fields.length ? fields : ['indexed_text'] };
+    });
+}
+// coverage_gaps: one plain sentence per query term that has zero idf across the arm's index (the
+// art-291 kernel convention — plain sentences, one gap each, the caller's own vocabulary, never a
+// parallel taxonomy).
+function coverageGaps(query, index, noun) {
+  return explainTerms(query)
+    .filter((t) => !((index?.idf?.[t] ?? 0) > 0))
+    .map((t) => `query term "${t}" appears in no indexed ${noun}; that part of the query contributed nothing to this match.`);
 }
 
 // Ledger fragment codec — response metadata only, never inside any artifact preimage.
@@ -1952,7 +2058,55 @@ export function delegationReason({ gpu = false, compute = 'auto', hasPolicyParam
     'No kernel registered for this node yet. Open URL in browser, run, export AP2 artifact. Pass execution_hash to downstream tools via parent_hashes.' };
 }
 
-function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex, chainFixtures, fvStatusIndex, recipes, showcasePrompts, describeMap, lifecycle, utilityIndex, promptContext, completionIndex, loadPromptContext, loadCompletionIndex, nodeViews }, { onlyTool = null, mrtr = null, requestId = null } = {}) {
+// ── MCP-TOOL-SCHEMA-PARAMS-1 ──────────────────────────────────────────────────────────────────
+// Publish each node's manifest input fields in its tool schema, refuse unknown policy_parameters
+// keys with a did-you-mean, and put the manifest summary in the tool description / find_tool rows.
+// Source: data/mcp/input-schemas.json (generate.mjs buildInputSchemas). Worker-side only: kernels,
+// execution_hash preimages and goldens are untouched.
+export function didYouMean(key, candidates) {
+  const k = String(key).toLowerCase();
+  let best = null, bestScore = Infinity;
+  for (const c of candidates) {
+    const lc = c.toLowerCase();
+    let score = levenshtein(k, lc);
+    if (k.length >= 3 && (lc.startsWith(k) || k.startsWith(lc))) score = Math.min(score, 1);
+    if (score < bestScore) { bestScore = score; best = c; }
+  }
+  return best !== null && bestScore <= Math.max(2, Math.ceil(String(key).length / 3)) ? best : null;
+}
+// Unknown top-level policy_parameters keys for a tool spec (empty when no spec or nothing unknown).
+export function unknownPolicyKeys(spec, pp) {
+  if (!spec?.p || !pp || typeof pp !== 'object' || Array.isArray(pp)) return [];
+  return Object.keys(pp).filter((k) => !Object.prototype.hasOwnProperty.call(spec.p, k));
+}
+export function unknownPolicyKeyMessage(toolName, spec, unknown) {
+  const valid = Object.keys(spec.p);
+  return 'Unknown policy_parameters key(s) for ' + toolName + ': ' +
+    unknown.map((k) => { const d = didYouMean(k, valid); return JSON.stringify(k) + (d ? ' (did you mean ' + JSON.stringify(d) + '?)' : ''); }).join(', ') +
+    '. Valid keys: ' + valid.join(', ') + '.';
+}
+// Zod shape for policy_parameters: every declared field published (name + type + enum), all optional
+// and typed z.any() so schema-level validation accepts exactly what it accepts today; the guard in
+// the handler does the policing. Extra keys stay permitted at the schema level (catchall).
+function policyParamsSchema(spec) {
+  const shape = {};
+  for (const [k, f] of Object.entries(spec.p)) {
+    const meta = {};
+    if (f.t) meta.type = f.t;
+    if (f.e) meta.enum = f.e;
+    shape[k] = z.any().meta(meta).optional();
+  }
+  return z.object(shape).catchall(z.any()).optional();
+}
+
+function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex, chainFixtures, fvStatusIndex, recipes, showcasePrompts, describeMap, lifecycle, utilityIndex, promptContext, completionIndex, loadPromptContext, loadCompletionIndex, nodeViews }, { onlyTool = null, onlyPrompts = false, mrtr = null, requestId = null } = {}) {
+  // WORKER-NULLPARITY-LIVE-FEED-1: the schema argument both kernel-dispatch sites hand to
+  // normalizeNullMembers. PILOT widgets resolve their vendored manifest's input_schema exactly as
+  // before; every OTHER servable tool falls back to its generated exemption skeleton (the projected
+  // x_null_distinct declarations from data/mcp/null-exemptions.json, loaded once in loadData). A
+  // tool declared nowhere misses both lookups and gets null = strip-all, exactly the contract.
+  // `nullExemptions?` keeps hand-built callers (tests, precompute) that predate the registry green.
+  const inputSchemaFor = (id) => manifests[id]?.input_schema ?? nullExemptions?.[id] ?? null;
   // PROMPTS-WORKER-CONTEXT-1: the two generated indexes arrive EITHER already parsed (tests,
   // precompute, any caller that reads data/ off disk) or as the worker's lazy loaders. One accessor
   // each, so every call site below is identical in both contexts and neither pays for a file it
@@ -1990,6 +2144,18 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     server.registerTool = (name, ...rest) => (name === onlyTool ? _realRegisterTool(name, ...rest) : _stub);
     server.registerResource = () => _stub;
     server.registerPrompt = () => _stub;
+  }
+  // MCP-WORKER-1102-LIMITS-1: prompts/get builds PROMPTS ONLY. A full build constructs every
+  // node's zod schema/description/closure (~700 nodes) just to answer one prompt — measured
+  // offline as ~3x the cold cost of a single-tool tools/call and the largest heap spike on the
+  // /mcp path, which is what 1102'd the post-deploy smoke's prompts/get on cold isolates. Every
+  // prompt still registers (so an unknown prompt name keeps the SDK's own -32602, and prompts/get
+  // output is byte-identical — scripts/build-mcp-parity.mjs asserts it for every prompt); tools
+  // and resources are stubbed and the node loop is skipped. Fresh server per request, as always.
+  if (onlyPrompts) {
+    const _stub = { enabled: true, enable() {}, disable() {}, update() {}, remove() {} };
+    server.registerTool = () => _stub;
+    server.registerResource = () => _stub;
   }
 
   for (const slug of PILOT) {
@@ -2117,7 +2283,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
 
   server.registerTool('list_ainumbers_tools', {
     title: 'List AINumbers tools',
-    description: 'Search the AINumbers catalog (480+ client-side fintech tools). Returns deep-links; prefill-enabled tools accept #in=<base64url(JSON of {element_id: value})>[&run=1] for one-click invocation.',
+    description: `Search the AINumbers catalog (${Math.floor((catalog.tool_count ?? (catalog.tools?.length ?? 0)) / 10) * 10}+ client-side fintech tools). Returns deep-links; prefill-enabled tools accept #in=<base64url(JSON of {element_id: value})>[&run=1] for one-click invocation.`,
     inputSchema: {
       query: z.string().optional().describe('Free-text search over tool name and description. Omit to list without filtering.'),
       category: z.string().optional().describe('Restrict results to one catalog category (e.g. "mortgage", "kyc"). Omit for all categories.'),
@@ -2142,10 +2308,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     if (cursor !== undefined && cursor !== '') {
       const at = filtered.findIndex((t) => t.name === cursor);
       if (at < 0) {
-        return {
-          isError: true,
-          content: [{ type: 'text', text: 'Unknown cursor: not a name this tool issued under these filters (the catalog may have been regenerated). Restart listing without cursor.' }],
-        };
+        return toolErrorResult('tool.unknown_name.cursor', { requestId });
       }
       startIdx = at + 1;
     }
@@ -2207,27 +2370,18 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     let chainMeta = null;
     let rawSteps;
     if (chain && steps) {
-      return {
-        isError: true,
-        content: [{ type: 'text', text: 'Provide either chain or steps, not both.' }],
-      };
+      return toolErrorResult('tool.invalid_args.chain_steps_exclusive', { requestId });
     }
     if (chain) {
       chainMeta = namedChains[chain];
       if (!chainMeta) {
-        return {
-          isError: true,
-          content: [{ type: 'text', text: 'Unknown chain "' + chain + '". Available: ' + namedChainNames.join(', ') }],
-        };
+        return toolErrorResult('tool.unknown_name.chain', { requestId, vars: { chain, available: namedChainNames.join(', ') } });
       }
       rawSteps = chainMeta.steps.map((s) => ({ tool_id: s.tool_id, fields: undefined, _handoff: s.handoff }));
     } else if (steps && steps.length > 0) {
       rawSteps = steps.map((s) => ({ tool_id: s.tool_id, fields: s.fields, _handoff: null }));
     } else {
-      return {
-        isError: true,
-        content: [{ type: 'text', text: 'Provide chain (named) or steps (ad-hoc array of {tool_id, fields?}).' }],
-      };
+      return toolErrorResult('tool.invalid_args.chain_steps_required', { requestId });
     }
 
     // Build output steps
@@ -2253,10 +2407,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         }
       }
       if (!entry) {
-        return {
-          isError: true,
-          content: [{ type: 'text', text: 'Unknown tool_id "' + rs.tool_id + '" at step ' + (i + 1) + '. Check mcp/catalog.json for catalog tools or chaingraph.json for ChainGraph node tool_ids.' }],
-        };
+        return toolErrorResult('tool.unknown_name.tool_id', { requestId, vars: { toolId: rs.tool_id, step: i + 1 } });
       }
       const prefill = !!entry.metadata?.prefill;
       let url = entry.metadata?.url ?? (BASE_URL + '/tools/' + rs.tool_id + '.html');
@@ -2391,12 +2542,32 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         },
       },
     };
-    // ERROR-REGISTRY-REQUEST-ID-SPEC §3: the additive envelope member exists ONLY in
-    // structuredContent — content[].text serializes the pre-envelope `out` and stays
+    // ERROR-REGISTRY-REQUEST-ID-SPEC §3 + BUILD-SPEC A1: the additive envelope members exist ONLY
+    // in structuredContent — content[].text serializes the pre-envelope `out` and stays
     // BYTE-IDENTICAL to the pre-envelope shape. ⛔ no content[].text rewrites.
-    const structuredContent = requestId != null ? { ...out, error: { ...out.error, request_id: requestId } } : out;
+    const structuredContent = requestId != null ? { ...out, error: { ...out.error, retryable: TOOL_ERRORS['tool.ijson_violation'].retryable, request_id: requestId } } : out;
     return { isError: true, content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent };
   }
+
+  // The ONE tools/call result for a kernel-invoke refusal. Built here (not in kernel-invoke.mjs)
+  // so the helper stays a pure kernel invoker; the wire shape is the same on both handlers.
+  // The error itself comes from the errors.mjs TOOL_ERRORS registry (single construction site);
+  // the stable name is emitted additively as error.name, alongside the numeric wire code and
+  // data.reason. No execution_hash anywhere — a refused input has no canonical form to hash.
+  function refusedInputResult(tool_id, hash_refusal) {
+    const r = toolErrorResult('tool.input_refused', {
+      requestId,
+      vars: { reason: hash_refusal.reason, detail: hash_refusal.detail },
+      data: { tool_id, hash_refusal },
+    });
+    const sc = r.structuredContent;
+    sc.error.name = 'tool.input_refused';
+    sc.tool_id = tool_id;
+    sc.execution_hash = null;
+    sc.hash_refusal = hash_refusal;
+    return r;
+  }
+
   // OCG §21.4 route_plan_digest — bare-hex SHA-256 over the JCS-canonical chain
   // steps[] definition (the decision policy). Same canonicalizer as §4; no new
   // hash path. Mirrors embed/runChain.mjs cgSha256Hex byte-for-byte.
@@ -2411,11 +2582,12 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       'Independently verify a ChainGraph artifact (ChainGraph Standard v0.1 §6). ' +
       'Recomputes SHA-256 over the canonical (sorted-key, whitespace-stripped) JSON of ' +
       'policy_parameters + output_payload and compares it to the claimed execution_hash. ' +
-      'A match proves the artifact\'s stated inputs deterministically produce its stated outputs. ' +
+      'A match proves integrity: policy_parameters and output_payload are byte-for-byte what was hashed. It does not by itself show the outputs were computed from the inputs; for that, re-run the stage and compare (SPEC §4), or check the artifact\'s compute_proof where one is present (SPEC §18). ' +
       'Pass either a full artifact object, or policy_parameters + output_payload + claimed_hash. ' +
       'Inputs must be I-JSON (RFC 7493): integers beyond 2^53 must be passed as JSON strings, and NaN/Infinity are rejected. ' +
       'Values outside I-JSON have no stable canonical form, so this tool returns a structured -32602 error (error.data.reason "ijson_violation") instead of a hash. ' +
-      'Pure client-safe compute -- no data is stored. Use this to verify artifacts from any vendor that conforms to the ChainGraph Standard.',
+      'Pure client-safe compute -- no data is stored. Use this to verify artifacts from any vendor that conforms to the ChainGraph Standard. ' +
+      'Also verifies composite chain artifacts from run_chain (composite_artifact, ChainGraph SPEC §21.2/§21.4): hash-excluded adjacent metadata such as decision_trail, step_compliance_flags, non_live_steps and escalation_record is dropped before recompute, and the response names which rule applied.',
     inputSchema: {
       artifact: z.record(z.any()).optional().describe('A full ChainGraph artifact envelope (must contain policy_parameters, output_payload, and execution_hash).'),
       policy_parameters: z.record(z.any()).optional().describe('Artifact policy_parameters (if not passing a full artifact).'),
@@ -2428,15 +2600,24 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     const op = output_payload ?? artifact?.output_payload;
     const claimed = claimed_hash ?? artifact?.execution_hash ?? null;
     if (pp === undefined || op === undefined) {
-      return {
-        isError: true,
-        content: [{ type: 'text', text: 'Provide a full artifact (with policy_parameters + output_payload + execution_hash) or policy_parameters + output_payload (+ claimed_hash).' }],
-      };
+      return toolErrorResult('tool.invalid_args.artifact_required', { requestId });
     }
     // I-JSON gate BEFORE any digest: a non-round-trippable value must never receive a hash.
     const ijsonBad = ijsonViolation({ policy_parameters: pp, output_payload: op });
     if (ijsonBad) return ijsonErrorResult(ijsonBad, 'policy_parameters + output_payload');
-    const computed_hash = await sharedExecutionHash(pp, op);
+    // Composite (run_chain) artifacts: the served payload carries hash-excluded adjacent metadata, so the
+    // preimage is rebuilt from an ALLOWLIST (deny-by-default) per SPEC §21.2/§21.4. Mirrors the producer's
+    // composite_policy / composite_output members; optional members are included only when present.
+    const isComposite = Array.isArray(op?.steps) && pp !== null && typeof pp === 'object'
+      && Array.isArray(pp.step_tool_ids);
+    let hashPp = pp, hashOp = op, rule = 'node-§6';
+    if (isComposite) {
+      rule = 'composite-§21.2';
+      const pick = (src, keys) => { const o = {}; for (const k of keys) if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== undefined) o[k] = src[k]; return o; };
+      hashPp = pick(pp, ['compute_mode', 'chain', 'chain_title', 'step_count', 'step_tool_ids', 'mandate_hash', 'route_plan_digest']);
+      hashOp = pick(op, ['chain', 'steps', 'decisions', 'path_taken']);
+    }
+    const computed_hash = await sharedExecutionHash(hashPp, hashOp);
     // Tolerate the optional "sha256:" prefix (OCG spec convention) on either side.
     const __norm = (h) => (h == null ? h : String(h).replace(/^sha256:/, ''));
     const valid = claimed != null && __norm(computed_hash) === __norm(claimed);
@@ -2449,9 +2630,10 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       note: claimed == null
         ? 'No claimed hash supplied -- returning the computed hash only.'
         : (valid
-          ? 'Verified: recomputed hash matches the artifact. Inputs reproduce outputs deterministically.'
+          ? 'Verified: recomputed hash matches the artifact (integrity). This does not show the outputs were computed from the inputs; re-run the stage or check compute_proof for that.'
           : 'MISMATCH: recomputed hash does not match the claimed hash. Treat the artifact as unverified.'),
       spec: 'ChainGraph Standard v0.1 §6',
+      rule,
     };
     return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out };
   });
@@ -2559,10 +2741,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     const pp = policy_parameters ?? artifact?.policy_parameters;
     const attestations = input_attestations ?? artifact?.input_attestations;
     if (pp === undefined || !Array.isArray(attestations)) {
-      return {
-        isError: true,
-        content: [{ type: 'text', text: 'Provide a full artifact (with policy_parameters + input_attestations[]) or policy_parameters + input_attestations[].' }],
-      };
+      return toolErrorResult('tool.invalid_args.attestation_required', { requestId });
     }
     const results = await Promise.all(attestations.map((entry) => assessInputAttestation(entry, pp)));
     // §23 hash-exclusion sanity: input_attestations sit OUTSIDE the execution_hash preimage, so a
@@ -2672,10 +2851,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     const entries = private_inputs ?? artifact?.private_inputs;
     const proof = compute_proof ?? artifact?.audit_signature?.compute_proof;
     if (pp === undefined || !Array.isArray(entries)) {
-      return {
-        isError: true,
-        content: [{ type: 'text', text: 'Provide a full artifact (with policy_parameters + private_inputs[]) or policy_parameters + private_inputs[].' }],
-      };
+      return toolErrorResult('tool.invalid_args.private_inputs_required', { requestId });
     }
     const byPointer = new Map((disclosures ?? []).map((d) => [d.pointer, d]));
     const results = await Promise.all(entries.map((entry) => assessPrivateInput(entry, pp, op, proof, byPointer.get(entry?.pointer))));
@@ -2790,7 +2966,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
   }, async ({ room_label, entries }) => {
     let out;
     try { out = await buildDisclosureManifestCore({ room_label, entries }); }
-    catch (e) { return { isError: true, content: [{ type: 'text', text: e?.message ?? String(e) }] }; }
+    catch (e) { return toolErrorResult('tool.invalid_args.manifest_core', { requestId, text: e?.message ?? String(e) }); }
     return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out };
   });
 
@@ -2810,7 +2986,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ manifest, path, digest }) => {
     if (!manifest || !Array.isArray(manifest.entries) || !manifest.merkle_root) {
-      return { isError: true, content: [{ type: 'text', text: 'manifest must include entries[] and merkle_root.' }] };
+      return toolErrorResult('tool.invalid_args.manifest_shape', { requestId });
     }
     const entries = manifest.entries.slice().sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
     const idx = entries.findIndex((e) => e.path === path);
@@ -2897,7 +3073,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     }
 
     if (missing.length > 0) {
-      return { isError: true, content: [{ type: 'text', text: 'Unknown ChainGraph tool_id(s): ' + missing.join(', ') + '. Call build_chaingraph with no arguments to list valid nodes.' }] };
+      return toolErrorResult('tool.unknown_name.chaingraph_tool_ids', { requestId, vars: { missing: missing.join(', ') } });
     }
 
     // chain_depth = max(parent depths)+1 within this ordered set.
@@ -3001,7 +3177,11 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         .describe('Optional §22 Work Mandate artifact. When supplied: §16 signature is verified and validity window is checked (unsigned/bad-sig/expired returns a structured error); mandate_hash is folded into every step and the composite receipt as a conditional-presence key, proving which policy governed this run. A no-mandate run is byte-identical to the pre-binding baseline (linear-hash-freeze invariant).'),
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  }, async (runChainArgs) => executeChainRun(runChainArgs));
+  // TRACEPARENT-BINDING-1: the SDK hands the handler the request's `extra`, whose `_meta` is the
+  // tools/call `params._meta` (MCP 2026-07-28 per-request protocol fields) — the only place the
+  // caller's W3C traceparent/tracestate/baggage can arrive. Threaded to executeChainRun so the
+  // OTel span path can bind it; run_chain_batch keeps calling the engine without it (no binding).
+  }, async (runChainArgs, extra) => executeChainRun(runChainArgs, extra?._meta ?? null));
 
   // ── RUN-2-1 (board row RUN-2-1 / IMPL-PLAN-P0P1 §4 C2): the chain-run engine, moved VERBATIM
   // out of the run_chain callback so run_chain_batch (registered below) drives the IDENTICAL
@@ -3016,14 +3196,20 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
   // principal. Strip the fragment (and nothing else) before comparing.
   const didBase = (v) => (typeof v === 'string' ? v.split('#')[0] : null);
 
-  const executeChainRun = async ({ chain, inputs, compute, mandate, escalation_transport }) => {
+  const executeChainRun = async ({ chain, inputs, compute, mandate, escalation_transport }, requestMeta = null) => {
     const chainMeta = namedChains[chain];
     if (!chainMeta) {
-      return { isError: true, content: [{ type: 'text', text: 'Unknown chain "' + chain + '". List chains with find_chain or build_workflow_links.' }] };
+      return toolErrorResult('tool.unknown_name.chain_run', { requestId, vars: { chain } });
     }
     const steps = (chainMeta.steps ?? []).map((s) => s.tool_id);
     if (!steps.length) {
-      return { isError: true, content: [{ type: 'text', text: 'Chain "' + chain + '" has no steps.' }] };
+      return toolErrorResult('tool.invalid_args.chain_no_steps', { requestId, vars: { chain } });
+    }
+    // WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1): a caller step input carrying a witness key refuses
+    // the whole run before the mandate check and before any step's kernel runs.
+    for (const tid of steps) {
+      const privKeys = privateInputKeys(inputSpecs?.[tid], inputs?.[tid]);
+      if (privKeys.length) return privateInputRefusalResult(tid, privKeys, requestId);
     }
     const effectiveCompute = compute ?? 'auto';
 
@@ -3035,13 +3221,13 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       const proof = mandate?.audit_signature?.proof;
       if (!proof) {
         const errOut = { error: 'mandate_unsigned', detail: 'Mandate has no §16 proof. Supply a signed mandate (audit_signature.proof required per OCG §16).' };
-        return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+        return toolDomainErrorResult('tool.mandate_error', errOut);
       }
       let sigOk = false;
       try { sigOk = await verifyProofs(mandate, (did) => didKeyToPublicKey(did)); } catch (_) {}
       if (!sigOk) {
         const errOut = { error: 'mandate_bad_signature', detail: 'Mandate §16 signature verification failed (eddsa-jcs-2022).' };
-        return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+        return toolDomainErrorResult('tool.mandate_error', errOut);
       }
       // §22.5(1), second half — WHO signed it. A cryptographically valid signature by some
       // other DID is not authority: SPEC §22.1 says of `principal` "The mandate's §16 signature
@@ -3055,7 +3241,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         && proofSet.every((p) => didBase(p?.verificationMethod) === didBase(principalId));
       if (!principalOk) {
         const errOut = { error: 'mandate_bad_signature', detail: 'Mandate signer does not match output_payload.principal.id (§22.1: the §16 signature MUST be verifiable against the principal identity).' };
-        return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+        return toolDomainErrorResult('tool.mandate_error', errOut);
       }
 
       // §22.5(2) validity. The SPEC field is `output_payload.validity` (§22.1: "`validity`
@@ -3071,11 +3257,11 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         const na = validity.not_after ? new Date(validity.not_after).getTime() : null;
         if (nb !== null && Number.isFinite(nb) && nb > now) {
           const errOut = { error: 'mandate_not_yet_valid', detail: 'Mandate not_before is in the future.', not_before: validity.not_before };
-          return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+          return toolDomainErrorResult('tool.mandate_error', errOut);
         }
         if (na !== null && Number.isFinite(na) && na < now) {
           const errOut = { error: 'mandate_expired', detail: 'Mandate has expired.', not_after: validity.not_after };
-          return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+          return toolDomainErrorResult('tool.mandate_error', errOut);
         }
       }
 
@@ -3089,13 +3275,13 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       const okToolIds = Array.isArray(mScope?.tool_ids) ? mScope.tool_ids : [];
       if (okChains.length && !okChains.includes(chain)) {
         const errOut = { error: 'mandate_out_of_scope', detail: 'Chain "' + chain + '" is not in the mandate scope.chains allow-list.', chain, scope_chains: okChains };
-        return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+        return toolDomainErrorResult('tool.mandate_error', errOut);
       }
       if (okToolIds.length) {
         const unauthorized = steps.filter((tid) => !okToolIds.includes(tid));
         if (unauthorized.length) {
           const errOut = { error: 'mandate_out_of_scope', detail: 'Chain steps outside the mandate scope.tool_ids allow-list: ' + unauthorized.join(', ') + '.', chain, unauthorized_tool_ids: unauthorized };
-          return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+          return toolDomainErrorResult('tool.mandate_error', errOut);
         }
       }
 
@@ -3164,12 +3350,20 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
           const pp = (hasMandate && mandateHash) ? { ...basePp, mandate_hash: mandateHash } : basePp;
           try {
             const now = new Date().toISOString();
-            const artifact = await kernel.buildArtifact(pp, {
+            const invoked = await invokeKernel(kernel, pp, {
               now,
               parent_hashes: prevHash ? [prevHash] : [],
               parent_tool_ids: prevId ? [prevId] : [],
               chain_depth: idx,
             });
+            if (invoked.refused) {
+              // Junk input: the kernel was never called. Distinct from a missing field, which
+              // still throws below and stays input_required. No artifact -> no gate, no hash.
+              results[idx] = { order: idx + 1, tool_id: tid, status: 'refused_input', inputs_source, hash_refusal: invoked.hash_refusal };
+              idx++;
+              continue;
+            }
+            const artifact = invoked;
             // §17 build_identity (advisory — which SOURCE ran; hash-excluded). Mirror Mode 4.
             const srcImg = Array.isArray(node.compute_images) && node.compute_images.find((im) => im.system === 'sha256-source');
             if (srcImg && srcImg.image_id) {
@@ -3340,7 +3534,14 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     };
     if (hasMandate && mandateHash) run_input_preimage.mandate_hash = mandateHash;
     const inputIjsonBad = ijsonViolation(run_input_preimage);
-    const input_hash = inputIjsonBad ? null : await sharedPolicyParametersHash(run_input_preimage);
+    // A refused step's junk input can still sit in `inputs`; assertIJson() does not reject a
+    // BigInt (jcsStringify does), so the advisory dedupe hash needs the same safe state as an
+    // I-JSON violation: null plus the note below, never a thrown error or an unstable digest.
+    let input_hash = null;
+    if (!inputIjsonBad) {
+      try { input_hash = await sharedPolicyParametersHash(run_input_preimage); }
+      catch { input_hash = null; }
+    }
     const dedupe_echo = {
       input_hash,
       composite_execution_hash: composite_hash,
@@ -3446,7 +3647,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       // FB-04 (COMPOSITE-FLAG-AGGREGATE-1): per-step compliance_flags on the response. Response-only
       // field, zero preimage impact — an MCP agent previously had NO path to any step's caveats.
       // null (not []) for steps that never produced an artifact, so "no flags" and "never ran" differ.
-      steps: resultsList.map((r) => ({ order: r.order, tool_id: r.tool_id, status: r.status, inputs_source: r.inputs_source ?? null, execution_hash: r.execution_hash ?? null, compliance_flags: Array.isArray(r.artifact?.compliance_flags) ? r.artifact.compliance_flags : null, error: r.error ?? null, hint: r.hint ?? null })),
+      steps: resultsList.map((r) => ({ order: r.order, tool_id: r.tool_id, status: r.status, inputs_source: r.inputs_source ?? null, execution_hash: r.execution_hash ?? null, compliance_flags: Array.isArray(r.artifact?.compliance_flags) ? r.artifact.compliance_flags : null, error: r.error ?? null, hint: r.hint ?? null, ...(r.hash_refusal ? { hash_refusal: r.hash_refusal } : {}) })),
       composite_execution_hash: composite_hash,
       // RUN-1-1 IDEMPOTENCY-ECHO-1 — stable client-dedupe echo (see the block above; docs/IDEMPOTENCY.md).
       // Response-only: identical effective inputs repeat input_hash AND composite_execution_hash
@@ -3640,15 +3841,33 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         const kd = r.artifact?.audit_signature?.build_identity?.kernel_digest;
         if (kd) stepMeta[r.tool_id] = { kernel_digest: kd };
       }
+      // TRACEPARENT-BINDING-1 — bind the CALLER's W3C trace context. MCP spec 2026-07-28 reserves
+      // traceparent / tracestate / baggage in `params._meta` for OpenTelemetry compatibility; when
+      // the tools/call carried a VALID traceparent, the span document is emitted under the caller's
+      // trace id (the invoke_agent span joins the caller's trace instead of minting an estate-local
+      // one) and the parsed ids + tracestate/baggage are echoed as response metadata next to the
+      // existing resource_link. Absent or malformed ⇒ byte-for-byte today's behavior: no error, no
+      // new field, fresh random trace id. Response metadata only — never inside policy_parameters
+      // or output_payload, so execution_hash cannot move (asserted by traceparent-binding.test.mjs).
+      const callerTrace = parseW3cTraceparent(requestMeta?.traceparent);
       const otelDoc = chainRunToOtlpTrace(out, {
         service: 'ainumbers-chaingraph-worker',
         compositeExecutionHash: composite_hash,
         stepMeta,
+        ...(callerTrace ? { parentTraceContext: callerTrace } : {}),
       });
       // encodeURIComponent + unescape gives a Latin-1 string safe for btoa (same posture as line ~683)
       const otelUri = 'data:application/json;base64,' +
         btoa(unescape(encodeURIComponent(JSON.stringify(otelDoc))));
       out.otel_span_link = otelUri; // response metadata mirror of the resource_link block
+      if (callerTrace) {
+        out.trace_context = {
+          trace_id: callerTrace.traceId, // equals every span's traceId in the doc above
+          parent_span_id: callerTrace.spanId, // the caller's W3C span (external parent; not written as the root span's parentSpanId — that would be a dangling-parent lint finding)
+          ...(typeof requestMeta.tracestate === 'string' && requestMeta.tracestate ? { tracestate: requestMeta.tracestate } : {}),
+          ...(typeof requestMeta.baggage === 'string' && requestMeta.baggage ? { baggage: requestMeta.baggage } : {}),
+        };
+      }
       otelResourceLink = { type: 'resource_link', name: `otel-spans-${chain}.json`, uri: otelUri, mimeType: 'application/json' };
     }
 
@@ -3819,7 +4038,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         total_server_kernel_steps: totalServerSteps,
         max_total_server_kernel_steps: RUN_CHAIN_BATCH_MAX_TOTAL_STEPS,
       };
-      return { isError: true, content: [{ type: 'text', text: JSON.stringify(errOut, null, 2) }], structuredContent: errOut };
+      return toolDomainErrorResult('tool.batch_budget', errOut);
     }
 
     const results = [];
@@ -3960,10 +4179,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       if (missing.length > 0 || !hasVersion) {
         const problems = [...missing];
         if (!hasVersion) problems.push('one of: chaingraph_version | ap2_version');
-        return {
-          isError: true,
-          content: [{ type: 'text', text: 'Artifact missing required ChainGraph Standard fields: ' + problems.join(', ') + '.' }],
-        };
+        return toolErrorResult('tool.invalid_args.artifact_fields', { requestId, vars: { problems: problems.join(', ') } });
       }
       const pp = pre_computed_artifact.policy_parameters;
       const op = pre_computed_artifact.output_payload;
@@ -3994,18 +4210,17 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
 
     // --- Modes 2 & 3: tool_id required ---
     if (!tool_id) {
-      return {
-        isError: true,
-        content: [{ type: 'text', text: 'Provide either pre_computed_artifact or tool_id. To list available ChainGraph tool_ids call build_chaingraph.' }],
-      };
+      return toolErrorResult('tool.invalid_args.mode_required', { requestId });
     }
 
     const node = cgById[tool_id];
     if (!node) {
-      return {
-        isError: true,
-        content: [{ type: 'text', text: 'Unknown tool_id "' + tool_id + '". Run build_chaingraph or inspect chaingraph.json for live node tool_ids.' }],
-      };
+      return toolErrorResult('tool.unknown_name.chaingraph_tool_id', { requestId, vars: { toolId: tool_id } });
+    }
+    // WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1): witness keys are refused before any mode runs.
+    {
+      const privKeys = privateInputKeys(inputSpecs?.[tool_id], policy_parameters);
+      if (privKeys.length) return privateInputRefusalResult(tool_id, privKeys, requestId);
     }
 
     const browser_url = node.url ?? (BASE_URL + '/chaingraph/' + tool_id + '.html');
@@ -4067,22 +4282,27 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
           const now = new Date().toISOString();
           // MR-R4-NULL-NORMALIZE-WORKER-1: strip null-valued members BEFORE compute AND before the
           // execution_hash preimage — this same normalized object feeds both (buildArtifact echoes
-          // and hashes its `pp`). Null ARRAY elements are positional and preserved; a manifest input
-          // property declaring x_null_distinct is exempt. Deliberately NOT folded into _hash.mjs:
+          // and hashes its `pp`). Null ARRAY elements are positional and preserved; an input property
+          // declaring x_null_distinct is exempt — honoured for EVERY servable tool through the
+          // generated exemption registry (inputSchemaFor, WORKER-NULLPARITY-LIVE-FEED-1), not just
+          // the 16 PILOT manifests. Deliberately NOT folded into _hash.mjs:
           // a hash-only fold would give a null-carrying call and a null-free call identical receipts
           // while they still answer differently.
-          const pp_input = normalizeNullMembers(policy_parameters, manifests[tool_id]?.input_schema);
-          const artifact = await kernel.buildArtifact(pp_input, {
+          const pp_input = normalizeNullMembers(policy_parameters, inputSchemaFor(tool_id));
+          const invoked = await invokeKernel(kernel, pp_input, {
             now,
             parent_hashes: parent_hashes ?? [],
             parent_tool_ids: parent_tool_ids ?? [],
             chain_depth: node.chain_depth ?? 0,
           });
+          if (invoked.refused) return refusedInputResult(tool_id, invoked.hash_refusal);
+          const artifact = invoked;
           // Verify the hash we just produced (round-trip self-check).
           const ijsonBad = ijsonViolation({ policy_parameters: artifact.policy_parameters, output_payload: artifact.output_payload });
           if (ijsonBad) return ijsonErrorResult(ijsonBad, 'kernel-produced artifact (policy_parameters + output_payload)');
           const recomputed = await sharedExecutionHash(artifact.policy_parameters, artifact.output_payload);
-          const hash_valid = recomputed === artifact.execution_hash;
+          // HASH-NULL-NEVER-MATCHES-1: a null recompute (SSOT refusal) is never a match, even for a null claim.
+          const hash_valid = hashesMatch(recomputed, artifact.execution_hash);
           // §17 — attach the node's published kernel-source identity (advisory: which SOURCE ran — NOT a
           // proof of execution, that is §18). Digest is the Graph Index sha256-source compute_image, which
           // equals sourceDigest() of the vendored kernel that just ran. Hash-excluded; no execution_hash change.
@@ -4128,10 +4348,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
           };
           return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out };
         } catch (err) {
-          return {
-            isError: true,
-            content: [{ type: 'text', text: 'Kernel compute error for "' + tool_id + '": ' + String(err?.message ?? err) }],
-          };
+          return toolErrorResult('tool.compute_error', { requestId, text: 'Kernel compute error for "' + tool_id + '": ' + String(err?.message ?? err) });
         }
       }
       // No kernel registered — fall through to Mode 2 (browser delegation).
@@ -4295,7 +4512,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
   }, async ({ execution_hashes, tool_ids, session_id, framing, prior_receipt }) => {
     let receipt;
     try { receipt = await buildSessionReceiptCore({ execution_hashes, tool_ids, session_id, framing, prior_receipt }); }
-    catch (e) { return { isError: true, content: [{ type: 'text', text: e?.message ?? String(e) }] }; }
+    catch (e) { return toolErrorResult('tool.invalid_args.receipt_core', { requestId, text: e?.message ?? String(e) }); }
     return { content: [{ type: 'text', text: JSON.stringify(receipt, null, 2) }], structuredContent: receipt };
   });
 
@@ -4378,16 +4595,17 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     if (!results.length) {
       return {
         content: [{ type: 'text', text: 'No chains matched "' + query + '". Try broader terms or call list_ainumbers_tools for individual tool search.' }],
-        structuredContent: { query, results: [], hint: 'No matches. Try list_ainumbers_tools for individual tools or find_tool for node-level search.' },
+        structuredContent: { query, results: [], coverage_gaps: coverageGaps(query, searchIndex.chains, 'chain'), hint: 'No matches. Try list_ainumbers_tools for individual tools or find_tool for node-level search.' },
       };
     }
-    const out = results.map(({ _score, ...r }) => ({ ...r, relevance_score: Math.round(_score * 1000) / 1000 }));
+    const out = results.map(({ _score, ...r }) => ({ ...r, relevance_score: Math.round(_score * 1000) / 1000, why_matched: whyMatched(query, searchIndex.chains, r) }));
     return {
       content: [{ type: 'text', text: JSON.stringify(out, null, 2) + '\n' + DISPATCH_STEER }],
       structuredContent: {
         query,
         result_count: out.length,
         chains: out,
+        coverage_gaps: coverageGaps(query, searchIndex.chains, 'chain'),
         usage: 'For each step in order: if callable=true, invoke its mcp_name via /mcp; if callable=false it is a browser tool — open tool_url. Pass execution_hash from each callable step as parent_hashes to the next. Verify any artifact with verify_execution_hash. entry_mcp_name is the first callable node.',
         // MCP-REACH-DISPATCH-1 D1: the step names below are frequently on pages 2-13 of tools/list,
         // so a page-1-only host must be told the route or the recipe is unusable to it.
@@ -4421,11 +4639,11 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     if (!results.length && !utilityMatches.length) {
       return {
         content: [{ type: 'text', text: 'No node tools matched "' + query + '". Try find_chain for workflow-level search or list_ainumbers_tools for the full catalog.' }],
-        structuredContent: { query, results: [], hint: 'No matches — try find_chain or list_ainumbers_tools.' },
+        structuredContent: { query, results: [], coverage_gaps: coverageGaps(query, searchIndex.nodes, 'node tool'), hint: 'No matches — try find_chain or list_ainumbers_tools.' },
       };
     }
-    const out = results.map(({ _score, ...r }) => ({ ...r, relevance_score: Math.round(_score * 1000) / 1000 }));
-    const payload = { query, result_count: out.length, tools: out };
+    const out = results.map(({ _score, ...r }) => ({ ...r, ...(inputSpecs?.[r.tool_id]?.s ? { summary: inputSpecs[r.tool_id].s } : {}), relevance_score: Math.round(_score * 1000) / 1000, why_matched: whyMatched(query, searchIndex.nodes, r) }));
+    const payload = { query, result_count: out.length, tools: out, coverage_gaps: coverageGaps(query, searchIndex.nodes, 'node tool') };
     if (utilityMatches.length) payload.utility_tools = utilityMatches;
     payload.dispatch_hint = DISPATCH_STEER;
     return {
@@ -4545,9 +4763,10 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     if (!recipe_id) {
       if (!recipeList.length) {
         return {
-          isError: true,
-          content: [{ type: 'text', text: 'Recipe index unavailable: data/mcp/recipes.json was not vendored. Re-run node generate.mjs in the worker repo and redeploy.' }],
-          structuredContent: { recipes_available: false },
+          ...toolErrorResult('tool.upstream_unavailable', { requestId }),
+          // The pre-registry site also carried this structured hint; keep it additively (A2: the
+          // error shape gains structuredContent.error — a site's OWN prior structured members stay).
+          structuredContent: { ...toolErrorResult('tool.upstream_unavailable', {}).structuredContent, recipes_available: false },
         };
       }
       const index = {
@@ -4565,9 +4784,10 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     const r = recipeList.find((x) => x.id === recipe_id);
     if (!r) {
       return {
-        isError: true,
-        content: [{ type: 'text', text: 'Unknown recipe_id "' + recipe_id + '". Call suite_howto with NO arguments for the compact index of ' + recipeList.length + ' recipe ids.' }],
-        structuredContent: { recipes_available: recipeList.length > 0, unknown_recipe_id: recipe_id },
+        ...toolErrorResult('tool.unknown_name.recipe', { requestId, vars: { recipeId: recipe_id, count: recipeList.length } }),
+        // The pre-registry site also carried this small structured hint; keep it additively (A2:
+        // the error shape gains structuredContent.error — a site's OWN prior structured members stay).
+        structuredContent: { ...toolErrorResult('tool.unknown_name.recipe', { vars: { recipeId: recipe_id, count: recipeList.length } }).structuredContent, recipes_available: recipeList.length > 0, unknown_recipe_id: recipe_id },
       };
     }
     const steps = r.steps ?? [];
@@ -4625,7 +4845,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, async ({ claims, subject_id, credential_type, valid_from, valid_until, pointer }) => {
     if (!claims || typeof claims !== 'object' || Array.isArray(claims) || Object.keys(claims).length === 0) {
-      return { isError: true, content: [{ type: 'text', text: 'claims must be a non-empty object of key-value pairs.' }] };
+      return toolErrorResult('tool.invalid_args.claims', { requestId });
     }
     const result = await issueVc({ subject_id, credential_type, claims, valid_from, valid_until, pointer });
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
@@ -4646,7 +4866,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, async ({ claims, selective_keys, subject }) => {
     if (!claims || typeof claims !== 'object' || Array.isArray(claims) || Object.keys(claims).length === 0) {
-      return { isError: true, content: [{ type: 'text', text: 'claims must be a non-empty object of key-value pairs.' }] };
+      return toolErrorResult('tool.invalid_args.claims', { requestId });
     }
     const result = await issueSdJwt({ claims, selective_keys, subject });
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
@@ -4670,13 +4890,13 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, async ({ sd_jwt, keep_keys, issuer_did, aud, nonce }) => {
     if (!sd_jwt || typeof sd_jwt !== 'string') {
-      return { isError: true, content: [{ type: 'text', text: 'sd_jwt must be a non-empty string.' }] };
+      return toolErrorResult('tool.invalid_args.sd_jwt', { requestId });
     }
     let result;
     try {
       result = await presentSdJwtTool({ sd_jwt, keep_keys, issuer_did, aud, nonce });
     } catch (e) {
-      return { isError: true, content: [{ type: 'text', text: 'Malformed sd_jwt: ' + (e?.message ?? String(e)) }] };
+      return toolErrorResult('tool.invalid_args.sd_jwt_malformed', { requestId, vars: { detail: e?.message ?? String(e) } });
     }
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
   });
@@ -4738,7 +4958,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, async ({ definition_digest, step, step_index, timestamp, completer_key, evidence, prev_step_receipt_digest }) => {
     if (step.gate === 'blocking' && step.evidence_requirement !== 'none' && !evidence) {
-      return { isError: true, content: [{ type: 'text', text: `Step "${step.step_id}" is a blocking gate requiring ${step.evidence_requirement} evidence; none was supplied.` }] };
+      return toolErrorResult('tool.invalid_args.evidence_required', { requestId, vars: { stepId: step.step_id, requirement: step.evidence_requirement } });
     }
     const receipt = await checklistBuildStepReceipt({ definition_digest, step, step_index, completer_key, timestamp, evidence, prev_step_receipt_digest });
     return { content: [{ type: 'text', text: JSON.stringify(receipt, null, 2) }], structuredContent: receipt };
@@ -4846,7 +5066,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         verificationResult: verification_result, submissionReceipt: submission_receipt,
       });
     } catch (e) {
-      return { isError: true, content: [{ type: 'text', text: e?.message ?? String(e) }] };
+      return toolErrorResult('tool.invalid_args.ha_bundle', { requestId, text: e?.message ?? String(e) });
     }
     const result = { bundle };
     if (sd_jwt) {
@@ -4876,7 +5096,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
   }, async ({ run_chain_result }) => {
     let bundle;
     try { bundle = await recordChainRunAsLinks(run_chain_result); }
-    catch (err) { return { isError: true, content: [{ type: 'text', text: String(err?.message ?? err) }] }; }
+    catch (err) { return toolErrorResult('tool.invalid_args.intoto_bundle', { requestId, text: String(err?.message ?? err) }); }
     return { content: [{ type: 'text', text: JSON.stringify(bundle, null, 2) }], structuredContent: bundle };
   });
 
@@ -4942,7 +5162,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         framing,
       });
     } catch (e) {
-      return { isError: true, content: [{ type: 'text', text: 'session_receipt: ' + (e?.message ?? String(e)) }] };
+      return toolErrorResult('tool.invalid_args.evidence_session_receipt', { requestId, vars: { detail: e?.message ?? String(e) } });
     }
 
     let ha_bundle;
@@ -4955,7 +5175,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
           verificationResult: verification_result, submissionReceipt: submission_receipt,
         });
       } catch (e) {
-        return { isError: true, content: [{ type: 'text', text: 'ha_bundle: ' + (e?.message ?? String(e)) }] };
+        return toolErrorResult('tool.invalid_args.evidence_ha_bundle', { requestId, vars: { detail: e?.message ?? String(e) } });
       }
       if (sd_jwt) {
         const kp = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -4976,7 +5196,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       const { manifest } = await buildDisclosureManifestCore({ room_label, entries: disclosureEntries });
       disclosure_manifest = manifest;
     } catch (e) {
-      return { isError: true, content: [{ type: 'text', text: 'disclosure_manifest: ' + (e?.message ?? String(e)) }] };
+      return toolErrorResult('tool.invalid_args.evidence_disclosure_manifest', { requestId, vars: { detail: e?.message ?? String(e) } });
     }
 
     const out = {
@@ -5101,7 +5321,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
   }, async ({ trace }) => {
     let report;
     try { report = validateOtlpTrace(trace); }
-    catch (err) { return { isError: true, content: [{ type: 'text', text: String(err?.message ?? err) }] }; }
+    catch (err) { return toolErrorResult('tool.invalid_args.otlp_trace', { requestId, text: String(err?.message ?? err) }); }
     return { content: [{ type: 'text', text: JSON.stringify(report, null, 2) }], structuredContent: report };
   });
 
@@ -5146,7 +5366,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       const out = bridge ? { ...result, bridge } : result;
       return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out };
     } catch (err) {
-      return { isError: true, content: [{ type: 'text', text: String(err?.message ?? err) }] };
+      return toolErrorResult('tool.invalid_args.otlp_input', { requestId, text: String(err?.message ?? err) });
     }
   });
 
@@ -5177,7 +5397,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ original, revised, generated_at }) => {
     if (typeof original !== 'string' || typeof revised !== 'string') {
-      return { isError: true, content: [{ type: 'text', text: 'original and revised must both be strings.' }] };
+      return toolErrorResult('tool.invalid_args.redline_strings', { requestId });
     }
     const result = await runAgentDiff({ original, revised, generated_at: generated_at || new Date().toISOString() });
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
@@ -5225,7 +5445,14 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }, async ({ lei }) => {
     const result = await runLeiKybCheck({ lei });
-    if (result.isError) return { isError: true, content: [{ type: 'text', text: result.error }] };
+    if (result.isError) {
+      // A1: the retry answer is a property of the CAUSE — a GLEIF 404 is deterministic (false),
+      // a network/5xx lookup failure is upstream-unavailable (true), validation is false.
+      const name = result.notFound === true ? 'tool.unknown_name.gleif_record'
+        : result.notFound === false ? 'tool.upstream_unavailable'
+        : 'tool.invalid_args.lei_lookup';
+      return toolErrorResult(name, { requestId, text: result.error });
+    }
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
   });
 
@@ -5246,7 +5473,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ credential }) => {
     const result = await runAcdcSaidCheck({ credential });
-    if (result.isError) return { isError: true, content: [{ type: 'text', text: result.error }] };
+    if (result.isError) return toolErrorResult('tool.invalid_args.acdc_credential', { requestId, text: result.error });
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
   });
 
@@ -5303,7 +5530,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     let wb;
     try { wb = buildWorkbookFromCells(cells); } catch (e) {
       const msg = e instanceof WorkbookError ? e.message : String(e?.message || e);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
+      return toolErrorResult('tool.invalid_args.workbook', { requestId, text: msg });
     }
     if (as_artifact) return buildArtifactResult(wb, provenance);
     const values = {};
@@ -5336,13 +5563,13 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     let wb;
     try { wb = buildWorkbookFromCells(cells); } catch (e) {
       const msg = e instanceof WorkbookError ? e.message : String(e?.message || e);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
+      return toolErrorResult('tool.invalid_args.workbook', { requestId, text: msg });
     }
     if (as_artifact) return buildArtifactResult(wb, provenance);
     let values_digest;
     try { values_digest = await wbRangeDigest(wb, range); } catch (e) {
       const msg = e instanceof WorkbookError ? e.message : String(e?.message || e);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
+      return toolErrorResult('tool.invalid_args.workbook', { requestId, text: msg });
     }
     const result = { ref: range, values_digest, semantics: semantics ?? null };
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
@@ -5363,7 +5590,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     let wb;
     try { wb = csvToWorkbook(csv); } catch (e) {
       const msg = e instanceof WorkbookError ? e.message : String(e?.message || e);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
+      return toolErrorResult('tool.invalid_args.workbook', { requestId, text: msg });
     }
     if (as_artifact) return buildArtifactResult(wb, provenance);
     const cells = {};
@@ -5400,7 +5627,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       result = await verifyRoundtrip(manifest, observed_by_ref, { expectedByRef: expected_by_ref, producedBy: produced_by, producedAt: produced_at });
     } catch (e) {
       const msg = e instanceof WorkbookError ? e.message : String(e?.message || e);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
+      return toolErrorResult('tool.invalid_args.workbook', { requestId, text: msg });
     }
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
   });
@@ -5425,7 +5652,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     inputSchema: { xml: z.string().describe('pain.001.001.09 XML document text to validate.') },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ xml }) => {
-    if (typeof xml !== 'string') return { isError: true, content: [{ type: 'text', text: 'xml must be a string.' }] };
+    if (typeof xml !== 'string') return toolErrorResult('tool.invalid_args.xml_string', { requestId });
     const result = validatePain001(xml);
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
   });
@@ -5441,12 +5668,12 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     inputSchema: { xml: z.string().describe('camt.053.001 XML statement document text to parse.') },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ xml }) => {
-    if (typeof xml !== 'string') return { isError: true, content: [{ type: 'text', text: 'xml must be a string.' }] };
+    if (typeof xml !== 'string') return toolErrorResult('tool.invalid_args.xml_string', { requestId });
     let result;
     try { result = parseCamt053(xml); }
     catch (e) {
       const msg = e instanceof XmlParseError ? e.message : String(e?.message || e);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
+      return toolErrorResult('tool.invalid_args.camt_xml', { requestId, text: msg });
     }
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
   });
@@ -5471,10 +5698,10 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }, async ({ statement_xml, expectations_csv, amount_tolerance, date_tolerance_days }) => {
     if (typeof statement_xml !== 'string' || typeof expectations_csv !== 'string') {
-      return { isError: true, content: [{ type: 'text', text: 'statement_xml and expectations_csv must both be strings.' }] };
+      return toolErrorResult('tool.invalid_args.recon_strings', { requestId });
     }
     const result = await reconMatch({ statement_xml, expectations_csv, amount_tolerance, date_tolerance_days });
-    if (result.isError) return { isError: true, content: [{ type: 'text', text: result.error }] };
+    if (result.isError) return toolErrorResult('tool.invalid_args.recon_inputs', { requestId, text: result.error });
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
   });
 
@@ -5924,11 +6151,12 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
     // cold-isolate CPU that trips the Free-plan 1102 under bursty tools/call). The dedup .add above
     // still runs so duplicate-mcp_name protection is unchanged. Full build (onlyTool null) is
     // untouched. Verified byte-identical to the full build per requested tool (build-mcp-parity).
-    if (onlyTool && toolName !== onlyTool) continue;
+    if ((onlyTool && toolName !== onlyTool) || onlyPrompts) continue;
     const consumes = node.consumes ?? [];
     const feeds = node.feeds ?? [];
     const deadlineNote = node.deadline ? ' Regulatory deadline: ' + node.deadline + (node.deadline_note ? ' (' + node.deadline_note + ').' : '.') : '';
     const nodeView = nodeViewByToolId.get(node.tool_id) ?? null;
+    const inputSpec = inputSpecs?.[node.tool_id] ?? null;
     // The View resource rides the same registration pass (full builds only — see the O(1) note
     // above; in onlyTool builds server.registerResource is a stub, so this is a cheap no-op).
     if (nodeView && loadNodeView) {
@@ -5946,10 +6174,13 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         ' Deterministic OpenChainGraph compute node. By default (compute:"auto") inputs are computed server-side on Cloudflare Workers for gpu:false nodes with a registered kernel; compute:"browser" forces client-side execution and returns a browser delegation URL instead. gpu:true nodes always delegate to the browser. Inputs are processed transiently to compute the response and are not stored, logged, or retained. Use synthetic or anonymised inputs only. Exports an AP2 artifact with execution_hash for chain provenance.' +
         (consumes.length ? ' Consumes upstream artifacts from: ' + consumes.join(', ') + '.' : '') +
         (feeds.length   ? ' Output feeds: ' + feeds.join(', ') + '.' : '') +
-        ' Open at: ' + node.url + fvStatusNote,
+        ' Open at: ' + node.url + fvStatusNote +
+        (inputSpec?.s ? ' Summary: ' + inputSpec.s : '') +
+        (inputSpec?.o?.length ? ' Outputs: ' + inputSpec.o.join(', ') + '.' : ''),
       inputSchema: {
-        policy_parameters: z.record(z.any()).optional()
-          .describe('Input parameters for this tool\'s decision function. For gpu:false nodes with a registered kernel, these are computed server-side when compute is "auto" or "server". See the tool\'s manifest for field names.'),
+        policy_parameters: (inputSpec ? policyParamsSchema(inputSpec) : z.record(z.any()).optional())
+          .describe('Input parameters for this tool\'s decision function. For gpu:false nodes with a registered kernel, these are computed server-side when compute is "auto" or "server". ' +
+            (inputSpec ? (inputSpec.r?.length ? 'Required: ' + inputSpec.r.join(', ') + '. ' : '') + 'Unknown keys are refused.' : 'See the tool\'s manifest for field names.')),
         compute: z.enum(['auto', 'server', 'browser']).optional()
           .describe('Compute mode (v0.4 Compute Binding). "auto" (default) = server for gpu:false nodes with registered kernels; "server" = force server-side; "browser" = always return browser delegation URL. gpu:true nodes always delegate.'),
         parent_hashes: z.array(z.string()).optional()
@@ -5973,19 +6204,32 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
         const raw = (mrtr && mrtr.args && typeof mrtr.args === 'object' && !Array.isArray(mrtr.args)) ? mrtr.args : null;
         const rawKeys = raw ? Object.keys(raw).filter((k) => k !== '_meta') : [];
         if (rawKeys.length > 0 && !rawKeys.some((k) => DELEGATION_ARG_KEYS.includes(k))) {
-          return {
-            isError: true,
-            content: [{ type: 'text', text:
-              'Invalid arguments for ' + toolName + ': this tool takes its inputs NESTED under "policy_parameters", ' +
-              'and none of the key(s) you sent (' + rawKeys.join(', ') + ') is a recognised top-level argument — ' +
-              'they were discarded by schema validation, so nothing could be computed. ' +
-              'Retry as {"policy_parameters": {' + rawKeys.map((k) => JSON.stringify(k) + ': …').join(', ') + '}}. ' +
-              'The only top-level arguments are: ' + DELEGATION_ARG_KEYS.join(', ') + '. ' +
-              'Field names for policy_parameters are in this tool\'s manifest.',
-            }],
-          };
+          return toolErrorResult('tool.invalid_args.delegation_shape', { requestId, vars: { toolName, rawKeys, argKeys: DELEGATION_ARG_KEYS } });
         }
       }
+      // --- Private-input witness key (WORKER-PRIVATE-PROFILE-EXCLUSION-1, H1) ---
+      // Refused in every compute mode, before the unknown-key warning and before any kernel runs.
+      {
+        const privKeys = privateInputKeys(inputSpec, policy_parameters);
+        if (privKeys.length) return privateInputRefusalResult(node.tool_id, privKeys, requestId);
+      }
+      // --- Unknown policy_parameters key (MCP-TOOL-SCHEMA-PARAMS-1) ---
+      // A misspelt field (rate for rate_pct) validates at the schema level and the kernel silently
+      // defaults it, so the call returns a wrong answer with no signal. WARNING mode, not isError:
+      // 23 shipped chain fixtures pass keys absent from the manifest input_schema.properties
+      // (scripts/measure-unknown-policy-keys.mjs), so a hard refusal needs a ruling first. The call
+      // still executes and the result carries the UNKNOWN_POLICY_PARAMETER warning + did-you-mean.
+      const unknownKeys = unknownPolicyKeys(inputSpec, policy_parameters);
+      const unknownWarnings = unknownKeys.length ? [{
+        code: 'UNKNOWN_POLICY_PARAMETER',
+        message: unknownPolicyKeyMessage(toolName, inputSpec, unknownKeys),
+        unknown_keys: unknownKeys,
+        valid_keys: Object.keys(inputSpec.p),
+        did_you_mean: Object.fromEntries(unknownKeys.map((k) => [k, didYouMean(k, Object.keys(inputSpec.p))]).filter(([, v]) => v)),
+      }] : null;
+      const withWarnings = (result) => unknownWarnings
+        ? { ...result, content: [...result.content, { type: 'text', text: 'WARNING ' + unknownWarnings[0].code + ': ' + unknownWarnings[0].message }], structuredContent: { ...result.structuredContent, warnings: unknownWarnings } }
+        : result;
       // --- Compute Binding (v0.4): server-side dispatch for gpu:false nodes ---
       const effectiveCompute = compute ?? 'auto';
       if (policy_parameters && effectiveCompute !== 'browser' && !node.gpu) {
@@ -5995,22 +6239,27 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
             const now = new Date().toISOString();
             // MR-R4-NULL-NORMALIZE-WORKER-1: strip null-valued members BEFORE compute AND before the
             // execution_hash preimage — this same normalized object feeds both (buildArtifact echoes
-            // and hashes its `pp`). Null ARRAY elements are positional and preserved; a manifest input
-            // property declaring x_null_distinct is exempt. Deliberately NOT folded into _hash.mjs:
+            // and hashes its `pp`). Null ARRAY elements are positional and preserved; an input property
+            // declaring x_null_distinct is exempt — honoured for EVERY servable tool through the
+            // generated exemption registry (inputSchemaFor, WORKER-NULLPARITY-LIVE-FEED-1), not just
+            // the 16 PILOT manifests. Deliberately NOT folded into _hash.mjs:
             // a hash-only fold would give a null-carrying call and a null-free call identical receipts
             // while they still answer differently.
-            const pp_input = normalizeNullMembers(policy_parameters, manifests[node.tool_id]?.input_schema);
-            const artifact = await kernel.buildArtifact(pp_input, {
+            const pp_input = normalizeNullMembers(policy_parameters, inputSchemaFor(node.tool_id));
+            const invoked = await invokeKernel(kernel, pp_input, {
               now,
               parent_hashes: parent_hashes ?? [],
               parent_tool_ids: parent_tool_ids ?? [],
               chain_depth: node.chain_depth ?? 0,
             });
+            if (invoked.refused) return refusedInputResult(node.tool_id, invoked.hash_refusal);
+            const artifact = invoked;
             // Round-trip self-check through the SSOT hasher (./kernels/_hash.mjs) — no local copy.
             const ijsonBad = ijsonViolation({ policy_parameters: artifact.policy_parameters, output_payload: artifact.output_payload });
             if (ijsonBad) return ijsonErrorResult(ijsonBad, 'kernel-produced artifact (policy_parameters + output_payload)');
             const recomputed = await sharedExecutionHash(artifact.policy_parameters, artifact.output_payload);
-            const hash_valid = recomputed === artifact.execution_hash;
+            // HASH-NULL-NEVER-MATCHES-1: a null recompute (SSOT refusal) is never a match, even for a null claim.
+            const hash_valid = hashesMatch(recomputed, artifact.execution_hash);
             // §17 — attach the node's published kernel-source identity (advisory: which SOURCE ran — NOT a
             // proof of execution, that is §18). Digest is the Graph Index sha256-source compute_image, which
             // equals sourceDigest() of the vendored kernel that just ran. Hash-excluded; no execution_hash change.
@@ -6039,7 +6288,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
                 artifact.deferred_reason = 'a compute_proof exists for this kernel but its journal.output does not match this input\'s output_payload -- the receipt attests a different output';
               }
             }
-            return {
+            return withWarnings({
               content: [{ type: 'text', text: JSON.stringify(artifact, null, 2) }],
               structuredContent: {
                 compute_mode: 'server',
@@ -6048,12 +6297,9 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
                 artifact,
                 note: 'Kernel computed server-side. Pass artifact.execution_hash as parent_hashes to downstream tools.',
               },
-            };
+            });
           } catch (err) {
-            return {
-              isError: true,
-              content: [{ type: 'text', text: 'Kernel compute error: ' + String(err?.message ?? err) }],
-            };
+            return toolErrorResult('tool.compute_error', { requestId, text: 'Kernel compute error: ' + String(err?.message ?? err) });
           }
         }
       }
@@ -6070,7 +6316,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
       const chainNote = (parent_hashes && parent_hashes.length)
         ? '\nChain from: ' + parent_hashes.join(', ') + (parent_tool_ids ? ' (' + parent_tool_ids.join(', ') + ')' : '')
         : '';
-      return {
+      return withWarnings({
         content: [{ type: 'text', text:
           'ChainGraph tool: ' + node.display_name + '\n' +
           'URL: ' + node.url + '\n' +
@@ -6096,7 +6342,7 @@ function buildServer({ manifests, widgets, loadWidget, loadNodeView, catalog, ch
           delegation_reason: delegation.reason,
           instruction: delegation.instruction,
         },
-      };
+      });
     });
   }
 
@@ -6574,6 +6820,212 @@ async function rateLimitExceeded(request, env) {
 }
 
 // ---------------------------------------------------------------------------
+// WEBMCP-FEEDBACK-COLLECTOR-1 (2026-11-12) — POST /feedback, the out-of-band enum-only
+// agent-feedback collector (WEBMCP-FEEDBACK-LOOP-BUILD-SPEC §S row B; rulings R1-R3, R5).
+//
+// Posture, all row-mandated:
+//   * An HTTP ROUTE, never an MCP tool and never an mcp_name (R1; P4 — check-tool-names stays
+//     green). Unauthenticated, exactly like /mcp and /access/v1 (§X: no caller authentication).
+//   * ENUM-ONLY v1 (R2): the request is validated against the VENDORED schema twin
+//     (data/mcp/agent-feedback.schema.json, byte-equal to the site's published
+//     .well-known/agent-feedback.schema.json). No free text anywhere; unknown members are
+//     ignored and never stored (the twin is pre-stable v0 and instructs consumers to ignore
+//     them, so a v0.x field addition can never widen what this collector keeps).
+//   * PRIVACY (R2 + the MCPUSAGE-ATTRIB-LOG-1 regime): the datapoint carries structural
+//     metadata + the network ASN blob only. NEVER stored or logged: the IP address, the
+//     User-Agent string, any request header, the raw body, or reporter free text (there is
+//     no free-text field to store). agent_label arrives capped+charset-restricted by
+//     validation and is never republished per-report.
+//   * LIMITERS [AF-5]: FEEDBACK_IP_LIMITER (ns 3003, 5/60 s per IP) + FEEDBACK_GLOBAL_LIMITER
+//     (ns 3004, constant key). NEVER the shared 3002 'global' bucket — a feedback flood must
+//     not be able to starve /mcp. The limiter keys on the connection IP; nothing about the
+//     IP is stored anywhere.
+//   * RESPONSE MATRIX [AF-11]: 202 accepted (after validation) · 400 schema violation with
+//     CONSTANT validator strings that never echo body content · 413 over the 2048-byte cap ·
+//     405 non-POST with Allow: POST · 429 limited. NO CORS surface added. No KV/R2/D1/DO
+//     binding is added — AE's bounded retention is the storage.
+//   * The AE write is fire-and-forget (ctx.waitUntil) and drop-on-error, exactly like the
+//     existing telemetry writes — it can never block or fail the response.
+// ---------------------------------------------------------------------------
+const FEEDBACK_MAX_BYTES = 2048;   // spec: the body is at most 2048 bytes
+const FEEDBACK_ENDPOINT = 'https://mcp.ainumbers.co/feedback';
+const FEEDBACK_SCHEMA_URL = 'https://ainumbers.co/.well-known/agent-feedback.schema.json';
+// Constant response bodies — the C2 posture: validator strings never carry body content, not
+// even a fragment of a malformed-JSON message (JSON.parse's own error text can quote the input,
+// so it is discarded wholesale, never surfaced).
+const FEEDBACK_RESP = {
+  accepted: { status: 'accepted', schema_version: 'ain-agent-feedback-v0' },
+  methodNotAllowed: { error: 'feedback.method_not_allowed' },
+  rateLimited: { error: 'feedback.rate_limited' },
+  overCap: { error: 'feedback.payload_too_large', max_bytes: FEEDBACK_MAX_BYTES },
+  invalidJson: { error: 'feedback.invalid_json' },
+  schemaViolation: (violations) => ({ error: 'feedback.schema_violation', violations }),
+};
+
+// Minimal JSON-Schema validator over EXACTLY the keyword subset the vendored v0 twin uses
+// (type / required / properties / const / oneOf-of-consts / pattern / maxLength). Deliberately
+// NOT a general validator: the twin is the only schema this route will ever enforce, and any
+// keyword a future schema version adds must be added HERE, consciously. Returns
+// [{ path, rule }] pairs built from CONSTANT strings — never values — so a violation can be
+// reported to the caller without echoing any body content back to it.
+function validateFeedbackAgainstSchema(root) {
+  const violations = [];
+  const typeOk = (t, v) =>
+    t === 'object' ? v !== null && typeof v === 'object' && !Array.isArray(v)
+    : t === 'string' ? typeof v === 'string'
+    : false;
+  const check = (schema, value, path) => {
+    if (schema === undefined) return;
+    if (schema.type && !typeOk(schema.type, value)) { violations.push({ path, rule: 'type' }); return; }
+    if (schema.const !== undefined && value !== schema.const) { violations.push({ path, rule: 'const' }); return; }
+    if (Array.isArray(schema.oneOf) && !schema.oneOf.some((s) => s.const === value)) { violations.push({ path, rule: 'enum' }); return; }
+    if (typeof value === 'string') {
+      if (schema.maxLength !== undefined && value.length > schema.maxLength) violations.push({ path, rule: 'maxLength' });
+      if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) violations.push({ path, rule: 'pattern' });
+    }
+    if (typeOk('object', value)) {
+      for (const req of schema.required ?? []) {
+        if (!(req in value)) violations.push({ path: path ? path + '.' + req : req, rule: 'required' });
+      }
+      for (const [key, sub] of Object.entries(schema.properties ?? {})) {
+        if (key in value) check(sub, value[key], path ? path + '.' + key : key);
+      }
+    }
+  };
+  check(AGENT_FEEDBACK_SCHEMA, root, '');
+  return violations;
+}
+
+// The registered-mcp_name set, for the collector-derived tool_known enrichment [BF-5]: the
+// agent never asserts whether a tool exists — the collector derives it (tool_name integrity is
+// collector-side). Mirrors the known-set derivation in the /mcp dispatch (the three
+// registration legs: PILOT manifests, the fixed utility tools, non-deprecated ChainGraph node
+// mcp_names) and SHARES its per-isolate cache, so the two can never disagree. Aliases resolve
+// FIRST (the same table dispatch applies), because an old-name report describes the tool that
+// actually answers today.
+function feedbackToolKnown(data, rawName) {
+  const known = (data.__toolNames ||= new Set([
+    ...PILOT.map((s) => data.manifests[s]?.mcp_tool_definition?.name ?? s.replace(/-/g, '_')),
+    ...UTILITY_TOOL_NAMES,   // single source of truth — see utility-tools.mjs
+    ...(data.chaingraph?.nodes ?? []).filter((n) => n.mcp_name && n.status !== 'deprecated').map((n) => n.mcp_name),
+  ]));
+  return known.has(MCP_NAME_ALIASES[rawName] ?? rawName);
+}
+
+// WEBMCP-FEEDBACK-COLLECTOR-1 R5 [BF-1]: the unknown-tool and removed-tool early returns
+// answered WITHOUT writing any datapoint before this row — the stream was blind to exactly the
+// MCP-level failure class it exists to see. These writes keep the SDK-path datum's POSITIONAL
+// layout byte-for-byte (blobs 1-5, both doubles, the index) so every existing positional reader
+// (the external archiver, prior digests, ae-baseline-measure.yml) parses them unchanged; blob 6
+// carries the R5 classification. Blob 3 keeps its infrastructure meaning ('ok' — these ARE
+// HTTP 200 answers, the exact blindness R5 fixes); the MCP-level truth rides blob 6.
+// Classification is 'unknown_tool' for BOTH paths (the R5 enum has no removed_tool class; a
+// removed tool IS an unregistered one — the report-side analogue is failure_class
+// 'tool_missing', which the schema defines as "does not exist, has been removed, or is not
+// visible to the caller").
+function writeToolCallEarlyReturnDatum(ctx, env, d) {
+  if (!env.ANALYTICS) return;
+  ctx.waitUntil(Promise.resolve().then(() => {
+    try {
+      env.ANALYTICS.writeDataPoint({
+        blobs: [d.toolName, d.asn, 'ok', 'ainumbers-mcp', d.requestId, d.classification],
+        doubles: [d.latencyMs, d.chainDepth ?? 0],
+        indexes: [d.toolName],
+      });
+    } catch (_) { /* telemetry is best-effort; never affect the response */ }
+  }));
+}
+
+// WEBMCP-FEEDBACK-COLLECTOR-1 R5 [BF-1]: the MCP-level outcome class of ONE tools/call answer,
+// from its HTTP status + result envelope text. Exported for the offline contract test
+// (scripts/test-agent-feedback.mjs) — the SDK dispatch path itself needs the Node transport
+// shim, so the ok/tool_error legs are proven against this function directly. The scan is
+// structurally sound: inside a JSON string value the quotes are escaped, so the byte sequence
+// `"isError":true` can only be the real result member, never a payload echo. A non-string
+// envelope (failed clone/read) yields null — an honest unknown, never a guessed class.
+export function classifyToolCallEnvelope(status, bodyText) {
+  if (status >= 500) return 'infrastructure_error';
+  if (typeof bodyText !== 'string') return null;
+  return /"isError":true/.test(bodyText) ? 'tool_error' : 'ok';
+}
+
+async function handleFeedbackRoute(request, env, ctx) {
+  // 405 first: every non-POST answer, with the matrix-mandated Allow header. No CORS surface
+  // on any /feedback response (spec: no CORS surface added).
+  if (request.method !== 'POST') {
+    return new Response(JSON.stringify(FEEDBACK_RESP.methodNotAllowed), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json', Allow: 'POST' },
+    });
+  }
+  // Limiters BEFORE any body read (cheapest rejection, bounds abuse): per-IP ns 3003, then the
+  // constant-key global ns 3004. Unconfigured bindings (local dev / pre-provisioning) read as
+  // undefined and never block — the same fail-open contract rateLimitExceeded() documents.
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const limiterChecks = [];
+  if (env.FEEDBACK_IP_LIMITER) limiterChecks.push(env.FEEDBACK_IP_LIMITER.limit({ key: ip }));
+  if (env.FEEDBACK_GLOBAL_LIMITER) limiterChecks.push(env.FEEDBACK_GLOBAL_LIMITER.limit({ key: 'feedback-global' }));
+  if (limiterChecks.length && (await Promise.all(limiterChecks)).some((r) => r && r.success === false)) {
+    return new Response(JSON.stringify(FEEDBACK_RESP.rateLimited), { status: 429, headers: { 'Content-Type': 'application/json' } });
+  }
+  // Size cap: 2048 bytes of ACTUAL body (Content-Length is advisory and can lie).
+  let raw = null;
+  try { raw = await request.arrayBuffer(); } catch { raw = null; }
+  if (raw === null || raw.byteLength > FEEDBACK_MAX_BYTES) {
+    return new Response(JSON.stringify(FEEDBACK_RESP.overCap), { status: 413, headers: { 'Content-Type': 'application/json' } });
+  }
+  // Parse + validate. Both 400 bodies are constant (or constant-structured); the JSON.parse
+  // failure message is discarded precisely because it can quote a fragment of the input.
+  let parsed;
+  try { parsed = JSON.parse(new TextDecoder().decode(raw)); } catch { parsed = undefined; }
+  if (parsed === undefined) {
+    return new Response(JSON.stringify(FEEDBACK_RESP.invalidJson), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  }
+  const violations = validateFeedbackAgainstSchema(parsed);
+  if (violations.length) {
+    return new Response(JSON.stringify(FEEDBACK_RESP.schemaViolation(violations)), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  }
+  // Accepted. Fire-and-forget AE write — never blocks the 202, drop-on-error. The fields below
+  // are ALL the collector keeps: the enum fields, tool_name, the optional hashes, the optional
+  // capped agent_label, the optional occurred_at, the collector-derived tool_known, the network
+  // ASN, and the request size. Nothing else from the body is read; nothing about the caller is
+  // kept but the ASN. If the registered-name set cannot be derived (loadData failed), the
+  // datapoint is DROPPED rather than written with a guessed tool_known — a false 'false' would
+  // poison the digest's unmet-intent counter [BF-5].
+  const report = parsed.report ?? {};
+  const toolName = String(report.tool_name ?? '').slice(0, 128);
+  let data = null;
+  try { data = await loadData(env); } catch { data = null; }   // per-isolate cached
+  if (data && env.FEEDBACK) {
+    const toolKnown = feedbackToolKnown(data, toolName);
+    const asn = String(request.cf?.asn ?? 'unknown');
+    const byteLength = raw.byteLength;
+    ctx.waitUntil(Promise.resolve().then(() => {
+      try {
+        env.FEEDBACK.writeDataPoint({
+          // Blob order is FIXED (the digest joins positionally): tool, doorway, class,
+          // expected hash, observed hash, agent_label, occurred_at, ASN, tool_known.
+          blobs: [
+            toolName,
+            String(report.doorway),
+            String(report.failure_class),
+            typeof report.expected_hash === 'string' ? report.expected_hash : '',
+            typeof report.observed_hash === 'string' ? report.observed_hash : '',
+            typeof report.agent_label === 'string' ? report.agent_label : '',
+            typeof report.occurred_at === 'string' ? report.occurred_at : '',
+            asn,
+            toolKnown ? 'true' : 'false',
+          ],
+          doubles: [byteLength],
+          indexes: [String(report.failure_class)],   // the digest's primary aggregate key
+        });
+      } catch (_) { /* telemetry is best-effort; never affect the response */ }
+    }));
+  }
+  return new Response(JSON.stringify(FEEDBACK_RESP.accepted), { status: 202, headers: { 'Content-Type': 'application/json' } });
+}
+
+// ---------------------------------------------------------------------------
 // SPEC.md §13.11.2 — KYA-OS/Checkpoint response-proof rider (NORMATIVE, OPTIONAL, additive;
 // CHECKPOINT-WORKER-1). Default OFF, on-demand rider only. Emitted at
 // `result._meta["org.kya-os/response-proof"]` as `{jws, meta}` ONLY when BOTH hold:
@@ -6719,11 +7171,8 @@ export default {
     // MCP-estate servers (ainumbers compute, ainumbers anchor, ApexLogics, OmegaCentauri)
     // cross-link each other's server cards/manifests. No standard `rel` exists for this
     // yet (ahead of spec) — we define `sibling-server` inline here.
-    const SIBLING_SERVERS = [
-      { rel: 'sibling-server', name: 'ainumbers-anchor', url: 'https://anchor.ainumbers.co/.well-known/mcp' },
-      { rel: 'sibling-server', name: 'apexlogics-mcp', url: 'https://apexlogics.org/.well-known/mcp' },
-      { rel: 'sibling-server', name: 'omegacentauri-mcp', url: 'https://omegacentauri.me/.well-known/mcp' },
-    ];
+    // Entries were removed 2026-10 because each target 404s; re-add one only when its manifest serves 200.
+    const SIBLING_SERVERS = [];
 
     // Well-known MCP server card (SEP-1649 / SEP-2127) — static discovery descriptor for agents
     // and MCP clients that fetch /.well-known/mcp/server-card.json before connecting.
@@ -6749,6 +7198,13 @@ export default {
         ...(cardCapabilities ? { capabilities: cardCapabilities } : {}),
         registry: 'co.ainumbers/tools',
         documentation: 'https://ainumbers.co/mcp.html',
+        // WEBMCP-FEEDBACK-COLLECTOR-1 [BF-2] (iii): the feedback pointer in the served server
+        // card — one of the four in-band discovery surfaces. The schema URL is the SITE-published
+        // twin; the worker-served .well-known descriptor is row C2's deliverable, not this row's.
+        feedback: {
+          endpoint: 'https://mcp.ainumbers.co/feedback',
+          schema: 'https://ainumbers.co/.well-known/agent-feedback.schema.json',
+        },
         standard: 'https://ainumbers.co/chaingraph/openchain-graph-spec.html',
         llms_txt: 'https://ainumbers.co/llms.txt',
         links: SIBLING_SERVERS,
@@ -6890,6 +7346,13 @@ export default {
       if (searchRead.overCap) return accessV1BodyCapResponse(corsHeaders, requestId);
       const kind = url.pathname.slice('/access/v1/search/'.length);
       return new Response(JSON.stringify(authzenSearch(kind)), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    // WEBMCP-FEEDBACK-COLLECTOR-1: the out-of-band enum-only agent-feedback collector
+    // (WEBMCP-FEEDBACK-LOOP-BUILD-SPEC row B). An HTTP route, never an MCP tool (R1/P4); the
+    // response matrix, limiters and privacy posture live in handleFeedbackRoute above.
+    if (url.pathname === '/feedback' || url.pathname === '/feedback/') {
+      return handleFeedbackRoute(request, env, ctx);
     }
 
     // MCP endpoint
@@ -7330,32 +7793,34 @@ export default {
           // application-layer answer about the requested tool, not a transport fault, and the host
           // must be able to show the model the sentence and let it retry with a different name.
           if (toolName === CALL_TOOL_NAME) {
-            const refuse = (text) => {
-              const result = { resultType: 'complete', content: [{ type: 'text', text }], isError: true,
-                               _meta: { 'ainumbers/dispatched_via': CALL_TOOL_NAME } };
+            const refuse = (name, vars) => {
+              // Registry-built refusal (BUILD-SPEC §2 A2): the text is the errors.mjs message
+              // template, byte-identical to the pre-registry prose; structuredContent is additive.
+              const err = toolErrorResult(name, { requestId, ...(vars ? { vars } : {}) });
+              const result = { resultType: 'complete', ...err, _meta: { 'ainumbers/dispatched_via': CALL_TOOL_NAME } };
               const sse = 'event: message\ndata: ' + JSON.stringify({ jsonrpc: '2.0', id: body.id, result }) + '\n\n';
               return frameResponse(sse, request, corsHeaders);
             };
             const rawTarget = body?.params?.arguments?.name;
             if (typeof rawTarget !== 'string' || rawTarget === '') {
-              return refuse('call_tool needs { name: "<exact mcp_name>", arguments: { ... } } — "name" was missing or not a string; call find_tool(query) to get a name.');
+              return refuse('tool.invalid_args.call_tool_name');
             }
             // The target rides the SAME alias table a direct call does (MCP_NAME_ALIASES was
             // applied to params.name above), so an old name dispatches exactly as it calls.
             const target = MCP_NAME_ALIASES[rawTarget] ?? rawTarget;
             if (target === CALL_TOOL_NAME) {
-              return refuse('call_tool cannot target itself; pass the name of the tool you want to run.');
+              return refuse('tool.invalid_args.call_tool_self');
             }
             const allow = await getDispatchAllowlist(env);
             if (!known.has(target)) {
-              return refuse('Unknown tool name "' + rawTarget + '" — no such AINumbers tool; try find_tool(query) for ranked search.');
+              return refuse('tool.unknown_name.dispatch', { name: rawTarget });
             }
             if (!allow.has(target)) {
-              return refuse('"' + target + '" cannot be dispatched through call_tool because it is not read-only-and-closed-world; it needs host approval, so call it directly.');
+              return refuse('tool.not_dispatchable', { name: target });
             }
             const targetArgs = body?.params?.arguments?.arguments;
             if (targetArgs !== undefined && (targetArgs === null || typeof targetArgs !== 'object' || Array.isArray(targetArgs))) {
-              return refuse('call_tool "arguments" must be the target tool\'s arguments OBJECT (or omitted for a no-argument tool).');
+              return refuse('tool.invalid_args.call_tool_arguments');
             }
             // The rewrite. `params` is rebuilt rather than mutated in place so any sibling member a
             // future protocol revision adds (requestState, inputResponses, _meta) still rides along.
@@ -7392,6 +7857,7 @@ export default {
               // scorer find_tool itself runs); when the query is too garbled to score (BM25 returns
               // 0 hits — e.g. "nope"), fall back to the 5 closest registered names by edit distance
               // so the caller always gets a next step.
+              await data.loadSearchIndex?.();   // MCP-WORKER-1102-LIMITS-1: lazy; error path only
               let nearest = (data.searchIndex?.nodes
                 ? bm25Search(name, data.searchIndex.nodes, { topN: 5 }).map((r) => r.mcp_name).filter(Boolean)
                 : []);
@@ -7428,8 +7894,20 @@ export default {
             // A Removed tool (§M2.2) is a DIFFERENT condition from a genuinely unknown name:
             // it keeps its own tool-result-shaped rejection (gate-deprecation-lifecycle.mjs
             // asserts result.isError + no thrown JSON-RPC error, HTTP 200, never a 500).
-            // Not this row's scope (MCP-728 T2 is the unknown-tool code, not lifecycle status).
-            const result = { resultType: 'complete', content: [{ type: 'text', text: 'MCP error: Tool ' + toolName + ' not found (Removed)' }], isError: true };
+            // Registry-built since MCP-TOOL-ERROR-REGISTRY-1 (stable name tool.removed); the
+            // text stays byte-identical and structuredContent is additive.
+            // WEBMCP-FEEDBACK-COLLECTOR-1 R5 [BF-1]: this early return wrote NO datapoint
+            // before this row — the stream was blind to it. Fire-and-forget write with the
+            // SDK-path datum's exact positional layout + the R5 classification in blob 6.
+            writeToolCallEarlyReturnDatum(ctx, env, {
+              toolName,
+              asn: String(request.cf?.asn ?? 'unknown'),
+              requestId,
+              latencyMs: Date.now() - t0,
+              chainDepth,
+              classification: 'unknown_tool',
+            });
+            const result = { resultType: 'complete', ...toolErrorResult('tool.removed', { requestId, vars: { toolName } }) };
             const sse = 'event: message\ndata: ' + JSON.stringify({ jsonrpc: '2.0', id: body.id, result }) + '\n\n';
             return frameResponse(sse, request, corsHeaders);
           } else {
@@ -7443,9 +7921,30 @@ export default {
             // (-32700 parse error, -32020 header mismatch) and the anchor worker's shape.
             // ERROR-REGISTRY-REQUEST-ID-SPEC §2.1: `protocol.tool_not_found.zero_tools` — the
             // dispatch-layer unknown-tool refusal, HTTP 200, registry status.
+            // WEBMCP-FEEDBACK-COLLECTOR-1 R5 [BF-1]: datapoint added where none was written —
+            // same positional layout as the SDK-path datum, classified 'unknown_tool'.
+            writeToolCallEarlyReturnDatum(ctx, env, {
+              toolName,
+              asn: String(request.cf?.asn ?? 'unknown'),
+              requestId,
+              latencyMs: Date.now() - t0,
+              chainDepth,
+              classification: 'unknown_tool',
+            });
+            // WEBMCP-FEEDBACK-COLLECTOR-1 [BF-2] (ii): the unknown-tool hint pointing at the
+            // collector, reusing the nearest_names hint pattern from the describe_tool refusal
+            // above. Edit-distance only — this path exists to AVOID the heavy build and the
+            // search-index load (the 1102 budget), so BM25 is deliberately NOT consulted here.
+            const nearest = [...known].filter((n) => n !== toolName)
+              .map((n) => [n, levenshtein(toolName, n)])
+              .sort((a, b) => a[1] - b[1])
+              .slice(0, 5)
+              .map(([n]) => n);
+            const hint = 'To report this missing tool, POST an enum-only report to ' + FEEDBACK_ENDPOINT +
+              ' (schema: ' + FEEDBACK_SCHEMA_URL + ') — structural metadata only, never conversation content.';
             return protocolErrorResponse('protocol.tool_not_found.zero_tools', {
               id: body.id,
-              vars: { toolName },
+              vars: { toolName, nearest, hint },
               requestId,
               headers: corsHeaders,
             });
@@ -7466,7 +7965,14 @@ export default {
             ?? body?.params?._meta?.['io.modelcontextprotocol/clientCapabilities'] ?? null,
           principal: await mrtrPrincipal(request),
         } : null;
-        const server = buildServer(data, { ...(onlyTool ? { onlyTool } : {}), ...(mrtrCtx ? { mrtr: mrtrCtx } : {}), requestId });
+        // MCP-WORKER-1102-LIMITS-1: prompts/get → prompts-only build (no tool/resource
+        // registration, node loop skipped). The BM25 search index (lazy in loadData) is loaded for
+        // every build that can reach one of its readers: a full build, or a single-tool build of a
+        // SEARCH_INDEX_TOOLS member. A single-tool build of any other tool and the prompts-only
+        // build never touch it, so a cold isolate serving them skips the ~3.6MB parse.
+        const onlyPrompts = method === 'prompts/get';
+        if (!onlyPrompts && (!onlyTool || SEARCH_INDEX_TOOLS.has(onlyTool))) await data.loadSearchIndex?.();
+        const server = buildServer(data, { ...(onlyTool ? { onlyTool } : {}), ...(onlyPrompts ? { onlyPrompts } : {}), ...(mrtrCtx ? { mrtr: mrtrCtx } : {}), requestId });
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
         // ⛔ STRIP THE MODERN VERSION HEADER BEFORE THE SDK TRANSPORT (MCP728-CONFORM-FIX-2).
         // The SDK's validateProtocolVersion rejects ANY mcp-protocol-version outside its own
@@ -7529,6 +8035,20 @@ export default {
               parsed.result.tools = parsed.result.tools.filter((tool) => lifecycleStatusOf(data, tool.name) !== 'Removed');
               for (const tool of parsed.result.tools) {
                 tool.lifecycle_status = lifecycleStatusOf(data, tool.name);
+                // CGMCP-TOOLSCHEMA-400-CURE-1 — re-declare the schema dialect as draft 2020-12
+                // (the SDK zod conversion stamps draft-07 and the Anthropic API hard-400s on it
+                // with the full catalogue loaded). Mirrors the precompute pass in
+                // scripts/precompute-discovery.mjs so a static-miss serve is the same answer.
+                for (const slot of [tool.inputSchema, tool.outputSchema]) {
+                  if (slot && typeof slot === 'object' && typeof slot.$schema === 'string' && slot.$schema.includes('draft-07')) {
+                    slot.$schema = SCHEMA_DIALECT_2020;
+                  }
+                  // VENDOR-507-PIPEUNION-CURE-1 — normalize pipe-union `type` strings
+                  // (`"string|number|null"` -> `["string","number","null"]`), the runtime mirror
+                  // of scripts/precompute-discovery.mjs: a string `type` with `|` is invalid
+                  // under the draft 2020-12 meta-schema and the Anthropic API hard-400s on it.
+                  normalizePipeUnionTypes(slot);
+                }
               }
               // MCP-REACH-DISPATCH-1 D2 — the SAME ordering function the precompute uses, so this
               // fallback path and the static bytes agree on page 1 (the gate checks the static
@@ -7669,7 +8189,19 @@ export default {
           const success   = response.status < 500;
           const asn       = String(request.cf?.asn ?? 'unknown');
 
-          ctx.waitUntil(Promise.resolve().then(() => {
+          // WEBMCP-FEEDBACK-COLLECTOR-1 R5 [BF-1]: MCP-level outcome classification, APPENDED as
+          // blob 6. Position 6 is new; blobs 1-5 keep their exact positions and meanings, so
+          // every positional reader (the external archiver, prior digests,
+          // ae-baseline-measure.yml) parses unchanged; the Engine allows 20 blobs. The
+          // ok/tool_error split needs the result envelope: clone (never touching the served
+          // body) and classify INSIDE waitUntil via classifyToolCallEnvelope (above). A failed
+          // clone/read OMITS blob 6 (a 5-blob datum, positions intact) — an honest unknown,
+          // never a guessed class. status >= 500 needs no scan: infrastructure_error directly.
+          const classify = response.clone().text()
+            .then((t) => classifyToolCallEnvelope(response.status, t))
+            .catch(() => null);
+
+          ctx.waitUntil(Promise.resolve().then(() => classify).then((classification) => {
             try {
               env.ANALYTICS.writeDataPoint({
                 // 4th blob = worker identity, matching apexlogics-mcp/ocs-mcp's
@@ -7678,7 +8210,12 @@ export default {
                 // 5th blob = the per-request correlation id (ERROR-REGISTRY-REQUEST-ID-SPEC §3:
                 // 4 blobs → 5; the Engine allows 20; doubles/indexes unchanged). The initialize
                 // datum is deliberately NOT extended (spec §3: initialize datum unchanged).
-                blobs:   [toolName, asn, success ? 'ok' : 'error', 'ainumbers-mcp', requestId],
+                // 6th blob = the R5 MCP-level class: ok / tool_error (HTTP 200 isError) /
+                // infrastructure_error (5xx). The unknown-tool and removed-tool early returns
+                // above write their own datums classified 'unknown_tool'. Omitted when the
+                // envelope scan fails (honest unknown, never a guessed class).
+                blobs:   [toolName, asn, success ? 'ok' : 'error', 'ainumbers-mcp', requestId,
+                          ...(classification ? [classification] : [])],
                 doubles: [latencyMs, chainDepth ?? 0],
                 indexes: [toolName],
               });
@@ -7873,3 +8410,34 @@ export default {
     }
   },
 };
+
+// ── WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1) ──────────────────────────────────────────────────────
+// A manifest input property marked `"x-private": true` or `"writeOnly": true` is a WITNESS field:
+// a private input the browser keeps. generate.mjs buildInputSchemas() leaves such keys out of the
+// tool's published `p`/`r` and lists them under `x`. The worker never accepts them: a call whose
+// policy_parameters carries any `x` key is refused BEFORE any kernel runs, with ONE structured
+// error naming the private-input profile and the refused KEY NAMES only. The refused values are
+// never logged, echoed, hashed or forwarded. A tool with no `x` (every tool today) is untouched.
+// Returns the refused key names in `x` order (empty when the spec has no `x` or nothing matches).
+export function privateInputKeys(spec, pp) {
+  if (!Array.isArray(spec?.x) || !spec.x.length || !pp || typeof pp !== 'object' || Array.isArray(pp)) return [];
+  return spec.x.filter((k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(pp, k));
+}
+// The one refusal result. Built on the registered errors.mjs `tool.input_refused` entry (single
+// construction site, -32602, retryable:false). Only key names enter it.
+export function privateInputRefusalResult(tool_id, keys, requestId = null) {
+  const r = toolErrorResult('tool.input_refused', {
+    requestId,
+    vars: {
+      reason: 'private_input_profile',
+      detail: 'witness field(s) ' + keys.join(', ') + ' are private inputs for this tool; the server never accepts them, compute in the browser instead',
+    },
+    data: { tool_id, profile: 'private-input', refused_keys: [...keys] },
+  });
+  const sc = r.structuredContent;
+  sc.error.name = 'tool.input_refused';
+  sc.tool_id = tool_id;
+  sc.execution_hash = null;
+  sc.refused_keys = [...keys];
+  return r;
+}

@@ -19,6 +19,11 @@ export const meta = {
 //
 // Version-pinned fixture table with Federal Register citations.
 // This node exists because agents reliably hallucinate current-year thresholds.
+//
+// Fail closed: a year that is given but not in the table below is refused with
+// year_not_in_table (no fallback to the 2026 tiers); an omitted year defaults to 2026.
+// A missing or non-numeric loan_amount / points_and_fees is refused with
+// missing_required_input, never scored as zero.
 
 // VERSION-PINNED QM POINTS-AND-FEES TIER TABLE
 // Source: CFPB annual threshold updates under §1026.43(e)(3)(ii), published in
@@ -103,7 +108,16 @@ const QM_TIERS_BY_YEAR = {
   },
 };
 
+// Single-writer export (REGZ-TABLE-SINGLE-WRITER-3): the node page's QM_TABLES block is
+// generated from this object by scripts/check-art218-table-parity.mjs; the page never
+// hand-maintains a second copy of these constants.
+export const THRESHOLD_TABLES = QM_TIERS_BY_YEAR;
+
 function safeNum(v, def) { const n = Number(v); return Number.isFinite(n) ? n : def; }
+function isNumeric(v) {
+  if (typeof v === 'number') return Number.isFinite(v);
+  return typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v));
+}
 function r2(v) { return Number.isFinite(v) ? Math.round(v * 100) / 100 : 0; }
 
 function findTier(loan_amount, tiers) {
@@ -118,11 +132,41 @@ function findTier(loan_amount, tiers) {
 export function compute(pp) {
   pp = pp || {};
 
-  const loan_amount = safeNum(pp.loan_amount, 0);
-  const points_and_fees = safeNum(pp.points_and_fees, 0);
-  const year = Math.round(safeNum(pp.year, 2026));
+  // Fail closed on a missing answer (the manifest requires loan_amount and
+  // points_and_fees): an absent, null or non-numeric amount is never scored as zero,
+  // which would silently report a pass.
+  const missing = [];
+  if (!isNumeric(pp.loan_amount)) missing.push('loan_amount');
+  if (!isNumeric(pp.points_and_fees)) missing.push('points_and_fees');
+  if (missing.length > 0) {
+    return {
+      output_payload: {
+        pass: false, error: 'missing_required_input', missing,
+        note: 'loan_amount and points_and_fees must each be a finite number; a missing answer is never treated as zero.',
+      },
+      compliance_flags: ['QM_REQUIRED_INPUT_MISSING'],
+    };
+  }
 
-  const yearData = QM_TIERS_BY_YEAR[year] || QM_TIERS_BY_YEAR[2026];
+  // Both amounts were validated above, so Number() cannot yield NaN here.
+  const loan_amount = Number(pp.loan_amount);
+  const points_and_fees = Number(pp.points_and_fees);
+  // The default year (absent or null) is 2026. A year that is given must be in the
+  // table: no fallback to another year's tiers (art-220 year_not_in_table shape).
+  const yearRaw = pp.year ?? 2026;
+  const year = isNumeric(yearRaw) ? Math.round(Number(yearRaw)) : null;
+
+  const yearData = year === null ? null : QM_TIERS_BY_YEAR[year];
+  if (!yearData) {
+    const available_years = Object.keys(QM_TIERS_BY_YEAR).map(Number).sort((a, b) => a - b);
+    return {
+      output_payload: {
+        pass: false, error: 'year_not_in_table', year, available_years,
+        note: 'Only years ' + available_years[0] + '-' + available_years[available_years.length - 1] + ' are in this version-pinned table.',
+      },
+      compliance_flags: ['LOOKUP_YEAR_UNAVAILABLE'],
+    };
+  }
   const tier = findTier(loan_amount, yearData.tiers);
 
   if (!tier) {
@@ -165,10 +209,46 @@ export function compute(pp) {
   return { output_payload, compliance_flags };
 }
 
+// Hashability walk: mirrors the classes _hash.mjs assertIJson() refuses (non-finite number,
+// unsafe integer, nesting past MAX_DEPTH, more values than MAX_ELEMENTS). Reports path and
+// kind only, never the value; null when the subtree is safe to hash.
+const HASH_MAX_DEPTH = 512;        // _hash.mjs MAX_DEPTH
+const HASH_MAX_ELEMENTS = 1000000; // _hash.mjs MAX_ELEMENTS
+
+function findHashRefusal(v, path, depth, budget) {
+  if (depth > budget.maxDepth) return { reason: 'REFUSED_INPUT_HASH_LIMIT', detail: path + ': too_deep' };
+  if (++budget.n > budget.maxElements) return { reason: 'REFUSED_INPUT_HASH_LIMIT', detail: path + ': too_many_values' };
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v)) return { reason: 'REFUSED_INPUT_UNSAFE_NUMBER', detail: path + ': non_finite' };
+    if (Number.isInteger(v) && !Number.isSafeInteger(v)) return { reason: 'REFUSED_INPUT_UNSAFE_NUMBER', detail: path + ': unsafe_integer' };
+    return null;
+  }
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) {
+      const r = findHashRefusal(v[i], path + '[' + i + ']', depth + 1, budget);
+      if (r !== null) return r;
+    }
+    return null;
+  }
+  if (v !== null && typeof v === 'object') {
+    const ks = Object.keys(v).sort();
+    for (let i = 0; i < ks.length; i++) {
+      const r = findHashRefusal(v[ks[i]], path + '.' + ks[i], depth + 1, budget);
+      if (r !== null) return r;
+    }
+    return null;
+  }
+  return null;
+}
+
 export async function buildArtifact(pp, { now, parent_hashes = [], parent_tool_ids = [], chain_depth = 0 } = {}) {
   const { output_payload, compliance_flags } = compute(pp);
-  const hash = await executionHash(pp, output_payload);
-  return {
+  // The walked object is the exact execution_hash preimage. When the shared canonicalizer
+  // would refuse it, mint the artifact with a null execution_hash and the reason beside it
+  // instead of letting the hash throw.
+  const unhashable = findHashRefusal({ policy_parameters: pp, output_payload }, 'pp', 1, { maxDepth: HASH_MAX_DEPTH, maxElements: HASH_MAX_ELEMENTS, n: 0 });
+  const hash = unhashable === null ? await executionHash(pp, output_payload) : null;
+  const artifact = {
     '@context': 'https://ainumbers.co/chaingraph/context/v0.3/context.jsonld',
     chaingraph_version: '0.4.0',
     mandate_type: meta.mandate_type,
@@ -183,4 +263,6 @@ export async function buildArtifact(pp, { now, parent_hashes = [], parent_tool_i
     compute_mode: 'server',
     audit_signature: { payloadType: 'application/vnd.openchain.graph+json;version=0.4', payload: '', signatures: [] },
   };
+  if (unhashable !== null) artifact.hash_refusal = { reason: unhashable.reason, detail: unhashable.detail };
+  return artifact;
 }

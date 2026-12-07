@@ -704,6 +704,142 @@
       "include_citations": true
     }
   },
+  "agent-trade-evidence": {
+    "art-151-agent-obo-mandate-validator": {
+      "mandate": {
+        "subject": "user:alice@example.com",
+        "intent": "retrieve_invoice_data",
+        "scope": [
+          "invoices:read",
+          "payments:read"
+        ],
+        "valid_until_unix": 9999999999
+      },
+      "now_unix": 1000000000
+    },
+    "art-703-mandate-authorization-gate": {
+      "mode": "authorize",
+      "as_of": "2026-10-01T15:00:00Z",
+      "ttl_seconds": 60,
+      "mandate": {
+        "mandate_id": "m-1",
+        "payer_ref": "acct:alice",
+        "payee_ref": "merchant:42",
+        "currency": "USD",
+        "max_amount": "250.00",
+        "issued_at": "2026-10-01T00:00:00Z",
+        "expires_at": "2026-10-08T00:00:00Z",
+        "purpose": "groceries"
+      },
+      "extensions": {
+        "total_budget_minor": 100000,
+        "spent_minor": 72000,
+        "allowed_rails": [
+          "x402-exact-evm"
+        ],
+        "verified_payees": [
+          "merchant:42"
+        ],
+        "revoked_at": null
+      },
+      "request": {
+        "payer_ref": "acct:alice",
+        "payee_ref": "merchant:42",
+        "amount_minor": 24999,
+        "currency": "USD",
+        "rail": "x402-exact-evm",
+        "purpose": "groceries"
+      }
+    },
+    "art-560-oracle-price-aggregation": {
+      "mode": "median_filtered_confidence_weighted_mean",
+      "currency_pair": "EUR_USD",
+      "submissions": [
+        {
+          "id": "sub-01",
+          "price": 1.0823,
+          "weight_pct": 4.2,
+          "confidence": 0.005,
+          "timestamp": "2026-08-08T12:00:00Z"
+        },
+        {
+          "id": "sub-02",
+          "price": 1.0819,
+          "weight_pct": 3.8,
+          "confidence": 0.0045,
+          "timestamp": "2026-08-08T12:00:00Z"
+        },
+        {
+          "id": "sub-03",
+          "price": 1.12,
+          "weight_pct": 5.1,
+          "confidence": 0.006,
+          "timestamp": "2026-08-08T12:00:00Z"
+        }
+      ],
+      "outlier_threshold_pct": 3,
+      "epoch": 14200
+    },
+    "art-655-publish-market-mark-head": {},
+    "art-669-algo-execution-schedule-simulator": {
+      "side": "buy",
+      "order_shares": 100000,
+      "method": "vwap",
+      "volume_profile_pct": [
+        10,
+        25,
+        30,
+        20,
+        15
+      ],
+      "arrival_price": 50,
+      "avg_fill_price": 50.06
+    },
+    "art-541-best-execution-recompute": {
+      "fills": [
+        {
+          "side": "buy",
+          "execution_price": 10.02,
+          "nbbo_bid": 10,
+          "nbbo_ask": 10.05,
+          "quantity": 100
+        },
+        {
+          "side": "sell",
+          "execution_price": 10.03,
+          "nbbo_bid": 10,
+          "nbbo_ask": 10.05,
+          "quantity": 200
+        }
+      ]
+    },
+    "art-681-best-execution-evidence-pack": {
+      "venues": [
+        {
+          "venue": "V1",
+          "fills": 60,
+          "avg_improvement_bps": 2.1
+        },
+        {
+          "venue": "V2",
+          "fills": 40,
+          "avg_improvement_bps": -0.4
+        }
+      ]
+    },
+    "art-237-validate-agent-audit-trail": {
+      "agent_identity": "did:web:agent.example.com#key-1",
+      "action_class": "EXECUTE",
+      "outcome": "SUCCESS",
+      "trust_level": "HIGH",
+      "sha256_prev_record": "aabbccdd11223344aabbccdd11223344aabbccdd11223344aabbccdd11223344",
+      "ecdsa_present": true,
+      "record_id": "rec-001"
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "agentic-commerce-convergence": {
     "art-564-ucp-checkout-payload-lint": {
       "payload": {
@@ -979,6 +1115,33 @@
         "spec_rev": "yes",
         "spec_stateless": "yes"
       }
+    }
+  },
+  "ai-agent-incident-multi-regime": {
+    "art-467-dora-incident-classifier": {
+      "entity_class": "other",
+      "awareness_at": "2026-07-20T09:00:00Z",
+      "classification_at": "2026-07-20T10:00:00Z",
+      "logical_date": "2026-07-20T11:00:00Z"
+    },
+    "art-144-nis2-incident-significance-scorer": {
+      "service_disruption_hours": 4,
+      "estimated_affected_users": 5000,
+      "estimated_financial_loss_eur": 500000,
+      "third_party_cascade_impact": false,
+      "involves_malicious_act": false,
+      "cross_border_impact": false,
+      "entity_classification": "essential"
+    },
+    "art-428-cyber-incident-clock": {},
+    "art-237-validate-agent-audit-trail": {
+      "agent_identity": "did:web:agent.example.com#key-1",
+      "action_class": "EXECUTE",
+      "outcome": "SUCCESS",
+      "trust_level": "HIGH",
+      "sha256_prev_record": "aabbccdd11223344aabbccdd11223344aabbccdd11223344aabbccdd11223344",
+      "ecdsa_present": true,
+      "record_id": "rec-001"
     }
   },
   "ai-content-disclosure-conformance": {
@@ -1459,6 +1622,24 @@
       ]
     }
   },
+  "amortization-schedule-to-actuarial-apr-check": {
+    "art-332-build-amortization-schedule": {
+      "schedule_type": "level_payment",
+      "loan_amount": 6000,
+      "note_rate_pct": 12,
+      "num_payments": 24,
+      "periods_per_year": 12
+    },
+    "art-215-reg-z-appendix-j-apr": {
+      "loan_amount": 6000,
+      "payment_amount": 282.43,
+      "num_payments": 24,
+      "periods_per_year": 12
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "anchored-extract-verification": {
     "art-286-anchored-extract-verifier": {}
   },
@@ -1486,37 +1667,93 @@
       ]
     },
     "art-596-ap2-x402-cart-correlation": {
-      "cart_root": "0x2eeb01a35e5facd325ab3b60ba97fe4d26222584419fdf93106d3ca3575729fb",
+      "cart_root": "0x4e1a3b0922583d53d2c4090386f3438fd367bb08d5e12716bdf4a790eeb1dd92",
       "cart_items": [
         {
           "sku": "SKU-100",
           "description": "Widget",
           "quantity": 2,
-          "unit_price": 9.99,
+          "unit_price": 0.25,
           "currency": "USD"
         },
         {
           "sku": "SKU-200",
           "description": "Gadget",
           "quantity": 1,
-          "unit_price": 24.5,
+          "unit_price": 0.5,
           "currency": "USD"
         }
       ],
       "merchant": "0x2a1530c4c41db0b0b2bb646cb5eb1a67b7158667",
+      "token_decimals": 6,
       "x402_spend_evidence": {
         "authorization": {
-          "from": "0x2a1530c4c41db0b0b2bb646cb5eb1a67b7158667",
+          "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
           "to": "0x2a1530c4c41db0b0b2bb646cb5eb1a67b7158667",
-          "value": "44.480000000000004",
+          "value": "1000000",
           "validAfter": "0",
           "validBefore": "2000000000",
           "nonce": "0x0000000000000000000000000000000000000000000000000000000000000001"
         },
-        "digest": "0xb68e5d60d6169bad9739d30399af8f8c7378d464d25f4d971911ab65ef0b014b",
+        "digest": "0xb5edd5c45c7ad92459eb789ae4449a9e2a79ce09a9a4122388ae91d7b938d972",
+        "recovered_signer": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
         "verdict": "AUTHORIZATION_VALID",
         "disclosure": "ev"
       }
+    }
+  },
+  "apy-earned-check": {
+    "art-661-interest-accrual-recompute": {
+      "daily_balances": [
+        {
+          "date": "2026-01-01",
+          "principal_balance_cents": 100000
+        },
+        {
+          "date": "2026-01-02",
+          "principal_balance_cents": 100000
+        },
+        {
+          "date": "2026-01-03",
+          "principal_balance_cents": 100000
+        },
+        {
+          "date": "2026-01-04",
+          "principal_balance_cents": 100000
+        },
+        {
+          "date": "2026-01-05",
+          "principal_balance_cents": 100000
+        }
+      ],
+      "core_reported_accruals": [
+        {
+          "date": "2026-01-05",
+          "amount_cents": 70
+        }
+      ],
+      "product_terms": {
+        "day_count_convention": "actual/365",
+        "compounding": "none",
+        "rate_type": "fixed",
+        "rate_value": 0.05
+      }
+    },
+    "art-663-apy-earned-recompute": {
+      "interest_earned": 5.25,
+      "days_in_period": 30,
+      "average_daily_balance": 1000,
+      "disclosed_apy_earned": 6.58,
+      "accuracy_band_pp": {
+        "value": 0.05,
+        "effective_from": "2019-07-03",
+        "effective_to": null,
+        "source": "12 CFR 1030.3(f)(2) accuracy tolerance for the annual percentage yield earned",
+        "source_digest": "sha256:a31899e46c5b515c6e5b69bc6ec15ca0a4fb67e4e89ad45c772872cc4dc0a8fc"
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "arc-agentic-commerce": {
@@ -2148,6 +2385,102 @@
           "newest_receipt_at": "2026-06-20"
         }
       ]
+    }
+  },
+  "attested-subject-to-quarterly-test-evidence-pack": {
+    "art-502-bind-attested-subject": {
+      "tool_ref": {
+        "tool_id": "acme-safeguarding-recon",
+        "tool_version": "4.2.0",
+        "entry": "buildClientMoneyRecon",
+        "manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "producer_inputs": {
+        "as_of": "2026-06-30",
+        "ledger_ref": "LEDGER-SYNTH-0001",
+        "accounts": [
+          "ACC-SYNTH-1",
+          "ACC-SYNTH-2"
+        ]
+      },
+      "artifact": {
+        "content_type": "application/pdf",
+        "content_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    "art-378-quarterly-test-evidence-composer": {
+      "quarter": "2026-Q1",
+      "aiuc_version": "2026-Q1",
+      "suite": {
+        "suite_id": "agent-e2e-suite",
+        "suite_version": "3.4.0",
+        "suite_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "tests": [
+        {
+          "test_id": "t1",
+          "determinism_class": "deterministic",
+          "status": "pass",
+          "receipt_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "test_id": "t2",
+          "determinism_class": "deterministic",
+          "status": "pass",
+          "receipt_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "test_id": "t3",
+          "determinism_class": "estimated",
+          "status": "pass",
+          "prng": {
+            "algorithm": "xoshiro256**",
+            "seed": "42",
+            "draws": 10000
+          }
+        }
+      ],
+      "prior_quarter": null,
+      "declared_prior_pack_digest": null
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "auto-loan-disclosure-verifier": {
+    "art-332-build-amortization-schedule": {
+      "schedule_type": "level_payment",
+      "loan_amount": 6000,
+      "note_rate_pct": 12,
+      "num_payments": 24,
+      "periods_per_year": 12
+    },
+    "art-404-check-retail-installment-disclosures": {
+      "inputs": {
+        "cash_price": 21500,
+        "downpayment": 1500,
+        "other_amounts_financed": 0,
+        "prepaid_finance_charge": 0,
+        "amortization_schedule": {
+          "totals": {
+            "total_interest": 3479.43,
+            "total_principal": 20000,
+            "num_payments": 60,
+            "ending_balance": 0
+          },
+          "schedule_digest": "sha256:cd726c8717cdc5b1dde830101a5a7fb29f10840048b8cb85d5d834837c493f3d",
+          "source_tool_id": "art-332-build-amortization-schedule"
+        },
+        "disclosed_amount_financed": 20000,
+        "disclosed_finance_charge": 3479.43,
+        "disclosed_total_of_payments": 23479.43,
+        "tolerance_cents": 500,
+        "dealer_participation": {
+          "markup_pct": 1.5,
+          "dealer_reserve_disclosed": true,
+          "declaration_note": "Dealer participation disclosed per contract Sec 4."
+        }
+      }
     }
   },
   "avax-evergreen-l1-onboarding": {
@@ -3093,6 +3426,311 @@
       "credit_bureau_phone": "1-800-685-1111"
     }
   },
+  "carf-dac8-reporting-cycle-check": {
+    "art-504-classify-carf-reportable": {
+      "reporting_jurisdiction": "IE",
+      "schema_version": "OECD-CARF-XML-SCHEMA-JULY-2025",
+      "reporting_period": "2026",
+      "judgment_owner_role": "named tax compliance officer of the Reporting Crypto-Asset Service Provider",
+      "reportable_residence_jurisdictions": [
+        "DE",
+        "FR",
+        "IE"
+      ],
+      "reportable_transaction_classes": [
+        "crypto_to_fiat_exchange",
+        "crypto_to_crypto_exchange",
+        "retail_payment_above_threshold",
+        "transfer"
+      ],
+      "due_diligence_rules": [
+        {
+          "rule_code": "BR-CARF-WALLETADDR-001",
+          "step": "wallet address capture",
+          "applies_to": "all",
+          "required_field": "wallet_address_ref",
+          "description": "A wallet address reference is required on every reportable user record (BR-CARF-WALLETADDR-001)."
+        }
+      ],
+      "suppressed_rule_codes": [],
+      "records": [
+        {
+          "record_ref": "USER-OPAQUE-0001",
+          "entity_type": "individual",
+          "self_certification_status": "valid",
+          "claimed_tax_residences": [
+            "DE"
+          ],
+          "declared_fields": {
+            "wallet_address_ref": "WALLET-REF-0001"
+          },
+          "transactions": [
+            {
+              "transaction_ref": "TXN-0001",
+              "transaction_class": "crypto_to_fiat_exchange"
+            },
+            {
+              "transaction_ref": "TXN-0002",
+              "transaction_class": "staking_reward"
+            }
+          ]
+        }
+      ]
+    },
+    "art-505-dispose-carf-status-message": {
+      "submission_ref": "CARF-SUB-2027-IE-0001",
+      "reporting_jurisdiction": "IE",
+      "schema_version": "OECD-CARF-STATUS-MESSAGE-XML-SCHEMA-JUNE-2025",
+      "cycle_ref": "CYCLE-2027-01",
+      "status_message_return_declared": false,
+      "status_message_channel": "",
+      "suppressed_error_codes": [],
+      "submitted_records": [
+        {
+          "doc_ref_id": "IE2027DOC0001",
+          "record_ref": "USER-OPAQUE-0001"
+        },
+        {
+          "doc_ref_id": "IE2027DOC0002",
+          "record_ref": "USER-OPAQUE-0002"
+        }
+      ],
+      "dispositions": [],
+      "prior_dispositions": [],
+      "status_message": {
+        "message_ref": "STATUS-MSG-2027-IE-0001",
+        "file_errors": [
+          {
+            "error_code": "FILE-ERR-50001",
+            "error_detail": "The message reference identifier is not unique for this sending operator."
+          }
+        ],
+        "record_errors": [
+          {
+            "error_code": "REC-ERR-80014",
+            "doc_ref_id": "IE2027DOC0001",
+            "field_path": "CryptoAsset/AccountHolder/Individual/TIN",
+            "error_detail": "The tax identification number is absent for a claimed residence that requires one."
+          },
+          {
+            "error_code": "REC-ERR-80022",
+            "doc_ref_id": "IE2027DOC0002",
+            "field_path": "CryptoAsset/Transactions/Transfer/AssetType",
+            "error_detail": "The asset type is outside the permitted value set for this schema version."
+          }
+        ]
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "cass15-safeguarding-audit-pack": {
+    "art-500-classify-safeguarding-method": {
+      "as_of_date": "2026-07-29",
+      "relevant_funds_high_water_minor_units": 4200000,
+      "weeks_observed": 60,
+      "streams": [
+        {
+          "stream_ref": "STRM-001",
+          "funds_category": "emoney_relevant_funds",
+          "method_asserted": "segregation",
+          "designated_account_status": "designated_relevant_funds_bank_account",
+          "acknowledgement_letter_status": "received_and_countersigned",
+          "receipt_to_segregation_timing": "same_business_day"
+        }
+      ]
+    },
+    "art-499-check-safeguarding-reconciliation": {
+      "as_of_date": "2026-07-29",
+      "currency": "GBP",
+      "reconciliation_type": "internal",
+      "safeguarding_requirement_minor_units": 48250000,
+      "tolerance_minor_units": 100,
+      "safeguarding_resource_components": [
+        {
+          "account_ref": "ACC-REF-A1",
+          "component_type": "relevant_funds_bank_account",
+          "amount_minor_units": 41000000
+        },
+        {
+          "account_ref": "ACC-REF-B2",
+          "component_type": "segregated_not_yet_placed",
+          "amount_minor_units": 2250000
+        },
+        {
+          "account_ref": "ACC-REF-C3",
+          "component_type": "relevant_assets",
+          "amount_minor_units": 3000000
+        },
+        {
+          "account_ref": "ACC-REF-D4",
+          "component_type": "insurance_or_guarantee",
+          "amount_minor_units": 2000000
+        }
+      ]
+    },
+    "art-501-build-safeguarding-audit-evidence": {
+      "firm_ref": "FIRM-SYNTH-0001",
+      "audit_period": {
+        "start_date": "2026-05-07",
+        "end_date": "2027-05-06"
+      },
+      "attested_subject": {
+        "subject_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "subject_preimage": {
+          "tool_ref": {
+            "tool_id": "acme-safeguarding-recon",
+            "tool_version": "4.2.0",
+            "entry": "buildSafeguardingRecon",
+            "manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "artifact": {
+            "content_type": "application/pdf",
+            "content_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "producer_pinned": true,
+        "binding_complete": true,
+        "inputs_digest_source": "derived"
+      },
+      "reconciliation_results": [
+        {
+          "entry_ref": "RECON-2026-06-30",
+          "as_of_date": "2026-06-30",
+          "reconciliation_type": "internal",
+          "verdict": "reconciled",
+          "difference_direction": "level",
+          "difference_display": "0.00",
+          "safeguarding_requirement_display": "1250000.00",
+          "safeguarding_resource_display": "1250000.00",
+          "currency": "GBP"
+        },
+        {
+          "entry_ref": "RECON-2026-09-30",
+          "as_of_date": "2026-09-30",
+          "reconciliation_type": "internal",
+          "verdict": "reconciled",
+          "difference_direction": "level",
+          "difference_display": "0.00",
+          "safeguarding_requirement_display": "1310000.00",
+          "safeguarding_resource_display": "1310000.00",
+          "currency": "GBP"
+        },
+        {
+          "entry_ref": "RECON-2026-12-31",
+          "as_of_date": "2026-12-31",
+          "reconciliation_type": "external",
+          "verdict": "reconciled",
+          "difference_direction": "level",
+          "difference_display": "0.00",
+          "safeguarding_requirement_display": "1402500.00",
+          "safeguarding_resource_display": "1402500.00",
+          "currency": "GBP"
+        }
+      ],
+      "method_classification": {
+        "classification_verdict": "COHERENT_ON_SUPPLIED_FACTS",
+        "stream_count": 2,
+        "coherent_count": 2,
+        "incoherent_count": 0,
+        "open_judgment_count": 0,
+        "audit_exemption_indicator": {
+          "outcome": "audit_required",
+          "basis": "Relevant funds held exceed the exemption level."
+        },
+        "determinations": [
+          {
+            "stream_ref": "STREAM-SYNTH-A",
+            "funds_category": "payment_service_relevant_funds",
+            "method_asserted": "segregation",
+            "relevant_funds_determination": {
+              "outcome": "relevant",
+              "basis": "Declared as payment_service_relevant_funds.",
+              "citation_id": null
+            },
+            "method_coherence": "coherent",
+            "method_findings": []
+          },
+          {
+            "stream_ref": "STREAM-SYNTH-B",
+            "funds_category": "emoney_relevant_funds",
+            "method_asserted": "segregation",
+            "relevant_funds_determination": {
+              "outcome": "relevant",
+              "basis": "Declared as emoney_relevant_funds.",
+              "citation_id": null
+            },
+            "method_coherence": "coherent",
+            "method_findings": []
+          }
+        ]
+      },
+      "accountability_records": [
+        {
+          "record_type": "approval",
+          "role": "preparer",
+          "subject_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "identity": {
+            "id": "did:key:zPreparerSynth1",
+            "actor_type": "human"
+          },
+          "decision": "prepared",
+          "timestamp": "2027-05-20T09:00:00Z",
+          "audit_signature": {
+            "proof": {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "proofPurpose": "assertionMethod",
+              "verificationMethod": "did:key:zPreparerSynth1#zPreparerSynth1",
+              "proofValue": "zSYNTHETICPREPARERSIGNATURE"
+            }
+          }
+        },
+        {
+          "record_type": "approval",
+          "role": "reviewer",
+          "subject_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "identity": {
+            "id": "did:key:zAuditorSynth1",
+            "actor_type": "human"
+          },
+          "decision": "reviewed",
+          "timestamp": "2027-05-21T14:30:00Z",
+          "audit_signature": {
+            "proof": {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "proofPurpose": "assertionMethod",
+              "verificationMethod": "did:key:zAuditorSynth1#zAuditorSynth1",
+              "proofValue": "zSYNTHETICAUDITORSIGNATURE"
+            }
+          }
+        },
+        {
+          "record_type": "approval",
+          "role": "approver",
+          "subject_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "identity": {
+            "id": "did:key:zApproverSynth1",
+            "actor_type": "human"
+          },
+          "decision": "approved",
+          "timestamp": "2027-05-22T11:15:00Z",
+          "audit_signature": {
+            "proof": {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "proofPurpose": "assertionMethod",
+              "verificationMethod": "did:key:zApproverSynth1#zApproverSynth1",
+              "proofValue": "zSYNTHETICAPPROVERSIGNATURE"
+            }
+          }
+        }
+      ]
+    }
+  },
   "cat-bond-trigger-validation": {
     "art-252-validate-cat-bond-trigger-terms": {
       "reported_loss": 750000000,
@@ -3150,6 +3788,39 @@
       "merkle_root": "0000000000000000000000000000000000000000000000000000000000000000"
     }
   },
+  "cbam-precursor-certificate-liability-check": {
+    "art-72-cbam-precursor-emissions-aggregator": {},
+    "art-69-cbam-embedded-emissions-calculator": {},
+    "art-71-cbam-certificate-cost-engine": {
+      "embedded_emissions_tco2e": 10000,
+      "cbam_factor_year": 2027,
+      "origin_carbon_price_eur_per_t": 5,
+      "eua_reference_price": 65,
+      "import_schedule": [
+        {
+          "quarter": "Q1",
+          "emissions": 2500
+        },
+        {
+          "quarter": "Q2",
+          "emissions": 2500
+        },
+        {
+          "quarter": "Q3",
+          "emissions": 2500
+        },
+        {
+          "quarter": "Q4",
+          "emissions": 2500
+        }
+      ],
+      "annual_imported_net_mass_t": 12000,
+      "cbam_sector": "iron_steel"
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "cbcr-annual-publish": {
     "art-472-cbcr-builder": {
       "schema_version": "oecd-cbcr-xml-3.0-2026-07-01",
@@ -3204,6 +3875,7 @@
       "post_code": "60311",
       "town_name": "Frankfurt",
       "country": "DE",
+      "country_subdivision": "HE",
       "address_lines": []
     },
     "art-242-pacs008-party-completeness-validator": {
@@ -3226,6 +3898,132 @@
     }
   },
   "ccp-margin-monitor": {
+    "art-528-cross-ccp-pqd-comparator": {
+      "entity_a": {
+        "ccp": "FICC",
+        "division": "GSD"
+      },
+      "entity_b": {
+        "ccp": "FICC",
+        "division": "NSCC"
+      },
+      "fields": [
+        "backtest_coverage_pct",
+        "largest_deficiency_usd"
+      ]
+    }
+  },
+  "ccp-tokenized-margin": {
+    "art-444-collateral-haircut-engine": {
+      "haircut_table_version": "2026-07-01",
+      "holding_period_days": 10,
+      "fx_haircut_pct": 8,
+      "min_haircut_floor_pct": 0,
+      "haircut_table": [
+        {
+          "asset_class": "sovereign_aaa_aa",
+          "maturity_bucket": "0-1y",
+          "haircut_pct": 0.5
+        },
+        {
+          "asset_class": "sovereign_aaa_aa",
+          "maturity_bucket": "1-5y",
+          "haircut_pct": 2
+        },
+        {
+          "asset_class": "sovereign_aaa_aa",
+          "maturity_bucket": ">5y",
+          "haircut_pct": 4
+        },
+        {
+          "asset_class": "corporate_aaa_a",
+          "maturity_bucket": "1-5y",
+          "haircut_pct": 4
+        },
+        {
+          "asset_class": "corporate_bbb",
+          "maturity_bucket": "1-5y",
+          "haircut_pct": 6
+        },
+        {
+          "asset_class": "equity_main_index",
+          "maturity_bucket": null,
+          "haircut_pct": 15
+        }
+      ],
+      "exposure": {
+        "amount": 100000000,
+        "currency": "USD",
+        "asset_class": "cash"
+      },
+      "collateral_items": [
+        {
+          "item_id": "c0",
+          "asset_class": "sovereign_aaa_aa",
+          "maturity_bucket": "1-5y",
+          "market_value": 60000000,
+          "currency": "USD"
+        },
+        {
+          "item_id": "c1",
+          "asset_class": "corporate_aaa_a",
+          "maturity_bucket": "1-5y",
+          "market_value": 30000000,
+          "currency": "USD"
+        },
+        {
+          "item_id": "c2",
+          "asset_class": "equity_main_index",
+          "maturity_bucket": null,
+          "market_value": 20000000,
+          "currency": "EUR"
+        }
+      ]
+    },
+    "art-514-conditional-relief-collateral-receipt": {
+      "relief_regime": "conditional_no_action_relief",
+      "relied_on_version": "2026-03-01",
+      "condition_set": {
+        "version": "2026-03-01",
+        "conditions": [
+          {
+            "condition_id": "COND-01",
+            "description": "Reserve attestation filed for the period",
+            "evidence_status": "met"
+          },
+          {
+            "condition_id": "COND-02",
+            "description": "Issuer remains on the declared permitted list",
+            "evidence_status": "met"
+          },
+          {
+            "condition_id": "COND-03",
+            "description": "Daily valuation reported to the declared cadence",
+            "evidence_status": "met"
+          }
+        ]
+      },
+      "asset_class": "payment_stablecoin",
+      "issuer_permitted_status": true,
+      "declared_valuation": 5000000,
+      "declared_haircut_pct": 2,
+      "declared_reporting_cadence": "daily",
+      "last_report_ref": "RPT-2026-07-31-001",
+      "position_size": 5000000,
+      "capital_charge_table": [
+        {
+          "asset_class": "payment_stablecoin",
+          "charge_pct": 8
+        },
+        {
+          "asset_class": "tokenized_treasury",
+          "charge_pct": 2
+        }
+      ],
+      "revocation_charge_pct": 100,
+      "revocation_eligible_without_relief": true,
+      "as_of": "2026-07-31T23:59:59Z"
+    },
     "art-528-cross-ccp-pqd-comparator": {
       "entity_a": {
         "ccp": "FICC",
@@ -3290,6 +4088,84 @@
           ]
         }
       ]
+    }
+  },
+  "certified-payroll-compliance-pack": {
+    "art-574-certified-payroll-prevailing-wage-recompute": {
+      "project_ref": "SYNTH-PROJ-574-A",
+      "week_ending_label": "2026-08-01 payroll week",
+      "currency": "USD",
+      "pwa_mode": true,
+      "wage_determination": [
+        {
+          "classification": "Electrician",
+          "base_rate_minor_units": 4200,
+          "fringe_rate_minor_units": 1100
+        }
+      ],
+      "payroll_rows": [
+        {
+          "worker_id": "W-1",
+          "classification": "Electrician",
+          "st_hours": 40,
+          "ot_hours": 4,
+          "rate_paid_minor_units": 4200,
+          "fringe_paid_minor_units": 1100
+        }
+      ],
+      "submitted_payroll": [
+        {
+          "worker_id": "W-1",
+          "gross_minor_units": 241600
+        }
+      ]
+    },
+    "art-518-bulk-disbursement-integrity": {
+      "run_reference": "RUN-2026-07-31-PENSION",
+      "as_of": "2026-07-31",
+      "currency": "USD",
+      "authorized_control_total": {
+        "payee_count": 4,
+        "total_minor_units": 400000
+      },
+      "per_payee_limit_minor_units": 150000,
+      "per_run_limit_minor_units": 1000000,
+      "payee_records": [
+        {
+          "payee_ref": "PAYEE-A001",
+          "amount_minor_units": 100000,
+          "rail": "ach",
+          "duplicate_key": "h_9f2c1a"
+        },
+        {
+          "payee_ref": "PAYEE-A002",
+          "amount_minor_units": 100000,
+          "rail": "ach",
+          "duplicate_key": "h_3b7d90"
+        },
+        {
+          "payee_ref": "PAYEE-A003",
+          "amount_minor_units": 100000,
+          "rail": "mobile_wallet",
+          "duplicate_key": "h_51ae22"
+        },
+        {
+          "payee_ref": "PAYEE-A004",
+          "amount_minor_units": 100000,
+          "rail": "cash_agent",
+          "duplicate_key": "h_e40d18"
+        }
+      ],
+      "declared_exclusions": [],
+      "prior_run_payee_refs": [
+        "PAYEE-A001",
+        "PAYEE-A002",
+        "PAYEE-A003",
+        "PAYEE-A004"
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "chain-ccp-default-waterfall": {
@@ -3450,6 +4326,57 @@
       }
     }
   },
+  "claim-dispute-bundle-to-pld-disclosure-pack": {
+    "art-307-claim-dispute-bundle-builder": {
+      "execution_claim": {
+        "execution_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tool_id": "art-251-compute-parametric-trigger-payout",
+        "receipts": [
+          {
+            "receipt_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "challenge": {
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "warranty_kpi_breach": {
+        "kpi": "uptime_pct",
+        "threshold": 99.5,
+        "direction": "below",
+        "receipts": [
+          {
+            "receipt_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "measured_metric": 97.2
+          }
+        ]
+      }
+    },
+    "art-308-pld-disclosure-pack-builder": {
+      "disputed_window": {
+        "from": "2026-01-01",
+        "to": "2026-06-30"
+      },
+      "product_ref": "agent-checkout-v3",
+      "receipts": [
+        {
+          "receipt_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "rebuts": [
+            "non_disclosure"
+          ]
+        },
+        {
+          "receipt_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "rebuts": [
+            "ai_act_breach"
+          ]
+        }
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "climate-scenario": {
     "art-76-climate-scenario-applicator": {},
     "cry-05-agent-action-audit-trail-aggregator": {
@@ -3547,6 +4474,42 @@
         "mailing_assumption_days": 5,
         "itemization_date": "2026-06-15"
       }
+    }
+  },
+  "commercial-loan-underwriting-check": {
+    "art-363-compute-dscr": {
+      "ebitda_musd": 30,
+      "ebit_musd": 22,
+      "interest_musd": 6,
+      "principal_musd": 5,
+      "leases_musd": 2,
+      "capex_musd": 6,
+      "taxes_musd": 5,
+      "working_capital_change_musd": 1.5,
+      "amortization_musd": 5,
+      "revolver_draw_musd": 0,
+      "total_debt_musd": 80,
+      "cash_musd": 12
+    },
+    "art-362-compute-raroc-loan-price": {
+      "ead_musd": 50,
+      "tenor_years": 5,
+      "margin_bps": 250,
+      "benchmark_rate_pct": 5.25,
+      "arrangement_fee_bps": 50,
+      "commitment_fee_bps": 30,
+      "utilization_pct": 85,
+      "pd_pct": 0.18,
+      "lgd_pct": 40,
+      "capital_approach": "airb",
+      "capital_buffer_bps": 300,
+      "hurdle_rate_pct": 12,
+      "cost_of_funds_pct": 4.8,
+      "operating_cost_kusd": 100,
+      "tax_rate_pct": 25
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "commission-integrity-and-amortization": {
@@ -3810,6 +4773,95 @@
       ]
     }
   },
+  "control-test-exception-disposition-check": {
+    "art-458-attribute-sampling-plan": {
+      "confidence_level": 95,
+      "population_size": 1000,
+      "tolerable_deviation_rate": 5,
+      "expected_deviation_rate": 0,
+      "population_hash": "abc123"
+    },
+    "art-461-control-test-evidence-composer": {
+      "control_id": "CTRL-AP-014",
+      "population_hash": "sha256:pop-aaa111",
+      "reporting_period": "2026-Q2",
+      "tester_id": "tester-jsmith",
+      "tolerable_exception_count": 0,
+      "sample": [
+        {
+          "item_id": "INV-1001"
+        },
+        {
+          "item_id": "INV-1002"
+        },
+        {
+          "item_id": "INV-1003"
+        },
+        {
+          "item_id": "INV-1004"
+        }
+      ],
+      "test_results": [
+        {
+          "item_id": "INV-1001",
+          "result": "pass"
+        },
+        {
+          "item_id": "INV-1002",
+          "result": "pass"
+        },
+        {
+          "item_id": "INV-1003",
+          "result": "pass"
+        },
+        {
+          "item_id": "INV-1004",
+          "result": "pass"
+        }
+      ]
+    },
+    "art-465-workpaper-bundle-composer": {
+      "procedure_id": "PROC-AR-CONFIRM-2026Q2",
+      "population_hash": "sha256:aaaa1111bbbb2222",
+      "kernel_artifacts": [
+        {
+          "tool_id": "art-462-je-ruleset-screen",
+          "execution_hash": "1111aaaa"
+        },
+        {
+          "tool_id": "art-463-recalc-suite",
+          "execution_hash": "2222bbbb"
+        },
+        {
+          "tool_id": "art-464-confirmation-matcher",
+          "execution_hash": "3333cccc"
+        }
+      ],
+      "exceptions": [
+        {
+          "item_id": "EXC-1",
+          "reason_code": "TOLERANCE_EXCEEDED",
+          "disposition": "ACCEPTED_IMMATERIAL",
+          "disposed_by_role": "engagement_reviewer"
+        }
+      ],
+      "preparer": {
+        "role": "staff_auditor",
+        "statement": "Prepared the substantive procedure workpapers for this area."
+      },
+      "reviewer": {
+        "role": "engagement_reviewer",
+        "statement": "Reviewed the prepared workpapers and disposed all noted exceptions."
+      },
+      "partner": {
+        "role": "engagement_partner",
+        "statement": "Released the area for reporting."
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "corporate-action-entitlement": {
     "art-546-dtcc-ca-iso20022-validator": {
       "message_function": "NOTIFICATION",
@@ -3907,6 +4959,41 @@
       "coordinated_disclosure_policy": true
     }
   },
+  "cross-border-payment-cost-check": {
+    "art-367-compute-cross-border-fees": {
+      "invoice_amount": 85000,
+      "origin_country": "US",
+      "dest_country": "GB",
+      "fx_spread_bps": 75,
+      "method_fee": 35,
+      "vat_rate": 0,
+      "doc_cost": 0,
+      "recon_cost": 12
+    },
+    "art-549-g20-corridor-cost-gap": {
+      "as_of": "2026-08-01",
+      "corridor_pair": {
+        "send_country": "US",
+        "receive_country": "MX"
+      },
+      "observed_cost_bps": 250,
+      "send_amount_basis": "USD_200",
+      "target_year": 2027
+    },
+    "art-250-model-stablecoin-corridor-economics": {
+      "send_amount_usd": 1000,
+      "on_ramp_fee_pct": 0.5,
+      "chain_fee_usd": 0.01,
+      "off_ramp_fee_pct": 0.3,
+      "fx_spread_pct": 0.2,
+      "float_savings_rate_pct": 4,
+      "float_days": 0,
+      "correspondent_cost_pct": 6
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "cross-border-payment-prevalidation": {
     "art-243-purpose-code-requirement-checker": {
       "beneficiary_country": "AE",
@@ -3924,6 +5011,83 @@
       "address_post_code": "60311",
       "address_town_name": "Frankfurt",
       "address_country": "DE"
+    }
+  },
+  "deposit-insurance-coverage-check": {
+    "art-507-determine-deposit-insurance-coverage": {
+      "as_of_date": "2026-06-30",
+      "institution_ref": "IDI-SYNTH-0001",
+      "currency": "USD",
+      "minor_unit_scale": 100,
+      "smdia": 25000000,
+      "covered_institution_declared": true,
+      "declared_deposit_account_count": 2400000,
+      "certification_assertion": {
+        "testing_performed_in_preceding_twelve_months": true,
+        "assertion_date": "2026-03-31",
+        "signer_role": "chief executive officer"
+      },
+      "account_records": [
+        {
+          "account_ref": "ACCT-A1",
+          "ownership_right_and_capacity": "SGL",
+          "insurance_aggregation_key": "HOLDER-1",
+          "balance": 12500000
+        },
+        {
+          "account_ref": "ACCT-A2",
+          "ownership_right_and_capacity": "SGL",
+          "insurance_aggregation_key": "HOLDER-2",
+          "balance": 20000000
+        },
+        {
+          "account_ref": "ACCT-A3",
+          "ownership_right_and_capacity": "SGL",
+          "insurance_aggregation_key": "HOLDER-2",
+          "balance": 15000000
+        },
+        {
+          "account_ref": "ACCT-B1",
+          "ownership_right_and_capacity": "JNT",
+          "insurance_aggregation_key": "HOLDER-3",
+          "balance": 9000000
+        }
+      ]
+    },
+    "art-535-fdic370-output-file-validator": {
+      "as_of_date": "2026-06-30",
+      "institution_ref": "IDI-SYNTH-0001",
+      "file_records": [
+        {
+          "row_ref": "FR-1",
+          "ownership_right_and_capacity": "SGL",
+          "deposit_account_count": 3,
+          "distinct_account_holder_count": 2,
+          "fully_insured_account_count": 1,
+          "accounts_with_uninsured_deposits_count": 2,
+          "insured_minor_units": 37500000,
+          "uninsured_minor_units": 10000000
+        },
+        {
+          "row_ref": "FR-2",
+          "ownership_right_and_capacity": "JNT",
+          "deposit_account_count": 1,
+          "distinct_account_holder_count": 1,
+          "fully_insured_account_count": 1,
+          "accounts_with_uninsured_deposits_count": 0,
+          "insured_minor_units": 9000000,
+          "uninsured_minor_units": 0
+        }
+      ],
+      "art507_result": {
+        "fully_insured_account_count": 2,
+        "accounts_with_uninsured_deposits_count": 2,
+        "insured_minor_units": 46500000,
+        "uninsured_minor_units": 10000000
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "digital-product-passport-lineage": {
@@ -4172,20 +5336,12 @@
   "dora-escalation-demo": {
     "art-29-dora-readiness-diagnostic": {},
     "art-09-dora-incident-classifier": {
-      "incident_type": "cyber_attack",
-      "entity_type": "credit_institution",
-      "detection_datetime": "2026-06-19T08:00:00.000Z",
-      "classification_datetime": "2026-06-19T09:00:00.000Z",
-      "estimated_resolution_datetime": null,
-      "clients_affected": 50000,
-      "total_clients": 200000,
-      "transaction_value_eur_millions": 15,
-      "outage_duration_minutes": 45,
-      "eu_member_states_affected": 3,
-      "data_loss_occurred": true,
-      "critical_function_affected": true,
-      "cross_border_payment": true,
-      "tp_ict": false
+      "critical_services_affected": true,
+      "malicious_access_successful": true,
+      "clients_affected_pct": 12,
+      "duration_hours": 30,
+      "awareness_at": "2026-06-19T08:00:00Z",
+      "classification_at": "2026-06-19T09:00:00Z"
     }
   },
   "dora-roi-annual-cycle": {
@@ -4781,6 +5937,343 @@
       "operator_id": "bank-xyz"
     }
   },
+  "escrow-statement-check": {
+    "732-borrower-escrow-auditor": {
+      "starting_balance": 0,
+      "monthly_payments": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "disbursements": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1200
+      ],
+      "stated_cushion": 0,
+      "borrower_current": true,
+      "stated_balances": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000,
+        1100,
+        0
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "eslr-recalibration-call-report-check": {
+    "art-364-compute-lcr-nsfr-leverage": {
+      "lcr": {
+        "hqla_positions": [
+          {
+            "level": "l1",
+            "market_value_musd": 5000
+          },
+          {
+            "level": "l2a",
+            "market_value_musd": 2000
+          },
+          {
+            "level": "l2b",
+            "market_value_musd": 500
+          }
+        ],
+        "outflows": [
+          {
+            "label": "Retail stable deposits",
+            "balance_musd": 8000,
+            "rate_pct": 5
+          },
+          {
+            "label": "Retail less-stable deposits",
+            "balance_musd": 3000,
+            "rate_pct": 10
+          },
+          {
+            "label": "Wholesale deposits - financial institution",
+            "balance_musd": 500,
+            "rate_pct": 100
+          },
+          {
+            "label": "Committed credit facilities - non-financial corporates",
+            "balance_musd": 2000,
+            "rate_pct": 10
+          }
+        ],
+        "inflows": [
+          {
+            "label": "Retail customer inflows",
+            "balance_musd": 1000,
+            "rate_pct": 50
+          },
+          {
+            "label": "Non-financial corporate inflows",
+            "balance_musd": 800,
+            "rate_pct": 50
+          }
+        ]
+      },
+      "nsfr": {
+        "asf_items": [
+          {
+            "label": "Tier 1 + Tier 2 regulatory capital",
+            "amount_musd": 8000,
+            "factor_pct": 100
+          },
+          {
+            "label": "Retail stable deposits >=1yr",
+            "amount_musd": 5000,
+            "factor_pct": 95
+          },
+          {
+            "label": "Retail less-stable <1yr",
+            "amount_musd": 2000,
+            "factor_pct": 90
+          },
+          {
+            "label": "Other liabilities residual <1yr",
+            "amount_musd": 3000,
+            "factor_pct": 0
+          }
+        ],
+        "rsf_items": [
+          {
+            "label": "Unencumbered Level 1 HQLA",
+            "amount_musd": 5000,
+            "factor_pct": 5
+          },
+          {
+            "label": "Loans to retail/SME <1yr",
+            "amount_musd": 4000,
+            "factor_pct": 50
+          },
+          {
+            "label": "Loans to non-financial corporate >=1yr",
+            "amount_musd": 3000,
+            "factor_pct": 65
+          },
+          {
+            "label": "All other assets residual",
+            "amount_musd": 2000,
+            "factor_pct": 100
+          }
+        ]
+      },
+      "leverage": {
+        "cet1_musd": 5000,
+        "at1_musd": 500,
+        "gsib_bucket": 0,
+        "onbs_exposure_musd": 60000,
+        "derivative_exposure_musd": 3000,
+        "sft_exposure_musd": 5000,
+        "offbs_exposure_musd": 2000,
+        "other_exposure_musd": 0
+      }
+    },
+    "art-432-call-report-rc-balance-sheet": {
+      "entity_id": "FDIC-CERT-3510",
+      "reporting_period": "2026-03-31",
+      "rounding_tolerance_usd": 1,
+      "cash_and_due_from_usd": 226409000,
+      "securities_htm_usd": 0,
+      "securities_afs_usd": 864213000,
+      "loans_and_leases_net_usd": 1191560000,
+      "bank_premises_usd": 21670000,
+      "other_assets_usd": 368340000,
+      "total_deposits_usd": 2128004000,
+      "borrowings_usd": 250000000,
+      "other_liabilities_usd": 52478000,
+      "common_stock_usd": 3020000,
+      "surplus_usd": 177631000,
+      "retained_earnings_usd": 61059000,
+      "aoci_usd": 0
+    },
+    "art-433-call-report-rcr-capital": {
+      "entity_id": "FDIC-CERT-3510",
+      "reporting_period": "2026-03-31",
+      "constants_version": "2026-07-23.basel3-standardized-v1",
+      "is_gsib": false,
+      "cet1_capital_usd": 186870000,
+      "additional_tier1_capital_usd": 0,
+      "tier2_capital_usd": 15731000,
+      "total_rwa_usd": 1535559000,
+      "total_leverage_exposure_usd": 2672192000
+    },
+    "art-434-call-report-edit-check-gate": {
+      "rounding_tolerance_usd": 1,
+      "rc_output_payload": {
+        "entity_id": "FDIC-CERT-3510",
+        "reporting_period": "2026-03-31",
+        "report_form": "FFIEC 031",
+        "schedule": "RC",
+        "assets": [
+          {
+            "key": "cash_and_due_from_usd",
+            "mdrm": "RCON0071",
+            "label": "Cash and balances due from depository institutions",
+            "value_usd": 226409000
+          },
+          {
+            "key": "securities_htm_usd",
+            "mdrm": "RCON1754",
+            "label": "Held-to-maturity securities",
+            "value_usd": 0
+          },
+          {
+            "key": "securities_afs_usd",
+            "mdrm": "RCON1773",
+            "label": "Available-for-sale securities",
+            "value_usd": 864213000
+          },
+          {
+            "key": "loans_and_leases_net_usd",
+            "mdrm": "RCON2122",
+            "label": "Total loans and leases, net of unearned income and allowance",
+            "value_usd": 1191560000
+          },
+          {
+            "key": "bank_premises_usd",
+            "mdrm": "RCON2145",
+            "label": "Bank premises and fixed assets",
+            "value_usd": 21670000
+          },
+          {
+            "key": "other_assets_usd",
+            "mdrm": "RCON2160",
+            "label": "Other assets",
+            "value_usd": 368340000
+          }
+        ],
+        "total_assets_usd": 2672192000,
+        "total_assets_mdrm": "RCON2170",
+        "liabilities": [
+          {
+            "key": "total_deposits_usd",
+            "mdrm": "RCON2200",
+            "label": "Total deposits",
+            "value_usd": 2128004000
+          },
+          {
+            "key": "borrowings_usd",
+            "mdrm": "RCON2800",
+            "label": "Total borrowings",
+            "value_usd": 250000000
+          },
+          {
+            "key": "other_liabilities_usd",
+            "mdrm": "RCON2930",
+            "label": "Other liabilities",
+            "value_usd": 52478000
+          }
+        ],
+        "total_liabilities_usd": 2430482000,
+        "total_liabilities_mdrm": "RCON2948",
+        "equity": [
+          {
+            "key": "common_stock_usd",
+            "mdrm": "RCON3230",
+            "label": "Common stock",
+            "value_usd": 3020000
+          },
+          {
+            "key": "surplus_usd",
+            "mdrm": "RCON3839",
+            "label": "Surplus",
+            "value_usd": 177631000
+          },
+          {
+            "key": "retained_earnings_usd",
+            "mdrm": "RCON3632",
+            "label": "Retained earnings",
+            "value_usd": 61059000
+          },
+          {
+            "key": "aoci_usd",
+            "mdrm": "RCON3216",
+            "label": "Accumulated other comprehensive income",
+            "value_usd": 0
+          }
+        ],
+        "total_equity_capital_usd": 241710000,
+        "total_equity_capital_mdrm": "RCON3210",
+        "total_liabilities_and_equity_usd": 2672192000,
+        "identity_delta_usd": 0,
+        "identity_balanced": true,
+        "rounding_tolerance_usd": 1,
+        "boundary_note": "Line-item values are caller-declared from the institution's own books; this kernel performs only the arithmetic aggregation into Schedule RC totals and the Total assets == Total liabilities + Total equity capital identity check. It does not derive, estimate, or audit any individual line item.",
+        "xbrl_json_annex1_note": "MDRM concept codes above (RCON2170/RCON2948/RCON3210) align with the §13.13 xBRL-JSON export profile's Annex 1 FFIEC Call Report mapping; rendering to that profile is a separate exporter work unit, not performed by this kernel."
+      },
+      "rcr_output_payload": {
+        "entity_id": "FDIC-CERT-3510",
+        "reporting_period": "2026-03-31",
+        "report_form": "FFIEC 031",
+        "schedule": "RC-R",
+        "constants_version": "2026-07-23.basel3-standardized-v1",
+        "is_gsib": false,
+        "cet1_capital_usd": 186870000,
+        "additional_tier1_capital_usd": 0,
+        "tier1_capital_usd": 186870000,
+        "tier2_capital_usd": 15731000,
+        "total_capital_usd": 202601000,
+        "total_rwa_usd": 1535559000,
+        "total_leverage_exposure_usd": 2672192000,
+        "ratios": {
+          "cet1_ratio_pct": 0.121695,
+          "cet1_min_pct": 0.045,
+          "cet1_pass": true,
+          "tier1_ratio_pct": 0.121695,
+          "tier1_min_pct": 0.06,
+          "tier1_pass": true,
+          "total_capital_ratio_pct": 0.13194,
+          "total_capital_min_pct": 0.08,
+          "total_capital_pass": true,
+          "supplementary_leverage_ratio_pct": 0.069931,
+          "slr_min_pct": 0.03,
+          "slr_pass": true
+        },
+        "eslr": {
+          "applicable": false,
+          "buffer_pct": 0,
+          "required_slr_pct": null,
+          "pass": true,
+          "final_rule_citation": "eSLR final rule, published 2025-12-01, effective 2026-04-01 (§0.2)"
+        },
+        "boundary_note": "Capital component and RWA values are caller-declared; this kernel performs only ratio arithmetic and threshold comparison against caller-declared, version-pinned minimums. It does not calculate risk weights, classify exposures, or derive GSIB status.",
+        "mdrm_note": "Schedule RC-R MDRM item prefixes vary by advanced vs. standardized approach and reporting vintage; capital-component field names here mirror the FDIC BankFind Suite mnemonics (RBCT1J tier1, RBCT2 tier2, RWAJT total RWA), which the FDIC itself derives from filed Call Report Schedule RC-R submissions."
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "eudi-acceptance-vop-evidence": {
     "art-13-eudi-wallet-credential-readiness-checker": {
       "credential_type": "eaa",
@@ -5142,6 +6635,85 @@
           "date": "2026-05-06"
         }
       ]
+    }
+  },
+  "force-placed-insurance-check": {
+    "art-734-force-placed-insurance-checker": {
+      "first_notice_date": "2026-03-01",
+      "reminder_notice_date": "2026-04-01",
+      "charge_date": "2026-04-20",
+      "charged_premium_amount": 1200,
+      "charge_coverage_start": "2026-04-20",
+      "charge_coverage_end": "2027-04-19",
+      "alternative_quote_amount": 600
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "garnishment-withholding-check": {
+    "art-338-compute-federal-withholding": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 2000,
+      "pay_frequency": "biweekly",
+      "filing_status": "single_or_mfs"
+    },
+    "art-339-compute-gross-to-net": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 5000,
+      "federal_withholding_per_period": 0,
+      "pretax_reduces_fica_and_fit": 0,
+      "post_tax_other_deductions": 0,
+      "ytd_fica_wages_before_period": 180000
+    },
+    "art-572-multi-garnishment-stacking-recompute": {
+      "employee_ref": "SYNTH-EMP-001",
+      "period_label": "2026-01-15 biweekly pay period",
+      "currency": "USD",
+      "gross_minor_units": 100000,
+      "legally_required_deductions": [
+        {
+          "label": "Federal income tax withholding",
+          "amount_minor_units": 15000
+        },
+        {
+          "label": "FICA",
+          "amount_minor_units": 7650
+        },
+        {
+          "label": "State income tax withholding",
+          "amount_minor_units": 4000
+        }
+      ],
+      "orders": [
+        {
+          "order_id": "ord-1",
+          "label": "Child support order, county court",
+          "type": "child_support",
+          "arrears_over_12wk": false,
+          "second_family": false,
+          "claimed_amount_minor_units": 44010
+        },
+        {
+          "order_id": "ord-2",
+          "label": "Creditor garnishment",
+          "type": "creditor",
+          "claimed_amount_minor_units": 30000
+        }
+      ],
+      "noticed_amounts": [
+        {
+          "order_id": "ord-1",
+          "amount_minor_units": 44010
+        },
+        {
+          "order_id": "ord-2",
+          "amount_minor_units": 0
+        }
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "genius-listing-acceptance-pack": {
@@ -5824,6 +7396,25 @@
       ]
     }
   },
+  "homebuyer-affordability-check": {
+    "art-335-compute-dti-ratios": {
+      "gross_monthly_income": 8000,
+      "housing_payment_pitia": 1800,
+      "other_monthly_debts": 600,
+      "underwriting_type": "du"
+    },
+    "art-336-compute-ltv-ratios": {
+      "appraised_value": 500000,
+      "sales_price": 490000,
+      "first_lien_amount": 392000,
+      "subordinate_lien_amount": 0,
+      "heloc_credit_limit": 0,
+      "transaction_type": "purchase"
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "icfr-control-test-cycle": {
     "art-461-control-test-evidence-composer": {
       "control_id": "CTRL-AP-014",
@@ -5863,6 +7454,66 @@
           "result": "pass"
         }
       ]
+    }
+  },
+  "icfr-sampling-ipe-evidence-check": {
+    "art-458-attribute-sampling-plan": {
+      "confidence_level": 95,
+      "population_size": 1000,
+      "tolerable_deviation_rate": 5,
+      "expected_deviation_rate": 0,
+      "population_hash": "abc123"
+    },
+    "art-460-ipe-integrity-verifier": {
+      "source_extract_hash": "sha256:aaa111",
+      "report_hash": "sha256:aaa111",
+      "source_row_count": 1000,
+      "report_row_count": 1000,
+      "source_control_total": 500000,
+      "report_control_total": 500000,
+      "tolerance": 0.01
+    },
+    "art-461-control-test-evidence-composer": {
+      "control_id": "CTRL-AP-014",
+      "population_hash": "sha256:pop-aaa111",
+      "reporting_period": "2026-Q2",
+      "tester_id": "tester-jsmith",
+      "tolerable_exception_count": 0,
+      "sample": [
+        {
+          "item_id": "INV-1001"
+        },
+        {
+          "item_id": "INV-1002"
+        },
+        {
+          "item_id": "INV-1003"
+        },
+        {
+          "item_id": "INV-1004"
+        }
+      ],
+      "test_results": [
+        {
+          "item_id": "INV-1001",
+          "result": "pass"
+        },
+        {
+          "item_id": "INV-1002",
+          "result": "pass"
+        },
+        {
+          "item_id": "INV-1003",
+          "result": "pass"
+        },
+        {
+          "item_id": "INV-1004",
+          "result": "pass"
+        }
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "idv-session-evidence": {
@@ -5982,6 +7633,87 @@
       }
     }
   },
+  "index-rebalance-evidence-publication": {
+    "art-557-record-index-constituents": {
+      "index_id": "IDX-DEMO-100",
+      "as_of_date": "2026-08-05",
+      "constituents": [
+        {
+          "security_id": "SEC-A",
+          "name": "Alpha Corp",
+          "sector": "Industrials",
+          "country": "US"
+        },
+        {
+          "security_id": "SEC-B",
+          "name": "Beta Ltd",
+          "sector": "Financials",
+          "country": "GB"
+        },
+        {
+          "security_id": "SEC-C",
+          "name": "Gamma SA",
+          "sector": "Materials",
+          "country": "FR"
+        }
+      ],
+      "eligibility_criteria_ref": "market-cap rank <=200, free-float >=15%, ADV >= threshold",
+      "selection_universe_size": 200
+    },
+    "art-645-compute-index-weights": {
+      "index_id": "IDX-DEMO-100",
+      "as_of_date": "2026-08-05",
+      "weighting_methodology": "market-cap",
+      "inputs": [
+        {
+          "security_id": "SEC-A",
+          "market_cap": 600,
+          "currency": "USD"
+        },
+        {
+          "security_id": "SEC-B",
+          "market_cap": 400,
+          "currency": "USD"
+        }
+      ]
+    },
+    "art-646-compile-rebalance-evidence-pack": {
+      "index_id": "IDX-DEMO-100",
+      "rebalance_date": "2026-08-05",
+      "current": {
+        "constituents_ref": {
+          "execution_hash": "sha256:aaa111",
+          "tool_id": "art-557-record-index-constituents"
+        },
+        "constituents": [
+          {
+            "security_id": "SEC-A"
+          },
+          {
+            "security_id": "SEC-B"
+          }
+        ],
+        "weights_ref": {
+          "execution_hash": "sha256:bbb222",
+          "tool_id": "art-645-compute-index-weights"
+        },
+        "weights": [
+          {
+            "security_id": "SEC-A",
+            "weight": 0.6
+          },
+          {
+            "security_id": "SEC-B",
+            "weight": 0.4
+          }
+        ]
+      }
+    },
+    "art-658-publish-index-head": {},
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "insurance-ai-bias-attestation": {
     "art-239-test-bifsg-bias-thresholds": {
       "p_value": 0.02,
@@ -6081,6 +7813,7 @@
       "post_code": "60311",
       "town_name": "Frankfurt",
       "country": "DE",
+      "country_subdivision": "HE",
       "address_lines": []
     },
     "art-243-purpose-code-requirement-checker": {
@@ -6200,6 +7933,88 @@
         "csrbb_scope_assessed": true,
         "pillar3_irrbb1_ready": true
       }
+    }
+  },
+  "irrbb-nmd-shock-and-basis-risk-check": {
+    "art-442-nmd-behavioral-repricing-mapper": {
+      "nmd_segments": [
+        {
+          "name": "checking_core",
+          "balance": 1000000,
+          "beta": 0.2,
+          "allocation": {
+            "on_1m": 0,
+            "m1_y1": 0,
+            "y1_y3": 0.1,
+            "y3_y5": 0.2,
+            "y5_y10": 0.3,
+            "y10_plus": 0.4
+          }
+        },
+        {
+          "name": "savings_volatile",
+          "balance": 500000,
+          "beta": 0.6,
+          "allocation": {
+            "on_1m": 0.5,
+            "m1_y1": 0.5,
+            "y1_y3": 0,
+            "y3_y5": 0,
+            "y5_y10": 0,
+            "y10_plus": 0
+          }
+        }
+      ]
+    },
+    "art-369-run-rate-shock-ladder": {
+      "repricing_gaps": {
+        "on_1m": 100000,
+        "m1_y1": 250000,
+        "y1_y3": -150000,
+        "y3_y5": 200000,
+        "y5_y10": -50000,
+        "y10_plus": 150000
+      },
+      "nii_12m_gap": 300000,
+      "shock_presets": [
+        {
+          "name": "steepener",
+          "short_bps": -50,
+          "long_bps": 100
+        },
+        {
+          "name": "flattener",
+          "short_bps": 100,
+          "long_bps": -50
+        }
+      ]
+    },
+    "art-443-irrbb-basis-risk-nii-shock-calculator": {
+      "index_exposures": [
+        {
+          "index_name": "prime",
+          "asset_balance": 2000000,
+          "liability_balance": 0,
+          "beta_vs_reference": 1
+        },
+        {
+          "index_name": "sofr",
+          "asset_balance": 500000,
+          "liability_balance": 0,
+          "beta_vs_reference": 0.9
+        },
+        {
+          "index_name": "cd_portfolio",
+          "asset_balance": 0,
+          "liability_balance": 1000000,
+          "beta_vs_reference": 0.5
+        }
+      ],
+      "reference_shock_bps": 100,
+      "horizon_months": 12
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "irrbb-supervisory-outlier-test": {
@@ -6748,6 +8563,29 @@
       "merkle_root": "0000000000000000000000000000000000000000000000000000000000000000"
     }
   },
+  "mla-mapr-cashflow-check": {
+    "art-616-mla-mapr-actuarial-recompute": {
+      "advances": [
+        {
+          "amount": 1000,
+          "full_periods": 0,
+          "fraction": 0
+        }
+      ],
+      "payments": [
+        {
+          "amount": 1030,
+          "full_periods": 1,
+          "fraction": 0
+        }
+      ],
+      "periods_per_year": 12,
+      "mla_charges": []
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "model-passport-lifecycle": {
     "art-450-model-inventory-entry": {
       "model_name": "Retail Credit Scoring Model v3",
@@ -6948,6 +8786,84 @@
       }
     }
   },
+  "month-end-close-substantiation-check": {
+    "art-524-source-arrival-freshness-register": {
+      "reference_as_of": 1000,
+      "expected_sources": [
+        {
+          "source_id": "core-ledger-extract",
+          "expected_as_of": 990,
+          "freshness_threshold_hours": 50
+        },
+        {
+          "source_id": "trade-blotter-feed",
+          "expected_as_of": 995,
+          "freshness_threshold_hours": 50
+        }
+      ],
+      "observed_arrivals": [
+        {
+          "source_id": "core-ledger-extract",
+          "arrived": true,
+          "observed_as_of": 980
+        },
+        {
+          "source_id": "trade-blotter-feed",
+          "arrived": true,
+          "observed_as_of": 985
+        }
+      ]
+    },
+    "art-665-gl-tieout-recompute": {
+      "period_label": "2026-08"
+    },
+    "art-684-intercompany-elimination-netting": {
+      "pairs": [
+        {
+          "a": "SUB-1",
+          "b": "SUB-2",
+          "a_receivable": 50000,
+          "b_payable": 50000
+        },
+        {
+          "a": "SUB-1",
+          "b": "SUB-3",
+          "a_receivable": 20000,
+          "b_payable": 18000
+        }
+      ]
+    },
+    "art-692-close-posting-lineage": {
+      "as_of": "2026-09-30",
+      "coding_entries": [
+        {
+          "key": "COD-1",
+          "gl_account": "6100-office",
+          "amount": 1200,
+          "source_document_digest": "doc-digest-1"
+        }
+      ],
+      "accrual_entries": [
+        {
+          "key": "ACC-1",
+          "gl_account": "2100-accrued-expense",
+          "amount": 1200,
+          "traces_to": [
+            "COD-1"
+          ]
+        },
+        {
+          "key": "ACC-2",
+          "gl_account": "2200-accrued-interest",
+          "amount": 300,
+          "traces_to": []
+        }
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "mortgage-agency-pricing-and-eligibility": {
     "art-223-conforming-loan-limit": {
       "loan_amount": 700000,
@@ -7087,6 +9003,20 @@
       "creditor_and_affiliate_total_assets": 900000000,
       "maintains_escrow_for_serviced_loans": true,
       "serviced_escrows_within_carve_outs": false
+    }
+  },
+  "mortgage-pi-verifier": {
+    "art-327-tvm-annuity": {
+      "rate_pct": 0.6666666666666667,
+      "nper": 24,
+      "pmt": -100,
+      "fv": 0,
+      "solve_for": "pv",
+      "pv": 0,
+      "due": false
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "mra-consent-order-closure-cycle": {
@@ -7258,6 +9188,105 @@
       "accepting_party_role": "party_a",
       "previous_proof_hash": "",
       "acceptance_statement": ""
+    }
+  },
+  "nav-error-disclosure-evidence-pack": {
+    "art-373-recompute-fund-nav": {
+      "fund_id": "FUND-STD-01",
+      "valuation_date": "2026-07-18",
+      "base_currency": "USD",
+      "holdings": [
+        {
+          "security_id": "SEC-A",
+          "quantity": 1000,
+          "price": 10.005,
+          "currency": "USD",
+          "fx_rate_to_base": 1
+        },
+        {
+          "security_id": "SEC-B",
+          "quantity": 500,
+          "price": 20.02,
+          "currency": "USD",
+          "fx_rate_to_base": 1
+        }
+      ],
+      "liabilities": [],
+      "shares_outstanding": 15000,
+      "rounding": {
+        "decimal_places": 2,
+        "mode": "half_up"
+      }
+    },
+    "art-374-test-nav-error-materiality": {
+      "fund_id": "FUND-A",
+      "valuation_date": "2026-07-18",
+      "erroneous_nav_per_share": 10.001,
+      "corrected_nav_per_share": 10
+    },
+    "art-660-compile-nav-error-evidence-pack": {
+      "fund_id": "LU-FUND-ALPHA-01",
+      "detection_date": "2026-03-14",
+      "nav_ref": {
+        "execution_hash": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678901234567890abcdef012345",
+        "tool_id": "art-373-recompute-fund-nav"
+      },
+      "materiality_ref": {
+        "execution_hash": "b2c3d4e5f60718293a4b5c6d7e8f9012345678901234567890abcdef01234561",
+        "tool_id": "art-374-test-nav-error-materiality",
+        "output_payload": {
+          "materiality_verdict": "MATERIAL",
+          "error": {
+            "erroneous_nav_per_share": "10.20000000",
+            "corrected_nav_per_share": "10.05000000",
+            "error_amount": "0.15000000",
+            "error_amount_abs": "0.15000000",
+            "error_direction": "overstated",
+            "error_pct_abs": "1.492537"
+          },
+          "declared_policy": {
+            "absolute_threshold": "0.00500000",
+            "percent_threshold": "1",
+            "policy_source": "industry_default",
+            "absolute_breach": true,
+            "percent_breach": true,
+            "material": true
+          },
+          "industry_convention": {
+            "absolute_threshold": "0.005",
+            "percent_threshold": "1",
+            "absolute_breach": true,
+            "percent_breach": true,
+            "material": true
+          },
+          "reprocessing_need_indicated": true
+        }
+      },
+      "affected_period": {
+        "start_date": "2026-03-01",
+        "end_date": "2026-03-14",
+        "days": 14
+      },
+      "correction": {
+        "correction_method": "accounting",
+        "compensation_paid_without_delay": true,
+        "de_minimis_applied": false,
+        "financial_intermediary_pass_through": true
+      },
+      "notification": {
+        "notified_to_cssf": true,
+        "notification_date": "2026-03-20"
+      },
+      "supplementary_receipts": [
+        {
+          "role": "positions",
+          "execution_hash": "c3d4e5f60718293a4b5c6d7e8f9012345678901234567890abcdef012345612",
+          "tool_id": "art-NN-record-fund-positions"
+        }
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "nav-verification-pack": {
@@ -7434,6 +9463,240 @@
       "board_review_age_days": 90
     }
   },
+  "nmd-ladder-sot-eve-check": {
+    "art-442-nmd-behavioral-repricing-mapper": {
+      "nmd_segments": [
+        {
+          "name": "checking_core",
+          "balance": 1000000,
+          "beta": 0.2,
+          "allocation": {
+            "on_1m": 0,
+            "m1_y1": 0,
+            "y1_y3": 0.1,
+            "y3_y5": 0.2,
+            "y5_y10": 0.3,
+            "y10_plus": 0.4
+          }
+        },
+        {
+          "name": "savings_volatile",
+          "balance": 500000,
+          "beta": 0.6,
+          "allocation": {
+            "on_1m": 0.5,
+            "m1_y1": 0.5,
+            "y1_y3": 0,
+            "y3_y5": 0,
+            "y5_y10": 0,
+            "y10_plus": 0
+          }
+        }
+      ]
+    },
+    "art-369-run-rate-shock-ladder": {
+      "repricing_gaps": {
+        "on_1m": 100000,
+        "m1_y1": 250000,
+        "y1_y3": -150000,
+        "y3_y5": 200000,
+        "y5_y10": -50000,
+        "y10_plus": 150000
+      },
+      "nii_12m_gap": 300000,
+      "shock_presets": [
+        {
+          "name": "steepener",
+          "short_bps": -50,
+          "long_bps": 100
+        },
+        {
+          "name": "flattener",
+          "short_bps": 100,
+          "long_bps": -50
+        }
+      ]
+    },
+    "art-184-irrbb-sot-eve-evaluator": {
+      "eve_shock": {
+        "worst_delta_eve": -180
+      },
+      "capital": {
+        "tier1_capital": 1000
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "order-execution-quality-pack": {
+    "art-541-best-execution-recompute": {
+      "fills": [
+        {
+          "side": "buy",
+          "execution_price": 10.02,
+          "nbbo_bid": 10,
+          "nbbo_ask": 10.05,
+          "quantity": 100
+        },
+        {
+          "side": "sell",
+          "execution_price": 10.03,
+          "nbbo_bid": 10,
+          "nbbo_ask": 10.05,
+          "quantity": 200
+        }
+      ]
+    },
+    "art-681-best-execution-evidence-pack": {
+      "venues": [
+        {
+          "venue": "V1",
+          "fills": 60,
+          "avg_improvement_bps": 2.1
+        },
+        {
+          "venue": "V2",
+          "fills": 40,
+          "avg_improvement_bps": -0.4
+        }
+      ]
+    },
+    "art-682-rule-605-publication-composer": {
+      "orders_covered": 1200,
+      "shares_covered": 450000,
+      "avg_effective_spread_bps": 3.2,
+      "avg_quoted_spread_bps": 4
+    }
+  },
+  "overdraft-nsf-fee-recompute-check": {
+    "art-662-odnsf-fee-recompute": {
+      "account_token": "acct-demo-001",
+      "period_label": "2026-08",
+      "ledger": []
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "overtime-pay-check": {
+    "art-340-compute-flsa-regular-rate": {
+      "hours_worked_week": 45,
+      "hourly_rate": 15,
+      "other_includable_pay": 30,
+      "nondiscretionary_bonus_amount": 100
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "overtime-paycheck-garnishment-check": {
+    "art-340-compute-flsa-regular-rate": {
+      "hours_worked_week": 45,
+      "hourly_rate": 15,
+      "other_includable_pay": 30,
+      "nondiscretionary_bonus_amount": 100
+    },
+    "art-338-compute-federal-withholding": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 2000,
+      "pay_frequency": "biweekly",
+      "filing_status": "single_or_mfs"
+    },
+    "art-339-compute-gross-to-net": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 5000,
+      "federal_withholding_per_period": 0,
+      "pretax_reduces_fica_and_fit": 0,
+      "post_tax_other_deductions": 0,
+      "ytd_fica_wages_before_period": 180000
+    },
+    "art-572-multi-garnishment-stacking-recompute": {
+      "employee_ref": "SYNTH-EMP-001",
+      "period_label": "2026-01-15 biweekly pay period",
+      "currency": "USD",
+      "gross_minor_units": 100000,
+      "legally_required_deductions": [
+        {
+          "label": "Federal income tax withholding",
+          "amount_minor_units": 15000
+        },
+        {
+          "label": "FICA",
+          "amount_minor_units": 7650
+        },
+        {
+          "label": "State income tax withholding",
+          "amount_minor_units": 4000
+        }
+      ],
+      "orders": [
+        {
+          "order_id": "ord-1",
+          "label": "Child support order, county court",
+          "type": "child_support",
+          "arrears_over_12wk": false,
+          "second_family": false,
+          "claimed_amount_minor_units": 44010
+        },
+        {
+          "order_id": "ord-2",
+          "label": "Creditor garnishment",
+          "type": "creditor",
+          "claimed_amount_minor_units": 30000
+        }
+      ],
+      "noticed_amounts": [
+        {
+          "order_id": "ord-1",
+          "amount_minor_units": 44010
+        },
+        {
+          "order_id": "ord-2",
+          "amount_minor_units": 0
+        }
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "parametric-index-to-trigger-payout-check": {
+    "art-309-parametric-index-deriver": {
+      "receipts": [
+        {
+          "receipt_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "measured_metric": 10
+        },
+        {
+          "receipt_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "measured_metric": 20
+        },
+        {
+          "receipt_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "measured_metric": 30
+        }
+      ],
+      "index_def": {
+        "metric": "wind_speed_mph",
+        "aggregation": "mean",
+        "window": {
+          "from": "2026-08-01",
+          "to": "2026-08-31"
+        }
+      }
+    },
+    "art-251-compute-parametric-trigger-payout": {
+      "trigger_type": "threshold",
+      "index_value": 120,
+      "threshold": 100,
+      "coverage_amount": 50000,
+      "parametric_limit": 50000
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "parametric-trigger-adjudication": {
     "art-251-compute-parametric-trigger-payout": {
       "trigger_type": "threshold",
@@ -7448,6 +9711,25 @@
       "exhaustion_point": 1000000000,
       "coverage_amount": 500000000,
       "pro_rata_enabled": true
+    }
+  },
+  "paycheck-take-home-check": {
+    "art-338-compute-federal-withholding": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 2000,
+      "pay_frequency": "biweekly",
+      "filing_status": "single_or_mfs"
+    },
+    "art-339-compute-gross-to-net": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 5000,
+      "federal_withholding_per_period": 0,
+      "pretax_reduces_fica_and_fit": 0,
+      "post_tax_other_deductions": 0,
+      "ytd_fica_wages_before_period": 180000
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "pe-waterfall-true-up-pack": {
@@ -7568,6 +9850,87 @@
           "fips_140_2_certified": false
         }
       ]
+    }
+  },
+  "private-student-loan-disclosure-check": {
+    "art-332-build-amortization-schedule": {
+      "schedule_type": "level_payment",
+      "loan_amount": 6000,
+      "note_rate_pct": 12,
+      "num_payments": 24,
+      "periods_per_year": 12
+    },
+    "art-405-check-private-student-loan-disclosures": {
+      "inputs": {
+        "application_elements": [
+          {
+            "element": "interest-rate-or-range",
+            "status": "complete"
+          },
+          {
+            "element": "fees-and-default-charges",
+            "status": "complete"
+          },
+          {
+            "element": "repayment-terms",
+            "status": "complete"
+          },
+          {
+            "element": "cosigner-rights-disclosure",
+            "status": "complete"
+          },
+          {
+            "element": "estimated-total-cost",
+            "status": "complete"
+          }
+        ],
+        "approval_elements": [
+          {
+            "element": "confirmed-interest-rate",
+            "status": "complete"
+          },
+          {
+            "element": "confirmed-fees",
+            "status": "complete"
+          },
+          {
+            "element": "confirmed-repayment-terms",
+            "status": "complete"
+          },
+          {
+            "element": "right-to-accept-30-days-disclosure",
+            "status": "complete"
+          },
+          {
+            "element": "rate-lock-period-disclosure",
+            "status": "complete"
+          }
+        ],
+        "final_elements": [
+          {
+            "element": "final-interest-rate",
+            "status": "complete"
+          },
+          {
+            "element": "final-fees",
+            "status": "complete"
+          },
+          {
+            "element": "final-repayment-schedule",
+            "status": "complete"
+          },
+          {
+            "element": "right-to-cancel-3-day-disclosure",
+            "status": "complete"
+          }
+        ],
+        "self_certification_present": true,
+        "final_disclosure_date": "2026-07-20",
+        "holiday_dates": []
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "producer-license-reciprocity": {
@@ -8293,6 +10656,32 @@
       }
     }
   },
+  "scorp-owner-paycheck-check": {
+    "art-713-scorp-election-break-even": {
+      "net_se_income": 150000,
+      "reasonable_salary_pct": 50,
+      "annual_admin_cost": 3000,
+      "owner_health_premium_annual": 0,
+      "filing_status": "single"
+    },
+    "art-338-compute-federal-withholding": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 2000,
+      "pay_frequency": "biweekly",
+      "filing_status": "single_or_mfs"
+    },
+    "art-339-compute-gross-to-net": {
+      "tax_year": "2026",
+      "gross_wages_per_period": 5000,
+      "federal_withholding_per_period": 0,
+      "pretax_reduces_fica_and_fit": 0,
+      "post_tax_other_deductions": 0,
+      "ytd_fica_wages_before_period": 180000
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "sec16b-early-warning-pack": {
     "art-573-section16b-short-swing-profit-recompute": {
       "insider_ref": "SYNTH-INSIDER-001",
@@ -8357,6 +10746,95 @@
       "covered_months": 12,
       "is_pre_service_obligation": true,
       "servicemember_notified": true
+    }
+  },
+  "servicer-response-clock-and-payment-check": {
+    "733-servicing-compliance-clock": {
+      "events": [
+        {
+          "rule": "error_acknowledgment",
+          "trigger_date": "2026-11-25"
+        }
+      ]
+    },
+    "art-664-loan-servicing-waterfall-recompute": {
+      "application_order": [
+        "late_fee",
+        "escrow_shortage",
+        "escrow",
+        "interest",
+        "principal"
+      ],
+      "bucket_balances": {
+        "late_fee": 500,
+        "escrow_shortage": 1000,
+        "escrow": 2000,
+        "interest": 1500,
+        "principal": 5000
+      },
+      "payment_amount": 10000,
+      "core_applied": {
+        "late_fee": 500,
+        "escrow_shortage": 1000,
+        "escrow": 2000,
+        "interest": 1500,
+        "principal": 5000
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
+  "servicing-audit": {
+    "art-332-build-amortization-schedule": {
+      "schedule_type": "level_payment",
+      "loan_amount": 6000,
+      "note_rate_pct": 12,
+      "num_payments": 24,
+      "periods_per_year": 12
+    },
+    "art-664-loan-servicing-waterfall-recompute": {
+      "application_order": [
+        "late_fee",
+        "escrow_shortage",
+        "escrow",
+        "interest",
+        "principal"
+      ],
+      "bucket_balances": {
+        "late_fee": 500,
+        "escrow_shortage": 1000,
+        "escrow": 2000,
+        "interest": 1500,
+        "principal": 5000
+      },
+      "payment_amount": 10000,
+      "core_applied": {
+        "late_fee": 500,
+        "escrow_shortage": 1000,
+        "escrow": 2000,
+        "interest": 1500,
+        "principal": 5000
+      }
+    },
+    "art-342-compute-escrow-analysis": {
+      "starting_balance": 800,
+      "monthly_escrow_payment": 250,
+      "disbursements": [
+        0,
+        0,
+        600,
+        0,
+        0,
+        1200,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1200
+      ],
+      "cushion_fraction": 0.16666666666666666
     }
   },
   "settlement-discipline-alloc-affirm": {
@@ -8475,12 +10953,44 @@
       "recordkeeping_retention_configured": true
     }
   },
+  "small-business-1071-readiness-check": {
+    "art-475-cfpb-1071-coverage-check": {
+      "originations_year1_count": 1500,
+      "originations_year2_count": 1200,
+      "required_sblar_fields": [
+        "uli",
+        "application_date",
+        "action_taken"
+      ],
+      "sblar_records": [
+        {
+          "record_id": "rec-1",
+          "fields": {
+            "uli": "X123",
+            "application_date": "2028-02-01",
+            "action_taken": "originated"
+          }
+        },
+        {
+          "record_id": "rec-2",
+          "fields": {
+            "uli": "X124",
+            "application_date": "2028-02-03",
+            "action_taken": "denied"
+          }
+        }
+      ]
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "solvency-ii-reconciliation-and-capital": {
     "art-180-solvency2-scr-ratio-calculator": {
       "capital": {
         "eligible_own_funds": 1500,
-        "tier1_unrestricted": 800,
-        "tier1_restricted": 200,
+        "tier1_unrestricted": 850,
+        "tier1_restricted": 150,
         "tier2": 400,
         "tier3": 100,
         "scr": 1000,
@@ -8897,6 +11407,134 @@
         "role": "engagement_partner",
         "statement": "Released the area for reporting."
       }
+    }
+  },
+  "supplier-invoice-three-way-match-check": {
+    "art-701-three-way-invoice-match": {
+      "currency": "USD",
+      "invoice": {
+        "invoice_number": "INV-0042",
+        "issue_date": "2026-09-30",
+        "vendor_id": "V-1",
+        "po_number": "PO-7",
+        "subtotal_minor": 170000,
+        "tax_minor": 14025,
+        "total_minor": 184025,
+        "lines": [
+          {
+            "line": 1,
+            "po_line": 1,
+            "sku": "A-100",
+            "qty": 10,
+            "unit_price_minor": 12000,
+            "amount_minor": 120000
+          },
+          {
+            "line": 2,
+            "po_line": 2,
+            "sku": "B-200",
+            "qty": 5,
+            "unit_price_minor": 4000,
+            "amount_minor": 20000
+          },
+          {
+            "line": 3,
+            "po_line": 3,
+            "sku": "C-300",
+            "qty": 2,
+            "unit_price_minor": 15000,
+            "amount_minor": 30000
+          }
+        ]
+      },
+      "purchase_order": {
+        "po_number": "PO-7",
+        "lines": [
+          {
+            "line": 1,
+            "sku": "A-100",
+            "qty": 10,
+            "unit_price_minor": 12000
+          },
+          {
+            "line": 2,
+            "sku": "B-200",
+            "qty": 5,
+            "unit_price_minor": 4000
+          },
+          {
+            "line": 3,
+            "sku": "C-300",
+            "qty": 2,
+            "unit_price_minor": 15000
+          }
+        ]
+      },
+      "goods_receipt": {
+        "receipt_id": "GR-3",
+        "lines": [
+          {
+            "po_line": 1,
+            "qty_received": 10
+          },
+          {
+            "po_line": 2,
+            "qty_received": 5
+          },
+          {
+            "po_line": 3,
+            "qty_received": 2
+          }
+        ]
+      },
+      "vendor_terms": {
+        "price_tolerance_bp": 200,
+        "tax_rate_bp": 825,
+        "tax_rounding": "half_up"
+      },
+      "prior_invoices": [],
+      "duplicate_window_days": 14
+    },
+    "art-294-einvoice-vat-calc-verifier": {
+      "document": {
+        "line_items": [
+          {
+            "line_id": 1,
+            "net_amount": 1000,
+            "vat_category": "S",
+            "vat_rate_pct": 19
+          },
+          {
+            "line_id": 2,
+            "net_amount": 500,
+            "vat_category": "Z",
+            "vat_rate_pct": 0
+          }
+        ],
+        "tax_subtotals_asserted": [
+          {
+            "vat_category": "S",
+            "vat_rate_pct": 19,
+            "taxable_amount": 1000,
+            "tax_amount": 190
+          },
+          {
+            "vat_category": "Z",
+            "vat_rate_pct": 0,
+            "taxable_amount": 500,
+            "tax_amount": 0
+          }
+        ],
+        "grand_total_asserted": 1690,
+        "tax_total_asserted": 190
+      },
+      "rounding": {
+        "method": "half-up",
+        "granularity": "per-line"
+      }
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
     }
   },
   "swift-csp-attestation-cycle": {
@@ -9577,6 +12215,52 @@
       "custody_linkage": "dtc"
     }
   },
+  "vendor-onboarding-ubo-screening-check": {
+    "art-268-compute-cdd-ownership-25pct": {
+      "ownership_tiers": [
+        {
+          "entity_id": "EntityABC",
+          "parent_id": "NP_ALPHA",
+          "ownership_pct": 25
+        }
+      ],
+      "natural_persons": [
+        "NP_ALPHA"
+      ],
+      "target_entity_id": "EntityABC"
+    },
+    "art-413-screen-sanctions-private": {
+      "0": {
+        "name": "Acme Trading LLC"
+      },
+      "1": {
+        "name": "Beta Freight Co"
+      },
+      "list_version": "OFAC-SDN-TEST-2026-07",
+      "list_source": "OFAC Specially Designated Nationals (SDN) List test fixture set, per FinCEN 31 CFR Chapter X screening obligations. Production deployments substitute the live OFAC SDN + FATF Travel Rule party lists; this profile proves the SCREENING RAN against a committed list, not the list contents.",
+      "matching_config": {
+        "case_insensitive": true
+      },
+      "salt": "36a37cfd1fc45b1115e40acceb3fa614856e50c02f318bf111a45da4c0b97700"
+    },
+    "art-585-sanctions-screening-evidence-pack": {
+      "screening": {
+        "query": "synthetic-test-entity-01",
+        "decision": "clear",
+        "match_count": 0
+      },
+      "dataset_ref": {
+        "dataset_id": "opensanctions-default",
+        "version": "20260810",
+        "digest_algo": "sha256",
+        "published_digest": "sha256:abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890"
+      },
+      "caller_computed_digest": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890"
+    },
+    "cry-05-agent-action-audit-trail-aggregator": {
+      "artifacts": []
+    }
+  },
   "verify-agent-delegation": {
     "art-284-did-webvh-log-verifier": {
       "did": "did:webvh:{SCID}:example.com:agents:alpha",
@@ -9807,7 +12491,8 @@
       "created": 1750000000,
       "expires": 1750000300,
       "now_unix": 1750000060,
-      "max_age_s": 3600
+      "max_age_s": 3600,
+      "seen_nonces": []
     },
     "art-609-jwks-pinned-directory-check": {
       "directory_jwks": {
@@ -10008,10 +12693,10 @@
       "signature": "0x25756b2bf033967940a5fdc0735ab623fea0727447b70dbf4980a4e26a10a1e168a8a260ea84da98a5674371f183b87b966c972e320aac93d1e85916ca50aa841c"
     },
     "art-591-x402-signer-recovery-verifier": {
-      "digest": "0xb68e5d60d6169bad9739d30399af8f8c7378d464d25f4d971911ab65ef0b014b",
-      "r": "0x9b74dd5c8bb58124bcc04c7a561231fca3e1fddfac2e9b2e361bb494b6b9dbb6",
-      "s": "0x62b4d6e9bc1f5fb62742981efd25c46dcc979a8b37ca92705c690d8ce0b56712",
-      "yParity": 0,
+      "digest": "0xb5edd5c45c7ad92459eb789ae4449a9e2a79ce09a9a4122388ae91d7b938d972",
+      "r": "0x727ba6c73fa165642b1168496d963a85752ce69ff2f638a340936aec56ed2648",
+      "s": "0x48aa7e081f15b3855b6f64884f57968a451f5723527815b794d61435d0ff8710",
+      "yParity": 1,
       "claimedFrom": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
     }
   },
@@ -10043,10 +12728,10 @@
       "signature": "0x25756b2bf033967940a5fdc0735ab623fea0727447b70dbf4980a4e26a10a1e168a8a260ea84da98a5674371f183b87b966c972e320aac93d1e85916ca50aa841c"
     },
     "art-591-x402-signer-recovery-verifier": {
-      "digest": "0xb68e5d60d6169bad9739d30399af8f8c7378d464d25f4d971911ab65ef0b014b",
-      "r": "0x9b74dd5c8bb58124bcc04c7a561231fca3e1fddfac2e9b2e361bb494b6b9dbb6",
-      "s": "0x62b4d6e9bc1f5fb62742981efd25c46dcc979a8b37ca92705c690d8ce0b56712",
-      "yParity": 0,
+      "digest": "0xb5edd5c45c7ad92459eb789ae4449a9e2a79ce09a9a4122388ae91d7b938d972",
+      "r": "0x727ba6c73fa165642b1168496d963a85752ce69ff2f638a340936aec56ed2648",
+      "s": "0x48aa7e081f15b3855b6f64884f57968a451f5723527815b794d61435d0ff8710",
+      "yParity": 1,
       "claimedFrom": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
     },
     "art-612-erc2612-permit-binding-verifier": {
@@ -10070,18 +12755,18 @@
       "version": "2",
       "chainId": 1,
       "verifyingContract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-      "from": "0x2A1530C4C41db0B0b2bB646CB5Eb1A67b7158667",
-      "to": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f2",
+      "from": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "to": "0x2A1530C4C41db0B0b2bB646CB5Eb1A67b7158667",
       "value": 1000000,
       "validAfter": 0,
       "validBefore": 2000000000,
       "nonce": "0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "art-591-x402-signer-recovery-verifier": {
-      "digest": "0xb68e5d60d6169bad9739d30399af8f8c7378d464d25f4d971911ab65ef0b014b",
-      "r": "0x9b74dd5c8bb58124bcc04c7a561231fca3e1fddfac2e9b2e361bb494b6b9dbb6",
-      "s": "0x62b4d6e9bc1f5fb62742981efd25c46dcc979a8b37ca92705c690d8ce0b56712",
-      "yParity": 0,
+      "digest": "0xb5edd5c45c7ad92459eb789ae4449a9e2a79ce09a9a4122388ae91d7b938d972",
+      "r": "0x727ba6c73fa165642b1168496d963a85752ce69ff2f638a340936aec56ed2648",
+      "s": "0x48aa7e081f15b3855b6f64884f57968a451f5723527815b794d61435d0ff8710",
+      "yParity": 1,
       "claimedFrom": "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
     },
     "art-592-x402-domain-nonce-window-checker": {

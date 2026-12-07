@@ -176,6 +176,24 @@ else ok.push('GET/HEAD -> 405 short-circuit present');
   else if (JSON.parse(readFileSync(initP2, 'utf8'))?.capabilities?.tools?.listChanged !== true) {
     fails.push('initialize.json capabilities.tools.listChanged is not true — the client must be told the tool list can change (row ADDITION A).');
   } else ok.push('initialize.json advertises capabilities.tools.listChanged: true');
+  // (e2) VERIFY-HASH-WORDING-1: the tool total interpolated into the initialize.json
+  // instructions must equal counts.json mcp_tools_total. Guard for the generate.mjs import-order
+  // root cause: precompute-discovery (which builds SERVER_INSTRUCTIONS) statically imports
+  // worker.mjs, which reads data/counts.json at module load — a static top-level import in
+  // generate.mjs evaluates that chain BEFORE counts.json is rewritten, so the instructions lag
+  // one generate. generate.mjs now dynamically imports it after the counts write; this check
+  // fails with both numbers if the lag ever returns.
+  try {
+    const countsTotal = JSON.parse(readFileSync(resolve(ROOT, 'data', 'counts.json'), 'utf8')).mcp_tools_total;
+    const instr = readFileSync(initP2, 'utf8');
+    const m = instr.match(/the full set is (\d+) tools/);
+    if (!m) fails.push('initialize.json instructions carry no "the full set is <N> tools" total — re-run generate.mjs.');
+    else if (Number(m[1]) !== countsTotal)
+      fails.push('initialize.json instructions say the full set is ' + m[1] + ' tools but counts.json mcp_tools_total is ' + countsTotal + ' — the generate.mjs import of precompute-discovery must stay AFTER the counts.json write; re-run generate.mjs.');
+    else ok.push('initialize.json instructions total (' + m[1] + ') equals counts.json mcp_tools_total');
+  } catch (e) {
+    fails.push('initialize-vs-counts check could not run — ' + e.message);
+  }
   // (f) MCP-LITE-PROFILE-1 — the ?profile=lite template: exactly the discovery set, and each
   // entry BYTE-IDENTICAL to its full-list counterpart (the lite file must filter the same
   // generated objects, never re-type them — a re-typed description drifts from describe_tool
@@ -200,6 +218,33 @@ else ok.push('GET/HEAD -> 405 short-circuit present');
       if (!fails.length) ok.push('lite profile template carries exactly ' + liteNames.length + ' discovery tools, byte-identical to their full-list entries');
     }
   }
+}
+
+// 9) MCP-WORKER-1102-LIMITS-1: search-index.json (~3.6MB BM25 index) loads LAZILY — an eager parse in
+//    loadData put ~29ms + ~10MB heap on every cold tools/call / prompts/get (post-deploy smoke 1102,
+//    CI run 39298168223). Single-tool builds skip the load unless the tool is in SEARCH_INDEX_TOOLS,
+//    so every registerTool block that reads `searchIndex` must be in that set, or its single-tool
+//    call silently sees null.
+{
+  if (/get\(\s*'search-index\.json'\s*\)\)\.json\(\)/.test(worker))
+    fails.push('loadData parses search-index.json EAGERLY again — keep it behind loadSearchIndex() (cold-isolate 1102, MCP-WORKER-1102-LIMITS-1).');
+  else ok.push('search-index.json lazy');
+  const setM = worker.match(/const SEARCH_INDEX_TOOLS = new Set\(\[([^\]]*)\]\)/);
+  const declared = new Set(setM ? [...setM[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : []);
+  if (!setM) fails.push('SEARCH_INDEX_TOOLS set missing from worker.mjs');
+  const bsStart = worker.indexOf('function buildServer(');
+  const bsEnd = worker.indexOf('\nexport {', bsStart);
+  const body = worker.slice(bsStart, bsEnd > 0 ? bsEnd : undefined);
+  const parts = body.split(/server\.registerTool\(\s*'/).slice(1);
+  const readers = parts.filter((p) => /\bsearchIndex\b/.test(p.split(/server\.registerTool\(|regPrompt\(/)[0]))
+    .map((p) => p.slice(0, p.indexOf("'")));
+  const undeclared = readers.filter((n) => !declared.has(n));
+  if (undeclared.length)
+    fails.push('tools reading searchIndex but missing from SEARCH_INDEX_TOOLS (their single-tool call would see null): ' + undeclared.join(', '));
+  else if (setM) ok.push('searchIndex readers ⊆ SEARCH_INDEX_TOOLS (' + readers.join(', ') + ')');
+  if (!/const onlyPrompts = method === 'prompts\/get'/.test(worker))
+    fails.push('prompts/get no longer takes the prompts-only build — a full ~700-tool build per prompts/get is the cold-isolate 1102 shape (MCP-WORKER-1102-LIMITS-1).');
+  else ok.push('prompts/get uses the prompts-only build');
 }
 
 if (fails.length) {

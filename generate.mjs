@@ -8,7 +8,6 @@ import { execSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PILOT } from './pilot.mjs';
-import { precomputeDiscovery } from './scripts/precompute-discovery.mjs';
 import { UTILITY_TOOL_COUNT, UTILITY_TOOL_NAMES } from './utility-tools.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -86,6 +85,122 @@ for (const slug of PILOT) {
 }
 writeFileSync(resolve(DATA,'mcp','catalog.json'), readFileSync(resolve(REPO,'mcp','catalog.json')));
 writeFileSync(resolve(DATA,'chaingraph','chaingraph.json'), readFileSync(resolve(REPO,'chaingraph','chaingraph.json')));
+// WEBMCP-FEEDBACK-COLLECTOR-1: the agent-feedback schema twin (site .well-known is the single
+// source; C1 WEBMCP-FEEDBACK-SCHEMA-1 landed it on origin/main). Vendored so the /feedback route
+// validates against the exact published bytes; scripts/check-agent-feedback-vendor.mjs asserts the
+// vendored copy stays byte-equal to the site file (worker CI runs it on every push).
+writeFileSync(resolve(DATA,'mcp','agent-feedback.schema.json'), readFileSync(resolve(REPO,'.well-known','agent-feedback.schema.json')));
+
+// ---------------------------------------------------------------------------
+// WORKER-NULLPARITY-LIVE-FEED-1 — the per-tool x_null_distinct exemption registry.
+// data/mcp/null-exemptions.json: { [tool_id]: <projected input_schema skeleton> } for EVERY site
+// manifest that declares x_null_distinct: true inside its input_schema. The skeleton carries ONLY
+// the declared paths (the x_null_distinct marker plus the properties/items structure
+// _null_normalize.mjs's recursive walk needs), so the worker consumes the exact exemption
+// semantics of the full site schema in a few KB via ONE eager cold-start fetch — zero per-call
+// subrequests on the tools/call hot path. A declared node is projected as { x_null_distinct: true }
+// and NOT descended (the normalizer preserves that null and never walks into it). The eager-load
+// ban (2026-07-09 poisoned-isolate outage) applies to PER-TOOL assets; this is the ONE-asset
+// registry shape the row mandates instead.
+// ---------------------------------------------------------------------------
+const MANIFESTS_SRC = resolve(REPO, 'manifests');
+function buildNullExemptions() {
+  const project = (schema) => {
+    if (!schema || typeof schema !== 'object') return null;
+    let out = null;
+    if (schema.properties) {
+      for (const [k, sub] of Object.entries(schema.properties)) {
+        const projected = (sub && sub.x_null_distinct === true) ? { x_null_distinct: true } : project(sub);
+        if (projected) {
+          out ??= {};
+          (out.properties ??= {})[k] = projected;
+        }
+      }
+    } else if (schema.items) {
+      const inner = project(schema.items);
+      if (inner) out = { items: inner };
+    }
+    return out;
+  };
+  const countDeclared = (skeleton) => {
+    if (!skeleton || typeof skeleton !== 'object') return 0;
+    let n = 0;
+    if (skeleton.properties) for (const sub of Object.values(skeleton.properties)) n += (sub?.x_null_distinct === true ? 1 : 0) + countDeclared(sub);
+    else if (skeleton.items) n += countDeclared(skeleton.items);
+    return n;
+  };
+  const registry = {};
+  let paths = 0;
+  for (const f of readdirSync(MANIFESTS_SRC).filter((f) => f.endsWith('.manifest.json')).sort()) {
+    let m = null;
+    try { m = JSON.parse(readFileSync(resolve(MANIFESTS_SRC, f), 'utf8')); } catch { continue; }
+    const skeleton = project(m?.input_schema);
+    if (skeleton) { registry[f.slice(0, -'.manifest.json'.length)] = skeleton; paths += countDeclared(skeleton); }
+  }
+  return { registry, paths };
+}
+const { registry: nullExemptions, paths: nullExemptionPathCount } = buildNullExemptions();
+writeFileSync(resolve(DATA,'mcp','null-exemptions.json'), JSON.stringify(nullExemptions, null, 2) + '\n');
+console.log(`null-exemptions registry: ${Object.keys(nullExemptions).length} tool(s) / ${nullExemptionPathCount} declared path(s) -> data/mcp/null-exemptions.json`);
+// ---------------------------------------------------------------------------
+// MCP-TOOL-SCHEMA-PARAMS-1 - compact per-tool input spec for the worker's tool schema.
+// data/mcp/input-schemas.json: { [tool_id]: { p: { <field>: { t?: type, e?: [enum] } }, r?: [required],
+// s?: <first sentence of the manifest description, <=300 chars>, o?: [top-level output keys] } }
+// for EVERY site manifest that declares input_schema.properties. Name + type (+ short enum) only:
+// the worker publishes these as policy_parameters.properties, polices unknown keys against them,
+// and puts `s`/`o` in tool descriptions and find_tool rows. ONE eager asset (same shape and reason
+// as null-exemptions.json); full schemas stay in the manifest / describe_tool.
+// WORKER-PRIVATE-PROFILE-EXCLUSION-1 (H1): a property whose schema carries `"x-private": true` or
+// `"writeOnly": true` is a WITNESS key (a private input the browser keeps). It is left out of `p`
+// and `r` and listed under the optional `x: [<witness keys>]`; the worker refuses any call whose
+// policy_parameters carries an `x` key before a kernel runs. `x` is emitted only when non-empty,
+// so a manifest with no marker produces a byte-identical entry.
+// ---------------------------------------------------------------------------
+// (Pure, no I/O: scripts/test-private-input-profile.mjs lifts these two from this file's source text,
+// since importing generate.mjs would run the whole vendor pass.)
+function isWitnessProperty(v) {
+  return !!v && typeof v === 'object' && (v['x-private'] === true || v.writeOnly === true);
+}
+function buildInputSchemaEntry(m) {
+  const props = m?.input_schema?.properties;
+  if (!props || typeof props !== 'object' || Array.isArray(props) || !Object.keys(props).length) return null;
+  const p = {};
+  const x = [];
+  for (const [k, v] of Object.entries(props)) {
+    if (isWitnessProperty(v)) { x.push(k); continue; }
+    const spec = {};
+    if (v && typeof v.type === 'string') spec.t = v.type;
+    else if (v && Array.isArray(v.type)) spec.t = v.type.join('|');
+    if (v && Array.isArray(v.enum) && v.enum.length <= 12 && v.enum.every((x) => typeof x === 'string')) spec.e = v.enum;
+    p[k] = spec;
+  }
+  const entry = { p };
+  const req = m.input_schema.required;
+  if (Array.isArray(req) && req.length) entry.r = req.filter((k) => typeof k === 'string' && !x.includes(k));
+  const desc = typeof m.description === 'string' ? m.description.trim() : '';
+  if (desc) {
+    const first = desc.split(/(?<=[.!?])\s/)[0];
+    entry.s = first.length > 300 ? first.slice(0, 297).trimEnd() + '...' : first;
+  }
+  const outKeys = Object.keys(m.output_schema?.properties ?? {});
+  if (outKeys.length) entry.o = outKeys;
+  if (x.length) entry.x = x;
+  return entry;
+}
+function buildInputSchemas() {
+  const registry = {};
+  for (const f of readdirSync(MANIFESTS_SRC).filter((f) => f.endsWith('.manifest.json')).sort()) {
+    let m = null;
+    try { m = JSON.parse(readFileSync(resolve(MANIFESTS_SRC, f), 'utf8')); } catch { continue; }
+    const entry = buildInputSchemaEntry(m);
+    if (!entry) continue;
+    registry[f.slice(0, -'.manifest.json'.length)] = entry;
+  }
+  return registry;
+}
+const inputSchemas = buildInputSchemas();
+writeFileSync(resolve(DATA,'mcp','input-schemas.json'), JSON.stringify(inputSchemas) + '\n');
+console.log(`input-schemas registry: ${Object.keys(inputSchemas).length} tool(s) -> data/mcp/input-schemas.json`);
 // COMPOSER-PLAN-AND-ROOT-WEBMCP-1: vendor the two derived data sets the worker's
 // chain-plan / session-root parity tests assert against (same committed bytes as
 // the site repo's data/ — one fixture truth, both runtimes).
@@ -661,6 +776,12 @@ console.log('lifecycle:', lifecycleCounts);
 // from the REAL buildServer so the Worker never rebuilds ~186 tools per request on the Free-plan
 // CPU budget. Must run AFTER all data/ files above are written (it reads them). See
 // scripts/precompute-discovery.mjs + the O(1) fast path in worker.mjs.
+// Dynamic import (VERIFY-HASH-WORDING-1): precompute-discovery statically imports worker.mjs,
+// which imports data/counts.json at module load. A static import at the top of this file
+// evaluated that chain BEFORE the counts.json write above, so SERVER_INSTRUCTIONS was built
+// from the previous run's mcp_tools_total and lagged one generate. Importing here, after the
+// write, makes the chain read the fresh counts.
+const { precomputeDiscovery } = await import('./scripts/precompute-discovery.mjs');
 const disc = await precomputeDiscovery();
 console.log('precomputed discovery static responses:', disc, '→ data/mcp/static/');
 
@@ -867,6 +988,23 @@ for (const f of readdirSync(KERNELS_SRC).filter(f => KERNEL_FILE_RE.test(f))) {
       console.error(`SELF-CHECK FAIL: kernels/${f} is NOT registered in kernels/index.mjs (add import + KERNELS['${id}'] entry — dual-registry trap, CONTRACT §A4)`);
       selfFails++;
     }
+  }
+}
+
+// null-exemptions registry — regenerate + byte-compare (WORKER-NULLPARITY-LIVE-FEED-1)
+{
+  const { registry: regen } = buildNullExemptions();
+  const written = readFileSync(resolve(DATA, 'mcp', 'null-exemptions.json'), 'utf8');
+  if (written !== JSON.stringify(regen, null, 2) + '\n') {
+    console.error('SELF-CHECK FAIL: data/mcp/null-exemptions.json does not match the site manifests projection'); selfFails++;
+  }
+}
+
+// input-schemas registry - regenerate + byte-compare (MCP-TOOL-SCHEMA-PARAMS-1)
+{
+  const written = readFileSync(resolve(DATA, 'mcp', 'input-schemas.json'), 'utf8');
+  if (written !== JSON.stringify(buildInputSchemas()) + '\n') {
+    console.error('SELF-CHECK FAIL: data/mcp/input-schemas.json does not match the site manifests projection'); selfFails++;
   }
 }
 

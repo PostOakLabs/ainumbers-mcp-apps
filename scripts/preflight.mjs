@@ -55,6 +55,8 @@ const gates = [
   { name: 'hot tools at page-1 positions 1-13 + initialize.instructions (MCP-REACH-DISPATCH-1 D2)', args: ['scripts/check-hot-tool-order.mjs'] },
   { name: 'call_tool dispatcher: allowlist, refusals, schema parity (MCP-REACH-DISPATCH-1 D1)', args: ['scripts/test-call-tool-dispatch.mjs'] },
   { name: 'limiter routing: ns 3005 pre-parse on every POST (MCP-REACH-DISPATCH-1 D3)', args: ['scripts/test-mcp-limiter-routing.mjs'] },
+  { name: 'agent-feedback collector contract (WEBMCP-FEEDBACK-COLLECTOR-1)', args: ['scripts/test-agent-feedback.mjs'] },
+  { name: 'agent-feedback schema twin byte-equality (WEBMCP-FEEDBACK-COLLECTOR-1)', args: ['scripts/check-agent-feedback-vendor.mjs'] },
   { name: 'kernel coverage (strict)',             args: ['scripts/kernel-coverage.mjs', '--strict'] },
   { name: 'validate named chains',                args: ['scripts/validate-chains.mjs'] },
   { name: 'full-corpus chain E2E + schema conformance (audit E1/E3)', args: ['scripts/run-chain-corpus.mjs'] },
@@ -74,8 +76,10 @@ const gates = [
   { name: 'tool-selection eval (§M2.4)',                args: ['scripts/gate-tool-selection-eval.mjs'] },
   { name: 'hash-SSOT gate self-test (WORKER-HASH-SSOT-1)', args: ['scripts/gate-hash-ssot.selftest.mjs'] },
   { name: 'hash-SSOT: no second execution-hash impl in worker.mjs', args: ['scripts/gate-hash-ssot.mjs'] },
+  { name: 'a null hash never counts as a match (HASH-NULL-NEVER-MATCHES-1)', args: ['scripts/test-hash-null-never-matches.mjs'] },
   { name: 'I-JSON refusal on the hash surface (WORKER-HASH-SSOT-1)', args: ['scripts/gate-hash-ijson.mjs'] },
   { name: 'id-splice DoS gate self-test (WORKER-IDREPLACE-DOS-1)', args: ['scripts/gate-idreplace-dos.selftest.mjs'] },
+  { name: 'hash-sweep classification (HASH-SWEEP-REFUSAL-CODE-1)', args: ['scripts/hash-sweep-classify.test.mjs'] },
   { name: 'id-splice: no string-replacement splice in worker.mjs', args: ['scripts/gate-idreplace-dos.mjs'] },
   { name: 'id-splice DoS runtime regression (WORKER-IDREPLACE-DOS-1)', args: ['scripts/test-idreplace-dos.mjs'] },
   { name: 'error-registry gate self-test (AICONTRACT-PART-B-1)', args: ['scripts/gate-error-registry.selftest.mjs'] },
@@ -83,13 +87,10 @@ const gates = [
   { name: 'error envelope: request_id in protocol+tool error responses (AICONTRACT-PART-B-1)', args: ['scripts/test-error-envelope.mjs'] },
   { name: '/access/v1 body+batch caps (WORKER-CAPS-1)', args: ['scripts/test-access-caps.mjs'] },
   { name: 'delegation reason names the real cause (WORKER-DELEGATION-REASON-1)', args: ['scripts/check-delegation-reason.mjs'] },
-  // COMPOSITE-FLAG-AGGREGATE-1. NOTE: scripts/linear-hash-freeze.mjs is deliberately NOT wired in
-  // here. It is red on origin/master d33b845 ahead of any change of ours — 8 stale goldens, one
-  // chain no longer fixture-runnable (`current: null`) — measured identically in a detached
-  // origin/master worktree and on this branch, which is how we know this row moved no hash. Wiring
-  // a pre-existing red into preflight would block every push; it needs its own row (goldens
-  // recapture after the WORKER-VENDOR-DRIFT-1 re-vendor).
+  { name: 'tool schema publishes manifest fields + unknown-key warning (MCP-TOOL-SCHEMA-PARAMS-1)', args: ['scripts/check-tool-schema-params.mjs'] },
   { name: 'composite flag carriage (FB-01/FB-04)', args: ['scripts/gate-composite-flag-carry.mjs'] },
+  // LINEAR-HASH-FREEZE-HEAL-1: goldens re-captured; gate wired here and in ci.yml (moved hashes stay red for human re-capture).
+  { name: 'linear-chain composite hash freeze (OCG v0.8 gate 3)', args: ['scripts/linear-hash-freeze.mjs'] },
   { name: 'decision-trail preimage boundary (DECISIONTRAIL-1)', args: ['scripts/gate-decision-trail-boundary.mjs'] },
   { name: 'chain-fixtures freshness (OCGR §A)',   args: ['scripts/gen-chain-fixtures.mjs', '--check'], env: { SITE_REPO: SITE }, needsSite: true },
   { name: 'vendor-freshness vs site',             args: ['scripts/check-vendor-fresh.mjs'], env: { SITE_REPO: SITE }, needsSite: true },
