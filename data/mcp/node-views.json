@@ -68,8 +68,8 @@
       "mcp_name": "audit_curator_vault_caps",
       "display_name": "Curator Vault Cap Auditor",
       "uri": "ui://ainumbers/node/792-curator-vault-cap-auditor",
-      "bytes": 46106,
-      "sha256": "ce326c4badce2bd2606d8118112ba2883371262ec355fe727f923671e75b5044"
+      "bytes": 51249,
+      "sha256": "5a16ffe207c2d60f3490b5248f4c85817e5934384da3e9b43d6f3a816215b3be"
     },
     {
       "tool_id": "794-event-fee-recompute",
@@ -92,16 +92,16 @@
       "mcp_name": "compute_payment_system_mi_pack",
       "display_name": "Payment System MI Pack",
       "uri": "ui://ainumbers/node/796-payment-system-mi-pack",
-      "bytes": 63837,
-      "sha256": "5a146a1322441722509f46abadcaf032e14d73f7945fabc1085ba5dd9827a644"
+      "bytes": 68993,
+      "sha256": "484666ca369fdfacc5b44dfda0af579c79a629bae0fb4ec3ed63b11d3600e1b9"
     },
     {
       "tool_id": "797-stablecoin-cash-equivalent-test",
       "mcp_name": "check_stablecoin_cash_equiv",
       "display_name": "Stablecoin Cash Equivalent Test (FASB Proposed 2026-08)",
       "uri": "ui://ainumbers/node/797-stablecoin-cash-equivalent-test",
-      "bytes": 63682,
-      "sha256": "1b95c6266adfb2929d29198e9438ef67752c41bb2942c1e212f15f67f6bfa37b"
+      "bytes": 67659,
+      "sha256": "57dd3e6e303e2be89f5371df6fba5b458f0f2cd0a888c86835a338151adfe457"
     },
     {
       "tool_id": "798-assess-sandbox-application-readiness",
@@ -110,6 +110,14 @@
       "uri": "ui://ainumbers/node/798-assess-sandbox-application-readiness",
       "bytes": 63670,
       "sha256": "8559c491ec65849a14076192148d00f3dd72af4df00299d5417880c7f4d3040a"
+    },
+    {
+      "tool_id": "804-ivms101-skeleton-validator",
+      "mcp_name": "validate_ivms101_skeleton",
+      "display_name": "IVMS101 Skeleton Validator",
+      "uri": "ui://ainumbers/node/804-ivms101-skeleton-validator",
+      "bytes": 49306,
+      "sha256": "458591cb0c54eb5025f7166a1ea8a8704b37f46bf4c744ffe76d0a4bcca10da8"
     },
     {
       "tool_id": "806-event-contract-terms-lint",
@@ -124,8 +132,8 @@
       "mcp_name": "reconcile_lst_share_rate",
       "display_name": "Liquid-Staking Share Rate Reconciler",
       "uri": "ui://ainumbers/node/808-lst-share-rate-reconciler",
-      "bytes": 38870,
-      "sha256": "b4af58a90802eb7adf753a1b060d9fbc1461811e59a24b19fe06292fba5b25fa"
+      "bytes": 42404,
+      "sha256": "9c94ea7be817b5769bed1bad53b00134baea2b9ad8e69a51d3a425adb913c32b"
     },
     {
       "tool_id": "810-contract-bytecode-identity-verifier",
@@ -148,24 +156,24 @@
       "mcp_name": "recompute_eth_epoch_accounting",
       "display_name": "Ethereum Epoch Accounting Recompute",
       "uri": "ui://ainumbers/node/813-eth-staking-accounting",
-      "bytes": 42633,
-      "sha256": "414214e0758a9e010756f7815e6e16038e5f82a8bc91144a21a499cf25f65e31"
+      "bytes": 47139,
+      "sha256": "68e42946bc130b87adcfee03b100598f06e8efce4ef32d69340da123da9768d1"
     },
     {
       "tool_id": "815-eth-fee-market",
       "mcp_name": "recompute_eth_fee_market",
       "display_name": "Ethereum Base Fee and Blob Base Fee Recompute",
       "uri": "ui://ainumbers/node/815-eth-fee-market",
-      "bytes": 44844,
-      "sha256": "625b5472e884b071ff64c43035b5c8cca1e21ebc3d00c074f120c25127f9bc0c"
+      "bytes": 47961,
+      "sha256": "e465ef37025eb45b0f6bd0614ec2cede6171088ee858e4eaa89e87bb2308032f"
     },
     {
       "tool_id": "817-eth-l2-stage-classifier",
       "mcp_name": "classify_l2_stage_criteria",
       "display_name": "Ethereum L2 Stage Criteria Classifier",
       "uri": "ui://ainumbers/node/817-eth-l2-stage-classifier",
-      "bytes": 40976,
-      "sha256": "03e9225fcf5f60d551f8e559d11178df01b805ef1c55bcc489e7fc8753936cbe"
+      "bytes": 44972,
+      "sha256": "f64d95becc03d52fea1a355ea2574871a694ef791abd79ff30fac0df5326282a"
     },
     {
       "tool_id": "822-zcash-supply-check",
@@ -260,8 +268,8 @@
       "mcp_name": "summarize_fill_quality",
       "display_name": "Fill Quality Summary",
       "uri": "ui://ainumbers/node/858-fill-quality-summary",
-      "bytes": 45815,
-      "sha256": "40e67b1ba8b8246b6b3cdee4046c4c03e13c008c200e4f20e11b32434ea650d7"
+      "bytes": 49471,
+      "sha256": "535caed57ab2dada866b1b9a9a4cb3afa61c6e9673fa83a0f505e0845ef92d1f"
     },
     {
       "tool_id": "art-01-ap2-mandate-chain-validator",
@@ -300,8 +308,8 @@
       "mcp_name": "assess_ai_act_conformity",
       "display_name": "EU AI Act Credit-Scoring Conformity Pack",
       "uri": "ui://ainumbers/node/art-05-eu-ai-act-credit-scoring-conformity",
-      "bytes": 91633,
-      "sha256": "44f8ac5baf0531114995896dcad36997eab2803860d302c7a92e72a473c58631"
+      "bytes": 94252,
+      "sha256": "342087bf59365a54c2138d22b5a494b672cccdb8f41eb776ee90eb2ef5152afd"
     },
     {
       "tool_id": "art-06-genius-act-reserve-attestation",
@@ -316,16 +324,16 @@
       "mcp_name": "compute_basel31_delta",
       "display_name": "Basel 3.1 Reporting Delta Calculator",
       "uri": "ui://ainumbers/node/art-07-basel31-reporting-delta-calculator",
-      "bytes": 73745,
-      "sha256": "2e908a5ba7eae6f96c40a007efd08f6093235277cfba4619d0ca4f1212ce6879"
+      "bytes": 76550,
+      "sha256": "a0bd2c4016086c5f5dfe81fe26032447d4dae34b7988de052069b006cbe7af4e"
     },
     {
       "tool_id": "art-08-en16931-einvoice-batch-validator",
       "mcp_name": "validate_einvoice_batch",
       "display_name": "EN 16931 / Factur-X E-Invoicing Batch Validator",
       "uri": "ui://ainumbers/node/art-08-en16931-einvoice-batch-validator",
-      "bytes": 79377,
-      "sha256": "3856d8bc348981ec025841d8036cf61c201e3859f2006ea69a29f019b9db08c7"
+      "bytes": 82178,
+      "sha256": "fdfac241af8e0d2e7caa152c5516d07f1dd680facc192c179f85fe81b4e6e16c"
     },
     {
       "tool_id": "art-09-dora-incident-classifier",
@@ -364,8 +372,8 @@
       "mcp_name": "check_eudi_readiness",
       "display_name": "EUDI Wallet Credential-Acceptance Readiness Checker",
       "uri": "ui://ainumbers/node/art-13-eudi-wallet-credential-readiness-checker",
-      "bytes": 83562,
-      "sha256": "0a7274c5539646cd83c50eaa671339afdbe956ec0d10a0bd197a3cae22b60e7e"
+      "bytes": 86692,
+      "sha256": "0a931e02b9c19500b3a3fc1f0035a136a88911104a9929e5e54e91d16f12fa98"
     },
     {
       "tool_id": "art-14-psd3-psr-readiness-checker",
@@ -388,8 +396,8 @@
       "mcp_name": "draft_ap2_mandate_credential",
       "display_name": "Google AP2 Mandate Builder",
       "uri": "ui://ainumbers/node/art-16-google-ap2-mandate-builder",
-      "bytes": 99629,
-      "sha256": "a85ea0f73f3c61ad75ba649194c53eab68c2820508972615b1f0b52a9cbd5be6"
+      "bytes": 102972,
+      "sha256": "61072b988c21a231a7beafc75652b0be57df4ab3ec8fdbd3b2c98a5813eb891e"
     },
     {
       "tool_id": "art-17-ap2-mcp-policy-validator",
@@ -532,8 +540,8 @@
       "mcp_name": "run_tempo_fit_diagnostic",
       "display_name": "Tempo Fit Diagnostic",
       "uri": "ui://ainumbers/node/art-34-tempo-fit-diagnostic",
-      "bytes": 59016,
-      "sha256": "1d9780454e2ec60614eb6a28915854692b5530cd0aa524c8151db1a031c9a49b"
+      "bytes": 62802,
+      "sha256": "9a0862d8b4f365d088514525b84e401a2ce26d9fbbdc4ab512cfb77508d5b64b"
     },
     {
       "tool_id": "art-35-tempo-payments-business-case",
@@ -596,8 +604,8 @@
       "mcp_name": "run_arc_fit_diagnostic",
       "display_name": "Arc Fit Diagnostic",
       "uri": "ui://ainumbers/node/art-42-arc-fit-diagnostic",
-      "bytes": 62936,
-      "sha256": "3480a3a08e6ad561d3da58c3111a08858a63d2120c5002f3e47a85860782b5b8"
+      "bytes": 66769,
+      "sha256": "70975f7ab2aef777f2d70bb251568c0568f2b851eb459528abd3385dbfa82be6"
     },
     {
       "tool_id": "art-43-arc-cpn-model",
@@ -2132,8 +2140,8 @@
       "mcp_name": "test_hpml_escrow",
       "display_name": "HPML Definition and Escrow Requirement Test",
       "uri": "ui://ainumbers/node/art-235-test-hpml-escrow",
-      "bytes": 79818,
-      "sha256": "380102c2e35e5663193e051734a3c77c0b434282bea80af6c3491adc2e19c095"
+      "bytes": 83578,
+      "sha256": "8c3ab0cf09d55298c68d9c8db873c5367999fa6d4bb7c5510cc6e68a6a03d8b2"
     },
     {
       "tool_id": "art-236-build-ai-decision-log-record",
@@ -3036,8 +3044,8 @@
       "mcp_name": "build_idv_session_receipt",
       "display_name": "IDV/KYC Session Evidence Receipt Builder",
       "uri": "ui://ainumbers/node/art-359-idv-session-receipt-builder",
-      "bytes": 54972,
-      "sha256": "7a9f7ff5e3f509bc04be7c74a9b7629bac0b21e585cc2710851af15a79f1409a"
+      "bytes": 59498,
+      "sha256": "68ad6a7aad2890633911fc694585bb700e3feef8bebcac73d935d7b8c7b5eda4"
     },
     {
       "tool_id": "art-361-camera-provenance-check",
@@ -4068,8 +4076,8 @@
       "mcp_name": "recompute_bordereau",
       "display_name": "Delegated Authority Bordereau Recomputation",
       "uri": "ui://ainumbers/node/art-508-recompute-bordereau",
-      "bytes": 82598,
-      "sha256": "0c650c724cb0d2d65e68e7ff9cb1642c942aed383293475f0b25728fe60fa477"
+      "bytes": 90991,
+      "sha256": "c8088be6927868e630e1d6d2aa19a9b889eec3fa334ef7c297f460860f804181"
     },
     {
       "tool_id": "art-509-recompute-payment-waterfall",
@@ -4132,8 +4140,8 @@
       "mcp_name": "attest_daily_reconciliation",
       "display_name": "Daily Reconciliation Attestation",
       "uri": "ui://ainumbers/node/art-516-daily-reconciliation-attestation",
-      "bytes": 52260,
-      "sha256": "5f61200865b87214a2834590063767e63157d5bc53c5a0d7a6ee51661f350b34"
+      "bytes": 57265,
+      "sha256": "38b57621aa4f50fe2ae7e815b582cdd6e72b8581006838572cfe58029158d028"
     },
     {
       "tool_id": "art-517-audit-trail-completeness",
@@ -4244,8 +4252,8 @@
       "mcp_name": "attest_margin_call_lifecycle",
       "display_name": "Member Margin Call Lifecycle",
       "uri": "ui://ainumbers/node/art-531-member-margin-call-lifecycle",
-      "bytes": 45441,
-      "sha256": "fe1e5a495811acaef5f854614b80d54e2eb842e7dde09c48ced4551b3aeebf66"
+      "bytes": 49103,
+      "sha256": "5545add9d90b3520ddf214119c273deca546261ecf77bd4f6ad5563dd987dbec"
     },
     {
       "tool_id": "art-532-client-porting-check",
@@ -4980,8 +4988,8 @@
       "mcp_name": "record_index_correction",
       "display_name": "Record Index Correction",
       "uri": "ui://ainumbers/node/art-647-record-index-correction",
-      "bytes": 35486,
-      "sha256": "241c9949012bf2c140bfcec0d4d29ec0767a1863678a0632c9f4166b6c9cd5f1"
+      "bytes": 39216,
+      "sha256": "e4a4e7b1d6171c2d7dbb5f2727e526c16027e51f35581d26cecd0c60f151b125"
     },
     {
       "tool_id": "art-648-record-model-input-lineage",
@@ -5068,8 +5076,8 @@
       "mcp_name": "compute_fx_funding_sequencer",
       "display_name": "FX Funding Sequencer",
       "uri": "ui://ainumbers/node/art-672-fx-funding-sequencer",
-      "bytes": 44268,
-      "sha256": "a3bb9724846c611be01ec83b2c017aff15cdc1a1c0cb9813e2f4df7a8247ba97"
+      "bytes": 47578,
+      "sha256": "7ebf58baf457a9b069aa622e7a8422d4c822eb464c7c127d007c06228c717b61"
     },
     {
       "tool_id": "art-685-direct-indexing-fit-screen",
@@ -5092,8 +5100,8 @@
       "mcp_name": "compute_pack_dependency_map",
       "display_name": "Pack Dependency Map",
       "uri": "ui://ainumbers/node/art-689-pack-dependency-map",
-      "bytes": 33146,
-      "sha256": "ee2bade6b52b6a1e78b0f5086474dae9805d871397478937eb06cc06ac309588"
+      "bytes": 36599,
+      "sha256": "731b11d96183db4890b7b8a26aac1e45fb8d3749ea09b56b89af39efb2c3bbb0"
     },
     {
       "tool_id": "art-691-regulatory-obligations-register",
@@ -5236,8 +5244,8 @@
       "mcp_name": "model_scorp_break_even",
       "display_name": "S-Corp Election Break-Even Modeler",
       "uri": "ui://ainumbers/node/art-713-scorp-election-break-even",
-      "bytes": 82092,
-      "sha256": "08040c0b8eaea9ad9c9a984a25a96335d3ddd2efd87f0c9cd614219d2a6efcd1"
+      "bytes": 82486,
+      "sha256": "f477f26547e1f16af7a2679abd3e035eaf074b4122533c68463b64dcc956e7fc"
     },
     {
       "tool_id": "art-715-token2022-transfer-fee-reconciler",
@@ -5460,8 +5468,8 @@
       "mcp_name": "audit_solana_pda_ata",
       "display_name": "Solana PDA Bump and ATA Audit",
       "uri": "ui://ainumbers/node/art-780-solana-pda-ata-audit",
-      "bytes": 66800,
-      "sha256": "2d5c31a142a76b686b7467bee97001783ced57971fd26b597494e6dc5db92c78"
+      "bytes": 303552,
+      "sha256": "99cdacc62eb9991b8073a64067cbd8eff654a4d30f8beae1fa9a4d4a3137ce5f"
     },
     {
       "tool_id": "art-781-x402-svm-payment-outcome",
@@ -5484,8 +5492,8 @@
       "mcp_name": "lint_stablecoin_admin_roles",
       "display_name": "Stablecoin Admin Role Lint",
       "uri": "ui://ainumbers/node/art-789-stablecoin-admin-role-lint",
-      "bytes": 58217,
-      "sha256": "1c032cbaf0eb551c7bb3d2db88c6a64eaca7fa65076181151571460b5a05b7d7"
+      "bytes": 63672,
+      "sha256": "319f75f3df5dd548799692f4fbb11344f9b0581b3ca44fa9ed80a739a32560bf"
     },
     {
       "tool_id": "art-791-check-je-multicurrency-balance",
@@ -5548,8 +5556,8 @@
       "mcp_name": "decide_eip3009_agent_spend",
       "display_name": "EIP-3009 Agent Spend Gate",
       "uri": "ui://ainumbers/node/art-816-eip3009-agent-spend-gate",
-      "bytes": 97898,
-      "sha256": "fa893b207265bdb049a3f0d42dc5fa879963ca9b77fa8626d5051a551efcfb72"
+      "bytes": 103168,
+      "sha256": "907b40ef2fe35b38f24557522f09b1f3fc6b82856e0939160ee5779611701e3a"
     },
     {
       "tool_id": "art-818-zcash-reg-classifier",
@@ -5604,8 +5612,8 @@
       "mcp_name": "map_card_data_flow_scope",
       "display_name": "Card Data Flow Worksheet",
       "uri": "ui://ainumbers/node/art-832-card-data-flow-scope",
-      "bytes": 37412,
-      "sha256": "b199563fd4659611d2163f02f7e0e964fd5ea7538ade06a33214164bceb64ae4"
+      "bytes": 40888,
+      "sha256": "0ddf8f5a295d4e3f67b27c1a3c0ae82df2ec2170885525e21cfb4b82b11416ae"
     },
     {
       "tool_id": "art-834-asc606-transaction-price-allocator",
@@ -5620,8 +5628,8 @@
       "mcp_name": "recompute_bank_reconciliation",
       "display_name": "Bank Reconciliation Recompute",
       "uri": "ui://ainumbers/node/art-835-bank-reconciliation-recompute",
-      "bytes": 46190,
-      "sha256": "95c80610d8c40fe0fdb6c2d99774e5b37e1c01a895aa9b5fa83c045bdffde6ab"
+      "bytes": 50012,
+      "sha256": "2c2e5ce72a55faf4e60bfbcd3df31d59d64dc54b8f9975115beebea13bcd069f"
     },
     {
       "tool_id": "art-839-statement-footing-crossfoot",
@@ -5636,8 +5644,8 @@
       "mcp_name": "explain_gl_flux_with_gate",
       "display_name": "GL Flux Explainer with Gate",
       "uri": "ui://ainumbers/node/art-840-gl-flux-explainer",
-      "bytes": 53781,
-      "sha256": "9936620e7ce3d2a0c39bf7627b0b8541599fcca3ca3dda6c3aa5595d0f418583"
+      "bytes": 57858,
+      "sha256": "0cd0e9dafb57a744db07576ccc2f764389a9e344f0a74088cea92bd3c4806d1f"
     },
     {
       "tool_id": "art-842-soc-report-coverage-gap",
@@ -5652,8 +5660,8 @@
       "mcp_name": "validate_tap_message",
       "display_name": "TAP Message Structure Check",
       "uri": "ui://ainumbers/node/art-843-tap-message-validator",
-      "bytes": 55472,
-      "sha256": "3064969ab999e6b1c2060906bd13c5add07f989d2cbdc6928d9ebaf5637fc045"
+      "bytes": 62562,
+      "sha256": "ae0ffaff361bd602a336d36c57b616fe8b7872f286e948d0a3fd76c2532326d2"
     },
     {
       "tool_id": "art-846-assess-pfmi-proportional",
@@ -5724,8 +5732,8 @@
       "mcp_name": "compute_ijarah_imbt_schedule",
       "display_name": "Ijarah IMBT Rental Schedule",
       "uri": "ui://ainumbers/node/art-856-ijarah-imbt-schedule",
-      "bytes": 48294,
-      "sha256": "df60956b6b60b2df857b99e398d4d42247382188cd73ec9e7752079f8d6338be"
+      "bytes": 51827,
+      "sha256": "1aac5ea2de8530f3764ba07b9ff257f7bce75e7db65587418491793d2c290f2d"
     },
     {
       "tool_id": "art-857-average-price-allocation",
@@ -5734,6 +5742,14 @@
       "uri": "ui://ainumbers/node/art-857-average-price-allocation",
       "bytes": 58182,
       "sha256": "35582de404fd7081a3e93c57fd720c1c3ecfdc7b3c3bc18d231b201df240b39b"
+    },
+    {
+      "tool_id": "art-859-verify-document-span",
+      "mcp_name": "compute_verify_document_span",
+      "display_name": "Verify Document Span",
+      "uri": "ui://ainumbers/node/art-859-verify-document-span",
+      "bytes": 76305,
+      "sha256": "e5693dacf107e01394229c67f9be3d7fd4cf557149f596b956b92a6638daf6b4"
     },
     {
       "tool_id": "art-862-recompute-book-mtm",
