@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/precompute-discovery.mjs (MCP-REACH-DISPATCH-1 D1)",
   "rule": "annotations.readOnlyHint === true && annotations.openWorldHint === false, minus call_tool; a tool missing either annotation is excluded (fail closed)",
-  "tool_count": 831,
+  "tool_count": 833,
   "excluded_count": 10,
   "excluded": [
     "anchor_stamp",
@@ -406,6 +406,7 @@
     "compute_uk_crypto_app_clock",
     "compute_va_funding_fee_residual",
     "compute_var_backtest_traffic_light",
+    "compute_verify_document_span",
     "compute_verify_receipt",
     "compute_wash_sale_window_guard",
     "compute_whistleblowing_channel_clock",
@@ -767,6 +768,7 @@
     "validate_fund_collateral",
     "validate_ifrs17_csm_rollforward",
     "validate_input_attestations",
+    "validate_ivms101_skeleton",
     "validate_mcp_authorization_metadata",
     "validate_mcp_server_identity",
     "validate_mcp_server_json",

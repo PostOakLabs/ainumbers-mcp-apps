@@ -464,6 +464,25 @@
       }
     }
   },
+  "art-859-verify-document-span": {
+    "properties": {
+      "record": {
+        "x_null_distinct": true
+      },
+      "document_text": {
+        "x_null_distinct": true
+      },
+      "document_sha256_computed": {
+        "x_null_distinct": true
+      },
+      "target_policy_parameters": {
+        "x_null_distinct": true
+      },
+      "published_kernel_digests": {
+        "x_null_distinct": true
+      }
+    }
+  },
   "art-862-recompute-book-mtm": {
     "properties": {
       "book_id": {
