@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/precompute-discovery.mjs (MCP-REACH-DISPATCH-1 D1)",
   "rule": "annotations.readOnlyHint === true && annotations.openWorldHint === false, minus call_tool; a tool missing either annotation is excluded (fail closed)",
-  "tool_count": 833,
+  "tool_count": 834,
   "excluded_count": 10,
   "excluded": [
     "anchor_stamp",
@@ -117,6 +117,7 @@
     "build_pld_disclosure_pack",
     "build_product_lineage",
     "build_public_money_settlement_receipt",
+    "build_qr_interop_uat_pack",
     "build_rights_record",
     "build_safeguarding_audit_evidence",
     "build_sanctions_screening_evidence_pack",

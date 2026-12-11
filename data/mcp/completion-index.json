@@ -726,6 +726,7 @@
       "https://ainumbers.co/chaingraph/art-780-solana-pda-ata-audit.html",
       "https://ainumbers.co/chaingraph/art-781-x402-svm-payment-outcome.html",
       "https://ainumbers.co/chaingraph/art-782-modified-premium.html",
+      "https://ainumbers.co/chaingraph/art-786-qr-interop-uat-pack.html",
       "https://ainumbers.co/chaingraph/art-789-stablecoin-admin-role-lint.html",
       "https://ainumbers.co/chaingraph/art-791-check-je-multicurrency-balance.html",
       "https://ainumbers.co/chaingraph/art-793-government-stablecoin-acceptance.html",
@@ -1991,6 +1992,7 @@
       "audit_solana_pda_ata",
       "verify_x402_svm_outcome",
       "compute_modified_premium",
+      "build_qr_interop_uat_pack",
       "parse_csv_table",
       "lint_stablecoin_admin_roles",
       "check_je_multicurrency_balance",
@@ -2083,9 +2085,9 @@
       75
     ],
     "agent-economy-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "agent-economy-autonomous-guardrail": [
       47,
@@ -2094,16 +2096,16 @@
     ],
     "agent-economy-batch-settlement": [
       106,
-      760,
-      761
+      761,
+      762
     ],
     "agent-economy-fit": [
       105
     ],
     "agent-economy-fraud-runtime": [
       47,
-      765,
-      764
+      766,
+      765
     ],
     "agent-economy-marketplace": [
       49,
@@ -2113,12 +2115,12 @@
     "agent-economy-metering": [
       108,
       48,
-      764
+      765
     ],
     "agent-economy-payment-receipt": [
       107,
       46,
-      761
+      762
     ],
     "agent-identity-publishing": [
       176,
@@ -2144,15 +2146,15 @@
       591,
       107,
       678,
-      761
+      762
     ],
     "agent-payment-dispute-evidence": [
       46,
       412
     ],
     "agent-session-receipt": [
-      761,
-      767
+      762,
+      768
     ],
     "agent-trade-evidence": [
       195,
@@ -2163,7 +2165,7 @@
       553,
       666,
       281,
-      761
+      762
     ],
     "agentic-commerce-checkout": [
       57,
@@ -2201,7 +2203,7 @@
       110,
       50,
       111,
-      761
+      762
     ],
     "ai-agent-incident-multi-regime": [
       483,
@@ -2220,9 +2222,9 @@
       281
     ],
     "ai-governance-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "ai-governance-conformity": [
       110,
@@ -2233,8 +2235,8 @@
       111
     ],
     "ai-governance-fairness-bias": [
-      763,
-      762
+      764,
+      763
     ],
     "ai-governance-fit": [
       109
@@ -2246,7 +2248,7 @@
     ],
     "ai-governance-fria-monitoring": [
       111,
-      761
+      762
     ],
     "ai-governance-gpai-agentic": [
       112,
@@ -2256,7 +2258,7 @@
     "ai-governance-resilience-overlap": [
       74,
       110,
-      760
+      761
     ],
     "ai-management-system-conformance": [
       215,
@@ -2292,12 +2294,12 @@
     "aml-typology-vop-mismatch-hunt": [
       55,
       56,
-      761
+      762
     ],
     "amortization-schedule-to-actuarial-apr-check": [
       373,
       259,
-      761
+      762
     ],
     "anchored-extract-verification": [
       330
@@ -2309,7 +2311,7 @@
     "apy-earned-check": [
       649,
       651,
-      761
+      762
     ],
     "arc-agentic-commerce": [
       87,
@@ -2341,7 +2343,7 @@
       87,
       154,
       90,
-      773
+      774
     ],
     "arc-reserve-compliance": [
       90,
@@ -2359,7 +2361,7 @@
       46,
       68,
       69,
-      761,
+      762,
       341
     ],
     "assemble-aiuc1-evidence-pack": [
@@ -2370,7 +2372,7 @@
     "attested-subject-to-quarterly-test-evidence-pack": [
       515,
       409,
-      761
+      762
     ],
     "auto-loan-disclosure-verifier": [
       373,
@@ -2403,7 +2405,7 @@
     "besu-contract-conformance": [
       333,
       336,
-      761
+      762
     ],
     "bond-mandate-receipt": [
       318,
@@ -2431,8 +2433,8 @@
       1
     ],
     "canton-cash-leg-assurance": [
-      775,
-      773,
+      776,
+      774,
       3
     ],
     "canton-counterparty-onboarding": [
@@ -2477,12 +2479,12 @@
     "canton-selective-disclosure": [
       4,
       152,
-      759
+      760
     ],
     "carbon-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "card-act-ability-to-pay": [
       277,
@@ -2491,7 +2493,7 @@
     "carf-dac8-reporting-cycle-check": [
       517,
       518,
-      761
+      762
     ],
     "cass15-safeguarding-audit-pack": [
       513,
@@ -2513,13 +2515,13 @@
     "cbam-precursor": [
       117,
       114,
-      760
+      761
     ],
     "cbam-precursor-certificate-liability-check": [
       117,
       114,
       116,
-      761
+      762
     ],
     "cbcr-annual-publish": [
       486
@@ -2543,7 +2545,7 @@
     "certified-payroll-compliance-pack": [
       580,
       531,
-      761
+      762
     ],
     "chain-ccp-default-waterfall": [
       541,
@@ -2563,11 +2565,11 @@
     "claim-dispute-bundle-to-pld-disclosure-pack": [
       351,
       352,
-      761
+      762
     ],
     "climate-scenario": [
       121,
-      761
+      762
     ],
     "collections-compliance-pack": [
       428,
@@ -2576,7 +2578,7 @@
     "commercial-loan-underwriting-check": [
       395,
       394,
-      761
+      762
     ],
     "commission-integrity-and-amortization": [
       308,
@@ -2600,7 +2602,7 @@
       474,
       477,
       481,
-      761
+      762
     ],
     "corporate-action-entitlement": [
       557,
@@ -2619,7 +2621,7 @@
       399,
       560,
       294,
-      761
+      762
     ],
     "cross-border-payment-prevalidation": [
       287,
@@ -2628,7 +2630,7 @@
     "deposit-insurance-coverage-check": [
       520,
       547,
-      761
+      762
     ],
     "digital-product-passport-lineage": [
       159,
@@ -2636,9 +2638,9 @@
       161
     ],
     "digital-trade-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "digital-trade-counterparty-aml": [
       6,
@@ -2646,18 +2648,18 @@
     ],
     "digital-trade-doc-integrity": [
       100,
-      760,
-      764
+      761,
+      765
     ],
     "digital-trade-ebl-enforceability": [
       98,
       7,
-      760
+      761
     ],
     "digital-trade-finance": [
       98,
-      763,
-      764
+      764,
+      765
     ],
     "digital-trade-fit": [
       97
@@ -2669,8 +2671,8 @@
     ],
     "digital-trade-tbml-surveillance": [
       55,
-      765,
-      764
+      766,
+      765
     ],
     "document-conversion-verification": [
       233,
@@ -2691,7 +2693,7 @@
       54
     ],
     "dora-resilience": [
-      766,
+      767,
       74
     ],
     "dora-roi-annual-cycle": [
@@ -2738,14 +2740,14 @@
     ],
     "escrow-statement-check": [
       13,
-      761
+      762
     ],
     "eslr-recalibration-call-report-check": [
       396,
       450,
       451,
       452,
-      761
+      762
     ],
     "eudi-acceptance-vop-evidence": [
       58,
@@ -2765,7 +2767,7 @@
     "eugb-conformance": [
       120,
       118,
-      760
+      761
     ],
     "exchange-assurance-pack": [
       550,
@@ -2780,7 +2782,7 @@
     ],
     "export-control-eccn": [
       139,
-      760
+      761
     ],
     "fair-lending-disparity-audit": [
       274,
@@ -2797,11 +2799,11 @@
     "financial-crime-compliance": [
       138,
       55,
-      764
+      765
     ],
     "fiusd-reserve-attestation": [
       51,
-      773,
+      774,
       155,
       154
     ],
@@ -2812,13 +2814,13 @@
     ],
     "force-placed-insurance-check": [
       694,
-      761
+      762
     ],
     "garnishment-withholding-check": [
       376,
       377,
       578,
-      761
+      762
     ],
     "genius-listing-acceptance-pack": [
       51,
@@ -2866,7 +2868,7 @@
     "homebuyer-affordability-check": [
       374,
       375,
-      761
+      762
     ],
     "icfr-control-test-cycle": [
       477
@@ -2875,7 +2877,7 @@
       474,
       476,
       477,
-      761
+      762
     ],
     "idv-session-evidence": [
       393,
@@ -2892,7 +2894,7 @@
       635,
       636,
       646,
-      761
+      762
     ],
     "insurance-ai-bias-attestation": [
       283,
@@ -2935,7 +2937,7 @@
       458,
       401,
       459,
-      761
+      762
     ],
     "irrbb-supervisory-outlier-test": [
       227,
@@ -2975,21 +2977,21 @@
       193
     ],
     "mica-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "mica-casp-authorization": [
       144,
       145,
-      761
+      762
     ],
     "mica-fit": [
       143
     ],
     "mica-mar-surveillance": [
       147,
-      761
+      762
     ],
     "mica-register-crosscheck": [
       607,
@@ -2999,19 +3001,19 @@
     ],
     "mica-token-scoping": [
       149,
-      761
+      762
     ],
     "mica-travel-rule": [
       148,
-      760
+      761
     ],
     "mica-whitepaper": [
       146,
-      760
+      761
     ],
     "mla-mapr-cashflow-check": [
       621,
-      761
+      762
     ],
     "model-passport-lifecycle": [
       466,
@@ -3030,7 +3032,7 @@
       653,
       669,
       676,
-      761
+      762
     ],
     "mortgage-agency-pricing-and-eligibility": [
       267,
@@ -3059,7 +3061,7 @@
     ],
     "mortgage-pi-verifier": [
       368,
-      761
+      762
     ],
     "mra-consent-order-closure-cycle": [
       545
@@ -3080,7 +3082,7 @@
       404,
       405,
       648,
-      761
+      762
     ],
     "nav-verification-pack": [
       404,
@@ -3088,7 +3090,7 @@
       406
     ],
     "neobank-baas": [
-      765
+      766
     ],
     "nis2-entity-scope-and-obligations": [
       185,
@@ -3104,7 +3106,7 @@
       458,
       401,
       228,
-      761
+      762
     ],
     "order-execution-quality-pack": [
       553,
@@ -3113,23 +3115,23 @@
     ],
     "overdraft-nsf-fee-recompute-check": [
       650,
-      761
+      762
     ],
     "overtime-pay-check": [
       378,
-      761
+      762
     ],
     "overtime-paycheck-garnishment-check": [
       378,
       376,
       377,
       578,
-      761
+      762
     ],
     "parametric-index-to-trigger-payout-check": [
       353,
       295,
-      761
+      762
     ],
     "parametric-trigger-adjudication": [
       295,
@@ -3138,7 +3140,7 @@
     "paycheck-take-home-check": [
       376,
       377,
-      761
+      762
     ],
     "pe-waterfall-true-up-pack": [
       573
@@ -3149,24 +3151,24 @@
       158
     ],
     "pqc-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "pqc-blockchain-risk": [
       134,
-      760
+      761
     ],
     "pqc-fido-webauthn": [
       133,
-      761
+      762
     ],
     "pqc-fit": [
       130
     ],
     "pqc-hndl-protocol-plan": [
       131,
-      761
+      762
     ],
     "pqc-migration-evidence": [
       413,
@@ -3174,23 +3176,23 @@
     ],
     "pqc-swift-iso20022": [
       132,
-      760
+      761
     ],
     "pqc-tls-pki": [
       131,
-      760
+      761
     ],
     "private-student-loan-disclosure-check": [
       373,
       431,
-      761
+      762
     ],
     "producer-license-reciprocity": [
       311
     ],
     "psd3-readiness-consent-vop": [
       59,
-      777,
+      778,
       56
     ],
     "public-money-settlement-receipt": [
@@ -3198,7 +3200,7 @@
       506,
       104,
       8,
-      774
+      775
     ],
     "qfc-recordkeeping-cycle": [
       549
@@ -3257,25 +3259,25 @@
       360
     ],
     "sanctions-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "sanctions-fit": [
       135
     ],
     "sanctions-fuzzy-calibration": [
       138,
-      761
+      762
     ],
     "sanctions-list-coverage": [
       137,
-      760
+      761
     ],
     "sanctions-ownership": [
       136,
       137,
-      761
+      762
     ],
     "sanctions-screening-quality": [
       138,
@@ -3294,7 +3296,7 @@
       692,
       376,
       377,
-      761
+      762
     ],
     "sec16b-early-warning-pack": [
       579,
@@ -3307,7 +3309,7 @@
     "servicer-response-clock-and-payment-check": [
       14,
       652,
-      761
+      762
     ],
     "servicing-audit": [
       373,
@@ -3317,44 +3319,44 @@
     "settlement-discipline-alloc-affirm": [
       126,
       127,
-      760
+      761
     ],
     "settlement-discipline-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "settlement-discipline-buyin": [
       123,
       128,
-      761
+      762
     ],
     "settlement-discipline-failpredict": [
       125,
       124,
-      760
+      761
     ],
     "settlement-discipline-fit": [
       122
     ],
     "settlement-discipline-message-conformance": [
       127,
-      760,
-      767
+      761,
+      768
     ],
     "settlement-discipline-penalty": [
       123,
       129,
-      761
+      762
     ],
     "settlement-discipline-penalty-v2": [
       554,
       129,
-      761
+      762
     ],
     "settlement-discipline-ssi-hygiene": [
       125,
-      761
+      762
     ],
     "slate-reporting-readiness": [
       555,
@@ -3362,7 +3364,7 @@
     ],
     "small-business-1071-readiness-check": [
       489,
-      761
+      762
     ],
     "solvency-ii-reconciliation-and-capital": [
       224,
@@ -3378,8 +3380,8 @@
     "stablecoin-issuer-genius-mica": [
       7,
       51,
-      760,
       761,
+      762,
       102,
       84
     ],
@@ -3403,7 +3405,7 @@
     "supplier-invoice-three-way-match-check": [
       680,
       338,
-      761
+      762
     ],
     "swift-csp-attestation-cycle": [
       500,
@@ -3424,12 +3426,12 @@
     ],
     "taxonomy-align": [
       118,
-      761
+      762
     ],
     "taxonomy-kpi": [
       118,
       119,
-      761
+      762
     ],
     "tempo-agentic-checkout": [
       71,
@@ -3464,8 +3466,8 @@
     "tempo-subscription-settlement": [
       81,
       150,
-      760,
-      761
+      761,
+      762
     ],
     "tempo-validator-readiness": [
       86
@@ -3473,7 +3475,7 @@
     "tempo-zone-disclosure": [
       83,
       84,
-      759
+      760
     ],
     "tmpg-fails-charge-claim-pack": [
       581
@@ -3488,7 +3490,7 @@
     "tokenized-deposit-settlement-proof": [
       101,
       104,
-      759,
+      760,
       165
     ],
     "traiga-safe-harbor": [
@@ -3508,7 +3510,7 @@
     "treasury-clearing-capital-relief": [
       1,
       52,
-      776
+      777
     ],
     "treasury-clearing-collateral": [
       2,
@@ -3517,32 +3519,32 @@
     ],
     "treasury-clearing-cross-margin": [
       96,
-      769,
-      770
+      770,
+      771
     ],
     "treasury-clearing-fit": [
       93
     ],
     "treasury-clearing-liquidity": [
-      775,
+      776,
       10,
-      770
+      771
     ],
     "treasury-clearing-onboarding": [
       6,
       55,
-      761
+      762
     ],
     "treasury-clearing-repo-margin": [
       95,
       5,
       10,
-      769
+      770
     ],
     "treasury-clearing-settlement-integrity": [
-      760,
+      761,
       4,
-      764
+      765
     ],
     "trust-audit-closeout-pack": [
       572,
@@ -3561,7 +3563,7 @@
       312,
       439,
       591,
-      761
+      762
     ],
     "verify-agent-delegation": [
       328,
@@ -3588,9 +3590,9 @@
       408
     ],
     "wholesale-settlement-audit-pack": [
-      760,
       761,
-      767
+      762,
+      768
     ],
     "wholesale-settlement-collateral-mobility": [
       2,
@@ -3605,15 +3607,15 @@
     "wholesale-settlement-deposit-token": [
       102,
       7,
-      760
+      761
     ],
     "wholesale-settlement-fit": [
       101
     ],
     "wholesale-settlement-intraday-liquidity": [
       1,
-      775,
-      764
+      776,
+      765
     ],
     "wholesale-settlement-participant-onboarding": [
       6,
