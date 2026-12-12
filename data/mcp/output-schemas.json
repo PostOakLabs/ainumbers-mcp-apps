@@ -44016,13 +44016,29 @@
         "type": "string"
       },
       "statutory_attestation_window_days": {
-        "type": "integer"
+        "type": "integer",
+        "description": "null when issuer_regulator is supplied (the OCC deadline is a calendar-month date, see attestation_deadline_date)"
       },
       "total_liabilities_usd": {
         "type": "integer"
       },
       "total_reserves_usd": {
         "type": "integer"
+      },
+      "issuer_regulator": {
+        "type": "string"
+      },
+      "attestation_deadline_date": {
+        "type": "string"
+      },
+      "attestation_deadline_span_days": {
+        "type": "integer"
+      },
+      "composition_in_overall": {
+        "type": "boolean"
+      },
+      "reserve_lines_total_usd": {
+        "type": "number"
       }
     }
   },
@@ -46557,6 +46573,18 @@
       "user_op_hash": {
         "type": [
           "string",
+          "null"
+        ]
+      },
+      "eip7702_delegate_bound": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sender_matches_declared_authority": {
+        "type": [
+          "boolean",
           "null"
         ]
       },
