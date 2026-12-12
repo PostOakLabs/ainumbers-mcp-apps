@@ -815,7 +815,7 @@ async function loadData(env) {
   // single utility tool — the ~48 tools a page-1-only host most needs to be told about were
   // findable by no discovery tool at all. Same tolerant-load discipline as recipes above.
   let utilityIndex = null;
-  try { utilityIndex = await (await get('mcp/utility-tool-index.json')).json(); } catch { utilityIndex = null; }
+  try { utilityIndex = await (await get('mcp/utility-tool-index.json')).json(); } catch { utilityIndex = null; } let nodeParentChains = null; try { nodeParentChains = await (await get('mcp/node-parent-chains.json')).json(); } catch { nodeParentChains = null; } // FIND-TOOL-PARENT-CHAINS-1: tolerant, miss => parent_chains []
   // PROMPTS-WORKER-CONTEXT-1: the per-prompt tool context (P1) and the completion domains (P3),
   // both generate.mjs outputs — LOADED LAZILY, exactly like loadWidget above and for the same
   // reason. prompt-context.json is ~560KB: parsing it eagerly here would put a half-megabyte
@@ -829,7 +829,7 @@ async function loadData(env) {
   let _completionIndexP = null;
   const loadCompletionIndex = () => (_completionIndexP ??= get('mcp/completion-index.json')
     .then((r) => r.json()).catch(() => null));
-  dataCache = { manifests, nullExemptions, inputSpecs, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex: null, loadSearchIndex, chainFixtures, lifecycle, fvStatusIndex, recipes, showcasePrompts, utilityIndex, loadPromptContext, loadCompletionIndex, nodeViews };
+  dataCache = { manifests, nullExemptions, inputSpecs, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex: null, loadSearchIndex, chainFixtures, lifecycle, fvStatusIndex, recipes, showcasePrompts, utilityIndex, nodeParentChains, loadPromptContext, loadCompletionIndex, nodeViews };
   return dataCache;
 }
 
@@ -2099,7 +2099,7 @@ function policyParamsSchema(spec) {
   return z.object(shape).catchall(z.any()).optional();
 }
 
-function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex, chainFixtures, fvStatusIndex, recipes, showcasePrompts, describeMap, lifecycle, utilityIndex, promptContext, completionIndex, loadPromptContext, loadCompletionIndex, nodeViews }, { onlyTool = null, onlyPrompts = false, mrtr = null, requestId = null } = {}) {
+function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidget, loadNodeView, catalog, chaingraph, searchIndex, chainFixtures, fvStatusIndex, recipes, showcasePrompts, describeMap, lifecycle, utilityIndex, nodeParentChains, promptContext, completionIndex, loadPromptContext, loadCompletionIndex, nodeViews }, { onlyTool = null, onlyPrompts = false, mrtr = null, requestId = null } = {}) {
   // WORKER-NULLPARITY-LIVE-FEED-1: the schema argument both kernel-dispatch sites hand to
   // normalizeNullMembers. PILOT widgets resolve their vendored manifest's input_schema exactly as
   // before; every OTHER servable tool falls back to its generated exemption skeleton (the projected
@@ -4642,7 +4642,7 @@ function buildServer({ manifests, nullExemptions, inputSpecs, widgets, loadWidge
         structuredContent: { query, results: [], coverage_gaps: coverageGaps(query, searchIndex.nodes, 'node tool'), hint: 'No matches — try find_chain or list_ainumbers_tools.' },
       };
     }
-    const out = results.map(({ _score, ...r }) => ({ ...r, ...(inputSpecs?.[r.tool_id]?.s ? { summary: inputSpecs[r.tool_id].s } : {}), relevance_score: Math.round(_score * 1000) / 1000, why_matched: whyMatched(query, searchIndex.nodes, r) }));
+    const out = results.map(({ _score, ...r }) => ({ ...r, ...(inputSpecs?.[r.tool_id]?.s ? { summary: inputSpecs[r.tool_id].s } : {}), relevance_score: Math.round(_score * 1000) / 1000, why_matched: whyMatched(query, searchIndex.nodes, r), parent_chains: nodeParentChains?.nodes?.[r.tool_id] ?? [] }));
     const payload = { query, result_count: out.length, tools: out, coverage_gaps: coverageGaps(query, searchIndex.nodes, 'node tool') };
     if (utilityMatches.length) payload.utility_tools = utilityMatches;
     payload.dispatch_hint = DISPATCH_STEER;
