@@ -6001,6 +6001,7 @@
           },
           {
             "level": "l2b",
+            "category": "corporate_debt",
             "market_value_musd": 500
           }
         ],
@@ -6047,7 +6048,7 @@
             "factor_pct": 100
           },
           {
-            "label": "Retail stable deposits >=1yr",
+            "label": "Retail stable deposits <1yr",
             "amount_musd": 5000,
             "factor_pct": 95
           },
@@ -6057,7 +6058,7 @@
             "factor_pct": 90
           },
           {
-            "label": "Other liabilities residual <1yr",
+            "label": "Funding from financial institutions <6m",
             "amount_musd": 3000,
             "factor_pct": 0
           }
@@ -6074,7 +6075,7 @@
             "factor_pct": 50
           },
           {
-            "label": "Loans to non-financial corporate >=1yr",
+            "label": "Loans to non-financial corporate >=1yr, RW <=35%",
             "amount_musd": 3000,
             "factor_pct": 65
           },
