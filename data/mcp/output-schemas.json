@@ -9460,6 +9460,12 @@
       "basis": {
         "type": "string"
       },
+      "caveats": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
       "cn_code": {
         "type": "string"
       },
@@ -9508,7 +9514,7 @@
         "type": "number"
       },
       "total_embedded_emissions_tco2e": {
-        "type": "integer"
+        "type": "number"
       }
     }
   },
@@ -9563,28 +9569,43 @@
         "type": "integer"
       },
       "certificate_liability_eur": {
-        "type": "integer"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "certificates_required": {
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "eua_reference_price": {
-        "type": "integer"
+        "type": "number"
       },
       "free_allocation_phaseout_pct": {
         "type": "number"
       },
       "gross_liability_tco2e": {
-        "type": "integer"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "net_liability_eur": {
-        "type": "integer"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "note": {
         "type": "string"
       },
       "origin_price_credit": {
-        "type": "integer"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "quarterly_holding_schedule": {
         "type": "array"
@@ -9604,6 +9625,42 @@
         }
       },
       "surrender_deadline": {
+        "type": "string"
+      },
+      "free_allocation_status": {
+        "type": "string"
+      },
+      "free_allocation_adjustment_tco2e": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "free_allocation_legal_cbam_factor": {
+        "type": "number"
+      },
+      "free_allocation_cscf_applied": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "free_allocation_benchmark_basis": {
+        "type": "string"
+      },
+      "free_allocation_benchmark_tco2e_per_t": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "free_allocation_import_mass_t": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "free_allocation_source": {
         "type": "string"
       }
     }
@@ -44066,6 +44123,14 @@
       },
       "reserve_lines_total_usd": {
         "type": "number"
+      },
+      "occ_rule_status": {
+        "type": "string",
+        "description": "effective, not_yet_effective_for_period (period_end_date before 2027-01-18) or period_undated; null for a non-OCC issuer"
+      },
+      "composition_refusal": {
+        "type": "string",
+        "description": "UNKNOWN_RESERVE_CATEGORY when a reserve line declares a category outside 12 CFR 15.11(b); null otherwise"
       }
     }
   },
@@ -58800,6 +58865,91 @@
       "reliance_notice",
       "warnings"
     ]
+  },
+  "reconcile_stripe_payout_gl": {
+    "type": "object",
+    "properties": {
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "fence": {
+        "type": "string"
+      },
+      "not_proven": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "orphan_transaction_ids": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "payouts": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "refusal": {
+        "type": [
+          "null",
+          "object"
+        ]
+      },
+      "run_label": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "INDETERMINATE",
+          "RECONCILED",
+          "REFUSED",
+          "VARIANCE"
+        ]
+      },
+      "totals": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "currency",
+      "errors",
+      "fence",
+      "not_proven",
+      "orphan_transaction_ids",
+      "payouts",
+      "refusal",
+      "run_label",
+      "status",
+      "totals",
+      "warnings"
+    ],
+    "additionalProperties": false
   },
   "generate_zk_compliance_proof": {
     "type": "object",

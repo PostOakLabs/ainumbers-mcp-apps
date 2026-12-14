@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/precompute-discovery.mjs (MCP-REACH-DISPATCH-1 D1)",
   "rule": "annotations.readOnlyHint === true && annotations.openWorldHint === false, minus call_tool; a tool missing either annotation is excluded (fail closed)",
-  "tool_count": 834,
+  "tool_count": 835,
   "excluded_count": 10,
   "excluded": [
     "anchor_stamp",
@@ -605,6 +605,7 @@
     "reconcile_omnibus_position",
     "reconcile_report_to_general_ledger",
     "reconcile_sii_ifrs17",
+    "reconcile_stripe_payout_gl",
     "reconcile_token2022_transfer_fee",
     "reconcile_token2022_withheld",
     "reconcile_ucp_checkout_totals",

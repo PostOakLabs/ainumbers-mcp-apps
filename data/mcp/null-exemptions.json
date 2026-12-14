@@ -379,6 +379,9 @@
       },
       "high_deductible_plan_g_deductible_usd": {
         "x_null_distinct": true
+      },
+      "plan_year": {
+        "x_null_distinct": true
       }
     }
   },
@@ -501,6 +504,22 @@
         "x_null_distinct": true
       },
       "positions": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-865-stripe-payout-gl-recon": {
+    "properties": {
+      "currency": {
+        "x_null_distinct": true
+      },
+      "run_label": {
+        "x_null_distinct": true
+      },
+      "transactions": {
+        "x_null_distinct": true
+      },
+      "payouts": {
         "x_null_distinct": true
       }
     }
