@@ -15633,7 +15633,7 @@
         "type": "object",
         "properties": {
           "annual_amount": {
-            "type": "integer"
+            "type": "number"
           },
           "duration": {
             "type": "string"
@@ -15703,7 +15703,7 @@
         "type": "object",
         "properties": {
           "amount": {
-            "type": "integer"
+            "type": "number"
           },
           "note": {
             "type": "string"
