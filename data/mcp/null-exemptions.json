@@ -379,6 +379,9 @@
       },
       "high_deductible_plan_g_deductible_usd": {
         "x_null_distinct": true
+      },
+      "plan_year": {
+        "x_null_distinct": true
       }
     }
   },
@@ -464,6 +467,25 @@
       }
     }
   },
+  "art-859-verify-document-span": {
+    "properties": {
+      "record": {
+        "x_null_distinct": true
+      },
+      "document_text": {
+        "x_null_distinct": true
+      },
+      "document_sha256_computed": {
+        "x_null_distinct": true
+      },
+      "target_policy_parameters": {
+        "x_null_distinct": true
+      },
+      "published_kernel_digests": {
+        "x_null_distinct": true
+      }
+    }
+  },
   "art-862-recompute-book-mtm": {
     "properties": {
       "book_id": {
@@ -482,6 +504,22 @@
         "x_null_distinct": true
       },
       "positions": {
+        "x_null_distinct": true
+      }
+    }
+  },
+  "art-865-stripe-payout-gl-recon": {
+    "properties": {
+      "currency": {
+        "x_null_distinct": true
+      },
+      "run_label": {
+        "x_null_distinct": true
+      },
+      "transactions": {
+        "x_null_distinct": true
+      },
+      "payouts": {
         "x_null_distinct": true
       }
     }

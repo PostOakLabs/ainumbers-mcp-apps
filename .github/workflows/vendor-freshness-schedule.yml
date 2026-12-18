@@ -197,9 +197,35 @@ jobs:
             echo "No open vendor/auto-* PR."
           fi
           echo "existing_pr=$N" >> "$GITHUB_OUTPUT"
+          # VENDOR-GOLDEN-RECAPTURE-AUTO-1: never force-push over a hand-fixed PR.
+          # A commit on the open vendor PR whose author is not the App's bot identity
+          # (a human or a session pushed a fix) would be wiped by the force-update
+          # below, so skip the regenerate/update and leave the escalation path
+          # (the decide step still reds on the PR's CI) to the human.
+          # GUARD-BEGIN
+          SKIP=false
+          if [ -n "$N" ]; then
+            FOREIGN=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$N/commits" \
+              --jq '.[] | select(.commit.author.email != "ainumbers-spec-sync[bot]@users.noreply.github.com") | .sha' | wc -l | tr -d ' ')
+            if [ "$FOREIGN" -gt 0 ]; then
+              SKIP=true
+              echo "Open vendor PR #$N carries $FOREIGN commit(s) not authored by the App (hand-fixed) - NOT regenerating over it; update skipped, escalation path unchanged."
+            fi
+          fi
+          echo "skip_update=$SKIP" >> "$GITHUB_OUTPUT"
+          # GUARD-END
+
+      - name: 🧊 Snapshot the previous vendored tree (attribution base for the goldens re-capture)
+        if: steps.compare.outputs.stale_rc != '0' && steps.find-pr.outputs.skip_update != 'true'
+        run: |
+          set -euo pipefail
+          # A detached worktree of this checkout's HEAD (= master's vendored tree,
+          # the PR's merge base) INSIDE the workspace, so node resolves the same
+          # node_modules upward. Taken before generate.mjs rewrites anything.
+          git worktree add --detach _base HEAD
 
       - name: 📦 Install dependencies (only when healing — generate's import closure needs the SDK)
-        if: steps.compare.outputs.stale_rc != '0'
+        if: steps.compare.outputs.stale_rc != '0' && steps.find-pr.outputs.skip_update != 'true'
         # --ignore-scripts (DEPENDABOT-AUTOMERGE-SCOPE-1, 2026-09-03): no
         # dependency in the lockfile ships an install lifecycle script, so
         # nothing legitimate is skipped — and a future dep that adds one
@@ -208,7 +234,7 @@ jobs:
 
       - name: 🏭 Regenerate the vendored tree at the exact compared site sha
         id: generate
-        if: steps.compare.outputs.stale_rc != '0'
+        if: steps.compare.outputs.stale_rc != '0' && steps.find-pr.outputs.skip_update != 'true'
         env:
           SITE_SHA: ${{ steps.compare.outputs.site_sha }}
         run: |
@@ -248,12 +274,44 @@ jobs:
           # bump→merge→publish flow (REGISTRY-PUBLISH-AUTO-1) publishes it.
           node scripts/sync-registry.mjs --check || node scripts/sync-registry.mjs --write
 
+      # VENDOR-GOLDEN-RECAPTURE-AUTO-1: the linear-hash freeze goldens move whenever a
+      # site kernel change moves a linear chain's composite (#629, #639, #652 stalled
+      # 22-57 h waiting for a human re-capture). Re-capture them here, but ONLY when
+      # every moved hash is explained by a kernel the refresh changed. Unexplained
+      # moves leave the goldens untouched, so the freeze gate stays red on the PR and
+      # the existing red -> tracking issue -> escalation ladder fires.
+      - name: ❄️ Re-capture the linear-hash goldens iff every move is explained by a changed kernel
+        id: goldens
+        if: steps.generate.outputs.dirty == 'true'
+        run: |
+          set -euo pipefail
+          RC=0
+          node scripts/linear-hash-freeze.mjs --recapture-if-explained --base _base > "$RUNNER_TEMP/goldens-out.txt" 2> "$RUNNER_TEMP/goldens-err.txt" || RC=$?
+          cat "$RUNNER_TEMP/goldens-out.txt" "$RUNNER_TEMP/goldens-err.txt"
+          LINES=$(grep -E '^(chain|unexplained) ' "$RUNNER_TEMP/goldens-out.txt" || true)
+          : > "$RUNNER_TEMP/goldens-note.md"
+          if [ "$RC" -eq 0 ] && [ -n "$LINES" ]; then
+            {
+              echo "**Goldens re-captured: every move explained by a vendored kernel change.**"
+              echo
+              printf '%s\n' "$LINES" | sed 's/^/- /'
+            } > "$RUNNER_TEMP/goldens-note.md"
+          elif [ "$RC" -ne 0 ]; then
+            echo "::warning title=Goldens not re-captured::linear-hash goldens left untouched (exit $RC); the freeze gate will stay red on the vendor PR."
+            {
+              echo "**Goldens NOT re-captured (exit $RC): a moved or failing chain is not explained by a vendored kernel change, so the freeze gate stays red for a human.**"
+              echo
+              printf '%s\n' "$LINES" | sed 's/^/- /'
+            } > "$RUNNER_TEMP/goldens-note.md"
+          fi
+          echo "recapture_rc=$RC" >> "$GITHUB_OUTPUT"
+
       # Same App + same action pin as automerge-label.yml. BOTH permissions below
       # are required: the job PUSHES a branch (contents:write) and opens/labels a
       # PR (pull-requests:write).
       - name: 🎟 Mint vendor PR token (App — never GITHUB_TOKEN)
         id: app-token
-        if: steps.compare.outputs.stale_rc != '0' && env.DRY_RUN != 'true'
+        if: steps.compare.outputs.stale_rc != '0' && steps.find-pr.outputs.skip_update != 'true' && env.DRY_RUN != 'true'
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
           client-id: ${{ secrets.SYNC_APP_CLIENT_ID }}
@@ -265,7 +323,7 @@ jobs:
 
       - name: 🚀 Open or update the ONE vendor/auto-* PR (App-authored)
         id: pr
-        if: steps.compare.outputs.stale_rc != '0' && steps.generate.outputs.dirty == 'true'
+        if: steps.compare.outputs.stale_rc != '0' && steps.find-pr.outputs.skip_update != 'true' && steps.generate.outputs.dirty == 'true'
         env:
           APP_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_TOKEN: ${{ github.token }}          # the read-only EXISTING lookup below
@@ -276,6 +334,7 @@ jobs:
         run: |
           set -euo pipefail
           EXISTING="$EXISTING_PR"
+          GOLDENS_NOTE=$(cat "$RUNNER_TEMP/goldens-note.md" 2>/dev/null || true)
           TITLE="vendor: refresh vendored tree to site main $SHA8 ($STALE_N stale)"
           # Backticks escaped: the heredoc delimiter is unquoted (we WANT $SHA8 etc.
           # expanded), so an unescaped `...` pair would EXECUTE inside the capture.
@@ -287,10 +346,18 @@ jobs:
           - Branch: vendor/auto-$SHA8 (regenerated with \`node generate.mjs --repo=<site checkout at $SHA8>\`)
           - Triggering run: $RUN_URL
 
+          $GOLDENS_NOTE
+
           The \`automerge\` label lets automerge-label.yml merge this PR itself once CI is green — no session runs \`gh pr merge\`. If this PR was already open, its branch was force-updated in place to the newest site sha.
           EOF
           )
           if [ "$DRY_RUN" = "true" ]; then
+            if [ -n "$GOLDENS_NOTE" ]; then
+              echo "[dry-run] would commit the linear-hash goldens decision in the bot commit and put this in the PR body:"
+              echo "$GOLDENS_NOTE"
+            else
+              echo "[dry-run] no linear-hash golden moved; goldens commit pathspec stays empty."
+            fi
             if [ -n "$EXISTING" ]; then
               echo "[dry-run] would update PR #$EXISTING: force-push the regenerated tree to its vendor/auto-* branch and set title \"$TITLE\""
             else
@@ -309,7 +376,7 @@ jobs:
           git checkout -B "$BRANCH"
           git config user.name  "ainumbers-spec-sync[bot]"
           git config user.email "ainumbers-spec-sync[bot]@users.noreply.github.com"
-          git add -A -- data kernels exporters server.json
+          git add -A -- data kernels exporters server.json test/linear-hash-freeze.goldens.json
           # Two -m flags, not one multi-line literal: an unindented continuation
           # line inside `run: |` silently invalidates the whole workflow file
           # (measured 2026-08-16: 11 zero-job failure runs across every branch).
@@ -349,12 +416,16 @@ jobs:
           STALE_N: ${{ steps.compare.outputs.stale_count }}
           SHA8: ${{ steps.compare.outputs.site_sha8 }}
           PR_NUMBER: ${{ steps.pr.outputs.pr_number || steps.find-pr.outputs.existing_pr }}
+          SKIP_UPDATE: ${{ steps.find-pr.outputs.skip_update }}
         run: |
           set -euo pipefail
           if [ "$STALE_RC" = "0" ]; then
             echo "outcome=fresh" >> "$GITHUB_OUTPUT"
             echo "✓ vendored tree is current vs site main — green."
             exit 0
+          fi
+          if [ "${SKIP_UPDATE:-}" = "true" ]; then
+            echo "Vendor PR #$PR_NUMBER is hand-fixed (non-App commit): update skipped; checking its CI health only."
           fi
           if [ "$DRY_RUN" = "true" ]; then
             echo "outcome=healing" >> "$GITHUB_OUTPUT"

@@ -2588,15 +2588,13 @@
         {
           "id": "e3",
           "category": "corporate",
-          "exposure_amount": 1000000,
-          "external_rating": "BBB"
+          "exposure_amount": 1000000
         },
         {
           "id": "e4",
           "category": "corporate",
           "exposure_amount": 500000,
-          "sme": true,
-          "external_rating": "BB"
+          "sme": true
         },
         {
           "id": "e5",
@@ -3777,7 +3775,10 @@
         }
       ],
       "annual_imported_net_mass_t": 12000,
-      "cbam_sector": "iron_steel"
+      "cbam_sector": "iron_steel",
+      "cn_code": "7201 10 11",
+      "import_mass_t": 8000,
+      "benchmark_tco2e_per_t": 1.089
     }
   },
   "cbam-precursor": {
@@ -3815,7 +3816,10 @@
         }
       ],
       "annual_imported_net_mass_t": 12000,
-      "cbam_sector": "iron_steel"
+      "cbam_sector": "iron_steel",
+      "cn_code": "7201 10 11",
+      "import_mass_t": 8000,
+      "benchmark_tco2e_per_t": 1.089
     },
     "cry-05-agent-action-audit-trail-aggregator": {
       "artifacts": []
@@ -6003,6 +6007,7 @@
           },
           {
             "level": "l2b",
+            "category": "corporate_debt",
             "market_value_musd": 500
           }
         ],
@@ -6049,7 +6054,7 @@
             "factor_pct": 100
           },
           {
-            "label": "Retail stable deposits >=1yr",
+            "label": "Retail stable deposits <1yr",
             "amount_musd": 5000,
             "factor_pct": 95
           },
@@ -6059,7 +6064,7 @@
             "factor_pct": 90
           },
           {
-            "label": "Other liabilities residual <1yr",
+            "label": "Funding from financial institutions <6m",
             "amount_musd": 3000,
             "factor_pct": 0
           }
@@ -6076,7 +6081,7 @@
             "factor_pct": 50
           },
           {
-            "label": "Loans to non-financial corporate >=1yr",
+            "label": "Loans to non-financial corporate >=1yr, RW <=35%",
             "amount_musd": 3000,
             "factor_pct": 65
           },
@@ -8019,6 +8024,7 @@
   },
   "irrbb-supervisory-outlier-test": {
     "art-183-irrbb-eve-shock-calculator": {
+      "currency": "USD",
       "repricing_gaps": {
         "on_1m": 500,
         "m1_y1": 800,
@@ -10903,7 +10909,7 @@
   "settlement-discipline-penalty-v2": {
     "art-543-csdr-penalty-recompute": {
       "recompute_id": "DEMO-CSDR-2026Q3",
-      "rate_table_version": "CSDR-RTS-2025-10",
+      "rate_table_version": "CSDR-DR-2017-389-ANNEX",
       "open_fails": [
         {
           "fail_id": "FAIL-1",
