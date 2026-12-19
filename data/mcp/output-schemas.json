@@ -12045,6 +12045,313 @@
       }
     }
   },
+  "validate_c2pa_manifest": {
+    "type": "object",
+    "properties": {
+      "manifest_valid": {
+        "type": "boolean"
+      },
+      "has_hard_binding": {
+        "type": "boolean"
+      },
+      "has_actions": {
+        "type": "boolean"
+      },
+      "assertion_count": {
+        "type": "integer"
+      },
+      "missing_elements": {
+        "type": "array"
+      }
+    }
+  },
+  "verify_content_credential_signature": {
+    "type": "object",
+    "properties": {
+      "signature_verified": {
+        "type": "boolean"
+      },
+      "signature_verification": {
+        "type": "string",
+        "enum": [
+          "caller_attested"
+        ]
+      },
+      "caveats": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "chain_trusted": {
+        "type": "boolean"
+      },
+      "alg": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "alg_allowed": {
+        "type": "boolean"
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "ACCEPT",
+          "REFUSE"
+        ]
+      }
+    }
+  },
+  "resolve_provenance_ingredient_tree": {
+    "type": "object",
+    "properties": {
+      "tree_intact": {
+        "type": "boolean"
+      },
+      "depth": {
+        "type": "integer"
+      },
+      "edges": {
+        "type": "array"
+      },
+      "broken_edges": {
+        "type": "array"
+      },
+      "root_ok": {
+        "type": "boolean"
+      }
+    }
+  },
+  "check_ai_act_art50_marking": {
+    "type": "object",
+    "properties": {
+      "art50_conformant": {
+        "type": "boolean"
+      },
+      "ai_marking_present": {
+        "type": "boolean"
+      },
+      "source_type_recognized": {
+        "type": "boolean"
+      },
+      "deepfake_disclosure_ok": {
+        "type": "boolean"
+      },
+      "source_type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "gaps": {
+        "type": "array"
+      }
+    }
+  },
+  "verify_dual_layer_disclosure": {
+    "type": "object",
+    "properties": {
+      "dual_layer_ok": {
+        "type": "boolean"
+      },
+      "layers_present": {
+        "type": "array"
+      },
+      "missing_layer": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "watermark_method": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "method_recognized": {
+        "type": "boolean"
+      }
+    }
+  },
+  "validate_content_binding_assertion": {
+    "type": "object",
+    "properties": {
+      "binding_type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "hard_binding_matches": {
+        "type": "boolean"
+      },
+      "tamper_evident": {
+        "type": "boolean"
+      },
+      "soft_binding_present": {
+        "type": "boolean"
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "TAMPER_EVIDENT",
+          "SOFT_BINDING_ONLY",
+          "UNBOUND"
+        ]
+      }
+    }
+  },
+  "verify_webbotauth_signature": {
+    "type": "object",
+    "properties": {
+      "signature_cryptographically_valid": {
+        "type": "boolean"
+      },
+      "alg_ok": {
+        "type": "boolean"
+      },
+      "tag_ok": {
+        "type": "boolean"
+      },
+      "fresh": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "ACCEPT",
+          "REFUSE"
+        ]
+      }
+    }
+  },
+  "validate_signature_directory": {
+    "type": "object",
+    "properties": {
+      "path_ok": {
+        "type": "boolean"
+      },
+      "all_keys_ok": {
+        "type": "boolean"
+      },
+      "keyid_resolved": {
+        "type": "boolean"
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "VALID",
+          "INVALID"
+        ]
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "validate_signature_agent_card": {
+    "type": "object",
+    "properties": {
+      "fields_ok": {
+        "type": "boolean"
+      },
+      "keys_in_directory": {
+        "type": "boolean"
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "TRUSTED",
+          "UNTRUSTED"
+        ]
+      },
+      "missing_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "unresolved_key_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "audit_agent_key_rotation": {
+    "type": "object",
+    "properties": {
+      "key_age_s": {
+        "type": "number"
+      },
+      "rotation_due": {
+        "type": "boolean"
+      },
+      "next_key_staged": {
+        "type": "boolean"
+      },
+      "alg_ok": {
+        "type": "boolean"
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "HEALTHY",
+          "ROTATION_STAGED",
+          "ACTION_REQUIRED"
+        ]
+      }
+    }
+  },
+  "crosswalk_agent_payment_rail_trust": {
+    "type": "object",
+    "properties": {
+      "rails": {
+        "type": "object",
+        "properties": {
+          "web_bot_auth": {
+            "type": "object"
+          },
+          "visa_tap": {
+            "type": "object"
+          },
+          "mastercard_agent_pay": {
+            "type": "object"
+          }
+        }
+      },
+      "all_rails_accepted": {
+        "type": "boolean"
+      }
+    }
+  },
+  "assess_agent_directory_publish_readiness": {
+    "type": "object",
+    "properties": {
+      "ready": {
+        "type": "boolean"
+      },
+      "gaps": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "checks": {
+        "type": "object"
+      }
+    }
+  },
   "validate_cyclonedx_sbom": {
     "type": "object",
     "properties": {
@@ -12457,6 +12764,366 @@
       },
       "transition_count": {
         "type": "integer"
+      }
+    }
+  },
+  "validate_emir_trade_report": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "missing_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "malformed_fields": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "field_count": {
+        "type": "number"
+      }
+    }
+  },
+  "check_emir_uti_completeness": {
+    "type": "object",
+    "properties": {
+      "uti_format_valid": {
+        "type": "boolean"
+      },
+      "generating_party_valid": {
+        "type": "boolean"
+      },
+      "sharing_deadline_met": {
+        "type": "boolean"
+      },
+      "sharing_deadline_unix": {
+        "type": "number"
+      },
+      "hours_to_deadline": {
+        "type": "number"
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "validate_emir_upi": {
+    "type": "object",
+    "properties": {
+      "upi_format_valid": {
+        "type": "boolean"
+      },
+      "asset_class_valid": {
+        "type": "boolean"
+      },
+      "instrument_type_present": {
+        "type": "boolean"
+      },
+      "classification_consistent": {
+        "type": "boolean"
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "reconcile_emir_pairing": {
+    "type": "object",
+    "properties": {
+      "paired": {
+        "type": "boolean"
+      },
+      "uti_match": {
+        "type": "boolean"
+      },
+      "fields_checked": {
+        "type": "number"
+      },
+      "fields_matched": {
+        "type": "number"
+      },
+      "breaks": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "reconciled": {
+        "type": "boolean"
+      }
+    }
+  },
+  "validate_emir_lifecycle_event": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "action_type": {
+        "type": "string"
+      },
+      "prior_state": {
+        "type": "string"
+      },
+      "allowed_actions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "rejection_reason": {
+        "type": "string"
+      }
+    }
+  },
+  "run_emir_reporting_fit": {
+    "type": "object",
+    "properties": {
+      "grade": {
+        "type": "string",
+        "description": "A–F readiness grade"
+      },
+      "score": {
+        "type": "number",
+        "description": "Dimensions passed (0–5)"
+      },
+      "gaps": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Failing dimension labels"
+      },
+      "dimensions": {
+        "type": "object",
+        "description": "Per-dimension pass/fail map"
+      }
+    }
+  },
+  "validate_vida_einvoice_conformance": {
+    "type": "object",
+    "properties": {
+      "conformant": {
+        "type": "boolean"
+      },
+      "vida_ready": {
+        "type": "boolean"
+      },
+      "syntax_id_valid": {
+        "type": "boolean"
+      },
+      "mandatory_fields_checked": {
+        "type": "number"
+      },
+      "missing_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "currency_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "total_with_vat": {
+        "type": "number"
+      }
+    }
+  },
+  "assess_vida_drr_reporting_obligation": {
+    "type": "object",
+    "properties": {
+      "drr_in_scope": {
+        "type": "boolean"
+      },
+      "intra_eu": {
+        "type": "boolean"
+      },
+      "is_b2b": {
+        "type": "boolean"
+      },
+      "seller_member_state": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "buyer_member_state": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reporting_deadline": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "mandatory_from": {
+        "type": "string"
+      },
+      "transaction_value": {
+        "type": "number"
+      },
+      "data_elements_ok": {
+        "type": "boolean"
+      }
+    }
+  },
+  "assess_vida_recapitulative_migration": {
+    "type": "object",
+    "properties": {
+      "harmonize_deadline": {
+        "type": "string"
+      },
+      "pre2024_domestic": {
+        "type": "boolean"
+      },
+      "esl_fields_assessed": {
+        "type": "number"
+      },
+      "drr_gap_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "gap_count": {
+        "type": "number"
+      },
+      "migration_ready": {
+        "type": "boolean"
+      },
+      "transaction_value": {
+        "type": "number"
+      }
+    }
+  },
+  "classify_vida_platform_deemed_supplier": {
+    "type": "object",
+    "properties": {
+      "deemed_supplier": {
+        "type": "boolean"
+      },
+      "sector": {
+        "type": "string"
+      },
+      "sector_eligible": {
+        "type": "boolean"
+      },
+      "supplier_has_valid_vat_id": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "intra_eu_supply": {
+        "type": "boolean"
+      },
+      "duration_nights": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "mandatory_from": {
+        "type": "string"
+      },
+      "ms_extension_option": {
+        "type": "string"
+      }
+    }
+  },
+  "route_vida_oss_registration": {
+    "type": "object",
+    "properties": {
+      "recommended_scheme": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "scheme_rationale": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "eligible_for_oss": {
+        "type": "boolean"
+      },
+      "supply_type": {
+        "type": "string"
+      },
+      "seller_establishment": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "destination_member_state": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "seller_in_eu": {
+        "type": "boolean"
+      },
+      "dest_in_eu": {
+        "type": "boolean"
+      }
+    }
+  },
+  "run_vida_readiness_diagnostic": {
+    "type": "object",
+    "properties": {
+      "readiness_score": {
+        "type": "number"
+      },
+      "fully_ready": {
+        "type": "boolean"
+      },
+      "dimensions_met": {
+        "type": "number"
+      },
+      "dimensions_total": {
+        "type": "number"
+      },
+      "gaps": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "timeline_obligations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            }
+          }
+        }
       }
     }
   },
@@ -47067,6 +47734,38 @@
       },
       "total_charge": {
         "type": "number"
+      }
+    }
+  },
+  "aggregate_summa_mst_liabilities": {
+    "type": "object",
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "leaf_count": {
+        "type": "number"
+      },
+      "tree_depth": {
+        "type": "number"
+      },
+      "max_balance": {
+        "type": "string"
+      },
+      "root": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "proofs": {
+        "type": "array"
       }
     }
   },
