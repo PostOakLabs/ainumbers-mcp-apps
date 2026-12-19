@@ -29,7 +29,7 @@
       "display_name": "EMV MPM QR Payload Validator",
       "uri": "ui://ainumbers/node/783-emv-mpm-qr-validator",
       "bytes": 82024,
-      "sha256": "b4802f1143dd540d7589c4b2e960af85d8039c51740932ac4033b77069e30743"
+      "sha256": "34e6a054492cdd6aa4925a0c326ebb78dd13ff0201b9a958eaf97b6735742db7"
     },
     {
       "tool_id": "784-cbr-data-return-validator",
@@ -60,8 +60,8 @@
       "mcp_name": "check_event_contract_position_limits",
       "display_name": "Event Contract Position Limit Check",
       "uri": "ui://ainumbers/node/790-event-position-limit-check",
-      "bytes": 74939,
-      "sha256": "c2baa21ffa01e02eddc23e0af31ecc13aa5760b961dff080dd60dd4a096932e7"
+      "bytes": 75063,
+      "sha256": "077806c51216a2833529cdb13405e6395c3e95e8ce05ccc9ce4b60d76b04fdaa"
     },
     {
       "tool_id": "792-curator-vault-cap-auditor",
@@ -69,7 +69,7 @@
       "display_name": "Curator Vault Cap Auditor",
       "uri": "ui://ainumbers/node/792-curator-vault-cap-auditor",
       "bytes": 51249,
-      "sha256": "5a16ffe207c2d60f3490b5248f4c85817e5934384da3e9b43d6f3a816215b3be"
+      "sha256": "302275e5cff1adbfcd492a67164253d5ab1bc59b1841554163770ddb6608d34c"
     },
     {
       "tool_id": "794-event-fee-recompute",
@@ -116,8 +116,8 @@
       "mcp_name": "validate_ivms101_skeleton",
       "display_name": "IVMS101 Skeleton Validator",
       "uri": "ui://ainumbers/node/804-ivms101-skeleton-validator",
-      "bytes": 49306,
-      "sha256": "458591cb0c54eb5025f7166a1ea8a8704b37f46bf4c744ffe76d0a4bcca10da8"
+      "bytes": 49424,
+      "sha256": "becc6176ff758f27d8971187f5db37a4f37c885ca1339fd65bd602687ac70a8e"
     },
     {
       "tool_id": "806-event-contract-terms-lint",
@@ -204,8 +204,8 @@
       "mcp_name": "compute_agent_cred_matrix",
       "display_name": "Agent Cred Class Matrix",
       "uri": "ui://ainumbers/node/827-agent-cred-class-matrix",
-      "bytes": 75261,
-      "sha256": "1e6c06c52d06637be2d4396bab03648e41e2d672cf665d89bb1dfbbc05c8e11c"
+      "bytes": 75230,
+      "sha256": "1d700ead005a064711b0bd3d3b75efe81e23a9bac3fc9376c0a0b72972fa7821"
     },
     {
       "tool_id": "829-safe-tx-hash-recompute",
@@ -828,8 +828,8 @@
       "mcp_name": "resolve_cbam_default_value",
       "display_name": "CBAM Default-Value Resolver",
       "uri": "ui://ainumbers/node/art-70-cbam-default-value-resolver",
-      "bytes": 50111,
-      "sha256": "211f7b9e1b609b43531b1ed38b55013a80d1d90fe3cb781dcc146fc2ac744eda"
+      "bytes": 50229,
+      "sha256": "677ebf4a9757effb0cd2bba9394c0a9519e3726a9633598d04c104ebac94e190"
     },
     {
       "tool_id": "art-71-cbam-certificate-cost-engine",
@@ -876,8 +876,8 @@
       "mcp_name": "apply_climate_scenario",
       "display_name": "Climate Scenario Applicator (NGFS / Fit-for-55)",
       "uri": "ui://ainumbers/node/art-76-climate-scenario-applicator",
-      "bytes": 55099,
-      "sha256": "759d4ba2b8bb70a2673b1bf6a55f8ac99ad587db2079efb6f82a52345d2ee91c"
+      "bytes": 55217,
+      "sha256": "7e16dba1871778e04f850bf9f2db0bef8d37c0e1f73766bd4f085050dee4783f"
     },
     {
       "tool_id": "art-77-t1-settlement-readiness-diagnostic",
@@ -892,8 +892,8 @@
       "mcp_name": "calculate_csdr_penalty",
       "display_name": "CSDR Cash-Penalty Calculator",
       "uri": "ui://ainumbers/node/art-78-csdr-penalty-calculator",
-      "bytes": 47504,
-      "sha256": "cfe0a516880d9012e38f6e057b61a62f96dc589614aee9afaca2b1054ac8c9c8"
+      "bytes": 47622,
+      "sha256": "2f7f729b178ba9f4dcfd0ce63bd2da21bb8bbeed47f5865e12f5d1f19b060885"
     },
     {
       "tool_id": "art-79-settlement-fail-predictor",
@@ -948,160 +948,160 @@
       "mcp_name": "run_pqc_timeline_fit",
       "display_name": "PQC Timeline & Migration Fit Diagnostic",
       "uri": "ui://ainumbers/node/art-85-pqc-timeline-fit-diagnostic",
-      "bytes": 73506,
-      "sha256": "bfd390783c93c60c0bb90bc85cf8a247dfc9bcf59762f33f6e7d430545706e9a"
+      "bytes": 73627,
+      "sha256": "8d2902d00018da810ae408bb44367fba4c6fd0222c6521b6d4d7edd5fcdc33cb"
     },
     {
       "tool_id": "art-86-tls-pki-migration-planner",
       "mcp_name": "plan_tls_pki_migration",
       "display_name": "TLS / X.509 PKI Migration Planner",
       "uri": "ui://ainumbers/node/art-86-tls-pki-migration-planner",
-      "bytes": 66775,
-      "sha256": "d2be40909dd4b22254abe560bd68436723973050445ef837765b20d7156817e3"
+      "bytes": 66896,
+      "sha256": "0f3c572384a70794f3478ca7314bb33664255bf41fed437a94a7d3b0418e4b50"
     },
     {
       "tool_id": "art-87-iso20022-pqc-readiness-checker",
       "mcp_name": "check_iso20022_pqc_readiness",
       "display_name": "SWIFT / ISO 20022 PQC Readiness Checker",
       "uri": "ui://ainumbers/node/art-87-iso20022-pqc-readiness-checker",
-      "bytes": 64320,
-      "sha256": "ba2872fc05ac7c08981c12607076f4a1f42a5603e024cb16abca10499e4facc3"
+      "bytes": 64441,
+      "sha256": "8e12a21c87c3f3c3c79845361f47f265c28098dc5d098092a374752fb571de38"
     },
     {
       "tool_id": "art-88-fido-pqc-conformance-checker",
       "mcp_name": "check_fido_pqc_conformance",
       "display_name": "FIDO2 / WebAuthn PQC Conformance Checker",
       "uri": "ui://ainumbers/node/art-88-fido-pqc-conformance-checker",
-      "bytes": 62981,
-      "sha256": "6d38dfba9d408912912dc9158114ad85e27d9ed2e515244d14fcd74f0970f8b1"
+      "bytes": 63102,
+      "sha256": "eb381f0a0209a7ab69c5cf9674c04f7fcaca8a984a1b801ceafb01ed86bb0ddb"
     },
     {
       "tool_id": "art-89-blockchain-quantum-risk-classifier",
       "mcp_name": "classify_blockchain_quantum_risk",
       "display_name": "Blockchain / Stablecoin Quantum-Risk Classifier",
       "uri": "ui://ainumbers/node/art-89-blockchain-quantum-risk-classifier",
-      "bytes": 63610,
-      "sha256": "19aaea51d6ba0d5b9c1bfcaaf06ec68cc3a3d583a57be6ee53ef38065f921f81"
+      "bytes": 63731,
+      "sha256": "21059d114215ddb3d3163f6fc49616f73e62175319e0b91f1ba6b66fdadd5cb1"
     },
     {
       "tool_id": "art-90-sanctions-screening-fit-diagnostic",
       "mcp_name": "run_sanctions_screening_fit",
       "display_name": "Sanctions & Export-Control Screening Fit Diagnostic",
       "uri": "ui://ainumbers/node/art-90-sanctions-screening-fit-diagnostic",
-      "bytes": 79587,
-      "sha256": "bb0b80dca905ec89865544b276a3a31274a3c5949c46705eae39014fe775e20b"
+      "bytes": 79708,
+      "sha256": "8b768402a675d33ec411dfdb1bc0df608a153c5cb2d3a9a06ac1da3c46aa0fa4"
     },
     {
       "tool_id": "art-91-ownership-50pct-aggregator",
       "mcp_name": "aggregate_ownership_50pct",
       "display_name": "Ownership 50%-Rule Aggregator",
       "uri": "ui://ainumbers/node/art-91-ownership-50pct-aggregator",
-      "bytes": 61026,
-      "sha256": "37e9f251dba351f996ddc1a9ad57a4e6e67decb5cca934b68bc387a6ac7d8afc"
+      "bytes": 61147,
+      "sha256": "617e430ea38e471385c4b76035efee3583076d0000ad75501f176a1318776ede"
     },
     {
       "tool_id": "art-92-screening-list-coverage-checker",
       "mcp_name": "check_screening_list_coverage",
       "display_name": "Screening List-Coverage Checker",
       "uri": "ui://ainumbers/node/art-92-screening-list-coverage-checker",
-      "bytes": 64063,
-      "sha256": "1737a04b116b096d20f758bddcaea92500a64f14876638c999cf6e7cdd6a750c"
+      "bytes": 64184,
+      "sha256": "7ae0536c2e2a6f6d29550a1efcc694cccdca0b02a03016608b22c82cab59562d"
     },
     {
       "tool_id": "art-93-fuzzy-match-calibration-scorer",
       "mcp_name": "score_fuzzy_match_calibration",
       "display_name": "Fuzzy-Match Calibration Scorer",
       "uri": "ui://ainumbers/node/art-93-fuzzy-match-calibration-scorer",
-      "bytes": 56800,
-      "sha256": "e31146c15a4b6fd96cfd4c8761e99857cf7a5183393195befcbb91f437977c89"
+      "bytes": 56921,
+      "sha256": "6d9788de3654859e990e8e050d82da38a9c27da0c39f0b9dfb04cc6541d50d70"
     },
     {
       "tool_id": "art-94-eccn-dual-use-classifier",
       "mcp_name": "classify_eccn_dual_use",
       "display_name": "ECCN / Dual-Use Classifier",
       "uri": "ui://ainumbers/node/art-94-eccn-dual-use-classifier",
-      "bytes": 67184,
-      "sha256": "5f093f40986e3af2bed9ffb6f25aee97037045e2184a3d90ed43e92c2d7a72b3"
+      "bytes": 67305,
+      "sha256": "8e2fbf7dc6759f3a260ac9f4dbd8fe2164ee6c26042f3682aa2a6a6ffa93abb3"
     },
     {
       "tool_id": "art-95-circumvention-diligence-assessor",
       "mcp_name": "assess_circumvention_diligence",
       "display_name": "Circumvention Diligence Assessor",
       "uri": "ui://ainumbers/node/art-95-circumvention-diligence-assessor",
-      "bytes": 67254,
-      "sha256": "7a60ad0c075af6fe5440f11b72b03e7d7bb2135c5b7bb5305e3aabab7aebc936"
+      "bytes": 67375,
+      "sha256": "e071869a368090aecc274ab9e606143293b6cf1c80664cd84b8a97c24e37eefc"
     },
     {
       "tool_id": "art-96-no-russia-clause-pack-builder",
       "mcp_name": "build_no_russia_clause_pack",
       "display_name": "No-Russia-Clause Pack Builder",
       "uri": "ui://ainumbers/node/art-96-no-russia-clause-pack-builder",
-      "bytes": 65214,
-      "sha256": "80ecef544ea7fa0d1eb58769d1d03cc85fc92268fb04811845440ab3b31441fc"
+      "bytes": 65335,
+      "sha256": "75ca8f5333646a2efe61b6d3ea239924c0c2c1f96907b73ffe9df86c9e9c18db"
     },
     {
       "tool_id": "art-97-sanctions-screening-quality-scorer",
       "mcp_name": "score_sanctions_screening_quality",
       "display_name": "Sanctions Screening-Program Quality Scorer",
       "uri": "ui://ainumbers/node/art-97-sanctions-screening-quality-scorer",
-      "bytes": 63405,
-      "sha256": "f3475ddc873a6e8c175300bf333da60f53c44e3d21732d849a2785ec606d95fc"
+      "bytes": 63526,
+      "sha256": "03832ad47b306299552a48d427b853663e4e7dbce7cad9b4bdeb0d154403f277"
     },
     {
       "tool_id": "art-98-mica-casp-fit-diagnostic",
       "mcp_name": "run_mica_casp_fit",
       "display_name": "MiCA CASP Fit Diagnostic",
       "uri": "ui://ainumbers/node/art-98-mica-casp-fit-diagnostic",
-      "bytes": 75313,
-      "sha256": "dae134fb73b30c14ef587dd87fefdba391b90064cf12294249c098f3499c5468"
+      "bytes": 75434,
+      "sha256": "780a05f7f05a2eac0132f6b3b3ba0118e1be51d4b07aedbbb11ca185fa656455"
     },
     {
       "tool_id": "art-100-mica-casp-authorization-readiness",
       "mcp_name": "assess_mica_casp_readiness",
       "display_name": "CASP Authorization-Readiness Assessor",
       "uri": "ui://ainumbers/node/art-100-mica-casp-authorization-readiness",
-      "bytes": 77193,
-      "sha256": "f1f7a6959bed2f427d5fd15896d7d261d188ea8bb07cb83a75e3b5d3196209e5"
+      "bytes": 77314,
+      "sha256": "7a24b5a067361d7a0947cc2da8eb48d79d88623ad984a090830164c9aab41291"
     },
     {
       "tool_id": "art-101-mica-art67-own-funds-calculator",
       "mcp_name": "calculate_mica_own_funds",
       "display_name": "Art 67 Own-Funds Calculator",
       "uri": "ui://ainumbers/node/art-101-mica-art67-own-funds-calculator",
-      "bytes": 67705,
-      "sha256": "cdb6b2cbaec1ff6957499b53c285c00f5219a2afcba0c84c32edc24081b16843"
+      "bytes": 67826,
+      "sha256": "91735f83329df55c4e44e1ed505b7a140f0850e8e034e09d8f0ab7cc302b265c"
     },
     {
       "tool_id": "art-102-crypto-asset-whitepaper-linter",
       "mcp_name": "lint_crypto_asset_whitepaper",
       "display_name": "Crypto-Asset Whitepaper Linter (iXBRL)",
       "uri": "ui://ainumbers/node/art-102-crypto-asset-whitepaper-linter",
-      "bytes": 64799,
-      "sha256": "9c758f2aa7d029e05dd2273f5ec306089da01461bb7c10dcd93df54fc7e74d6e"
+      "bytes": 64920,
+      "sha256": "ce805b0f955a112dffb6e1ce3ca76c34fd747725062e5aa5b7148ee9c3ae5a18"
     },
     {
       "tool_id": "art-103-mar-crypto-surveillance-readiness",
       "mcp_name": "assess_mar_crypto_surveillance",
       "display_name": "MAR-Crypto Surveillance-Readiness Assessor",
       "uri": "ui://ainumbers/node/art-103-mar-crypto-surveillance-readiness",
-      "bytes": 61361,
-      "sha256": "88cc265015480dd46dd6e34baa9a3a9939bbb99606e1495fec68d7922b45399c"
+      "bytes": 61482,
+      "sha256": "4a4ba1dd8dd1333bfe53f0abbb58377a38e5d19331d2449fb48afc31bc82d7e0"
     },
     {
       "tool_id": "art-104-tfr-travel-rule-batch-validator",
       "mcp_name": "validate_tfr_travel_rule_batch",
       "display_name": "TFR Travel-Rule Batch Validator",
       "uri": "ui://ainumbers/node/art-104-tfr-travel-rule-batch-validator",
-      "bytes": 59670,
-      "sha256": "4cc3e68d99ee01ba74f6c823d67a323242ebd049b2ad2ca0ea38ae5e3728371e"
+      "bytes": 59791,
+      "sha256": "d4b1613d951a9a2120316065f0a372a908b6bb1e340fcbc0e834f1844d456d0a"
     },
     {
       "tool_id": "art-105-mica-token-service-scoper",
       "mcp_name": "scope_mica_token_and_service",
       "display_name": "MiCA Token & Service Scoper",
       "uri": "ui://ainumbers/node/art-105-mica-token-service-scoper",
-      "bytes": 58922,
-      "sha256": "96a17993d5363bfe7329a8f7c18a401def64b646770a8c02ce629f18f7c94b3b"
+      "bytes": 59043,
+      "sha256": "8d320b73e6ab624bf9ffdc60cb2a91e3bc3d5f18b0da9d139ffed38a586dc150"
     },
     {
       "tool_id": "art-106-tempo-subscription-reconciler",
@@ -1948,16 +1948,16 @@
       "mcp_name": "analyze_prediction_market",
       "display_name": "Prediction Market Analyzer",
       "uri": "ui://ainumbers/node/art-211-prediction-market-analyzer",
-      "bytes": 56906,
-      "sha256": "6b20a1bdce96eacfa014efd40d8092b662777f36c13d4b4c101520f0f36f8b7e"
+      "bytes": 57030,
+      "sha256": "5587d5541bb045d11410093643b4e256ba3cb881fda1c61fb21ab9785bf6570a"
     },
     {
       "tool_id": "art-212-prediction-market-arbitrage",
       "mcp_name": "find_prediction_arbitrage",
       "display_name": "Prediction Market Arbitrage",
       "uri": "ui://ainumbers/node/art-212-prediction-market-arbitrage",
-      "bytes": 83830,
-      "sha256": "a65fad4914fa18f89f47e8da16ddbed1cb995c3e3bf083b37195cb967c784981"
+      "bytes": 83954,
+      "sha256": "f53f1fafcdd08088356f1a06c70011b6f95ee514c9259baecdb74fe6454f1238"
     },
     {
       "tool_id": "art-213-perp-liquidation-calculator",
@@ -2028,8 +2028,8 @@
       "mcp_name": "compute_llpa_stack",
       "display_name": "LLPA Stack Calculator",
       "uri": "ui://ainumbers/node/art-221-llpa-stack",
-      "bytes": 78605,
-      "sha256": "a4e3540730bb00a45af1b4bcb069b77631deffaa471b1166bfea771c47190609"
+      "bytes": 78729,
+      "sha256": "3fbc0d502ac0d50081717c2f0f6280ed4488a4e309489995344df29cdd6ee767"
     },
     {
       "tool_id": "art-222-agency-eligibility-matrix",
@@ -2044,16 +2044,16 @@
       "mcp_name": "check_conforming_loan_limit",
       "display_name": "Conforming Loan Limit Check",
       "uri": "ui://ainumbers/node/art-223-conforming-loan-limit",
-      "bytes": 44286,
-      "sha256": "16e662b5f27b080ce9d83ab2888191b3557613d2cfcd19052fdada478377bfc1"
+      "bytes": 44404,
+      "sha256": "d027dc65cf17d993469c2390ecf395f21fc7f7115d3cdbdb3ef08fb2a53aaa00"
     },
     {
       "tool_id": "art-224-fha-mip-eligibility",
       "mcp_name": "compute_fha_mip_eligibility",
       "display_name": "FHA MIP Eligibility Calculator",
       "uri": "ui://ainumbers/node/art-224-fha-mip-eligibility",
-      "bytes": 46119,
-      "sha256": "5144c565a34287aad76b618371eeb15421345dfbd46f43cf74d75be7c2c2eb95"
+      "bytes": 46240,
+      "sha256": "c1bdb2c77f54ddf97e2f9a40a44c32e2dc592c4d799a1b119a24303fd6198a6b"
     },
     {
       "tool_id": "art-225-va-funding-fee-residual",
@@ -2068,8 +2068,8 @@
       "mcp_name": "lint_mismo_uldd_ulad",
       "display_name": "ULDD/ULAD Structural Linter",
       "uri": "ui://ainumbers/node/art-226-mismo-uldd-ulad",
-      "bytes": 81249,
-      "sha256": "3602da4fd0ff158e91aaa0081ef38fc7a8a2394bb429282384f624a73c9d603a"
+      "bytes": 81373,
+      "sha256": "4bdd3573b4a5954358cdd9ad1155a8d4953d1cb80b202cc157f424730374546e"
     },
     {
       "tool_id": "art-227-validate-adverse-action-notice",
@@ -2092,8 +2092,8 @@
       "mcp_name": "compute_disparity_metrics",
       "display_name": "Compute Disparate Impact Metrics",
       "uri": "ui://ainumbers/node/art-229-compute-disparity-metrics",
-      "bytes": 77237,
-      "sha256": "cdb6bc10ffe01271b87ae4507c406a60ea27f5682a157fa18a1ed7a61c89bca4"
+      "bytes": 77355,
+      "sha256": "a52a737b657fafca3685fc06a6bcfd39bea8248348b360c748738d1d6d64f8e2"
     },
     {
       "tool_id": "art-230-compute-hmda-rate-spread",
@@ -2108,16 +2108,16 @@
       "mcp_name": "compute_mla_mapr",
       "display_name": "Compute MLA MAPR (closed-end)",
       "uri": "ui://ainumbers/node/art-231-compute-mla-mapr",
-      "bytes": 66539,
-      "sha256": "bbdca4b2da37a0de60f647090af7213fe95bbdee5b5ef67d44af449c90de5b1e"
+      "bytes": 66663,
+      "sha256": "7e1bdabe905f3621b4c7a45d4d6eec6587e3d3ac3f9e5274cc4de22fdc58864c"
     },
     {
       "tool_id": "art-232-compute-scra-rate-cap",
       "mcp_name": "compute_scra_rate_cap",
       "display_name": "Compute SCRA Rate Cap",
       "uri": "ui://ainumbers/node/art-232-compute-scra-rate-cap",
-      "bytes": 73854,
-      "sha256": "4c81a9d0a40bbb8df95cde3e3918681b19d05406e4e75e50eafc801a44388ee3"
+      "bytes": 73972,
+      "sha256": "8e98508c1e7e13fe1fd19ecd2ccce48f922f2f498e7588c796f11ae60309fe34"
     },
     {
       "tool_id": "art-233-check-card-act-ability-to-pay",
@@ -2132,64 +2132,64 @@
       "mcp_name": "test_hoepa_high_cost",
       "display_name": "HOEPA High-Cost Mortgage Trigger Test",
       "uri": "ui://ainumbers/node/art-234-test-hoepa-high-cost",
-      "bytes": 46606,
-      "sha256": "c794a8cb5aa79a21aca810e2881a77d816b538c27b096bd7e4400ef92a39891c"
+      "bytes": 46730,
+      "sha256": "aec3080959cd26b6105c8d54000740bf2a6c65c9de0e3291c5b403fc7822574c"
     },
     {
       "tool_id": "art-235-test-hpml-escrow",
       "mcp_name": "test_hpml_escrow",
       "display_name": "HPML Definition and Escrow Requirement Test",
       "uri": "ui://ainumbers/node/art-235-test-hpml-escrow",
-      "bytes": 83578,
-      "sha256": "8c3ab0cf09d55298c68d9c8db873c5367999fa6d4bb7c5510cc6e68a6a03d8b2"
+      "bytes": 83702,
+      "sha256": "71c9372ba5a6aeebc47a265bd3ecf891048ddb964f6ac2d2b881a7825f5fb748"
     },
     {
       "tool_id": "art-236-build-ai-decision-log-record",
       "mcp_name": "build_ai_decision_log_record",
       "display_name": "AI Decision Log Record Builder (EU AI Act Art 12)",
       "uri": "ui://ainumbers/node/art-236-build-ai-decision-log-record",
-      "bytes": 45840,
-      "sha256": "13bda4632df2dcb862888b8f2559ecc4cabff98e2367df92e259cd35c0975c78"
+      "bytes": 45958,
+      "sha256": "fd9dd6947962106bf98e8d54471ea652737fd898f2737861eaca3475baace560"
     },
     {
       "tool_id": "art-237-validate-agent-audit-trail",
       "mcp_name": "validate_agent_audit_trail",
       "display_name": "Agent Audit Trail Conformance Validator (IETF AAT)",
       "uri": "ui://ainumbers/node/art-237-validate-agent-audit-trail",
-      "bytes": 57532,
-      "sha256": "5989e228e3dd537981448054de95bf469b334b07f09e29619a41111de003c719"
+      "bytes": 57650,
+      "sha256": "9a58d12d4c864cea4dba571440f5cfeca01ec07be4522b5788b3bc1f36823141"
     },
     {
       "tool_id": "art-238-classify-annex3-decisioning-obligations",
       "mcp_name": "classify_annex3_decisioning_obligations",
       "display_name": "EU AI Act Annex III FS Decisioning Obligations Classifier",
       "uri": "ui://ainumbers/node/art-238-classify-annex3-decisioning-obligations",
-      "bytes": 43039,
-      "sha256": "ad019719758ef67717ef78c4aa6932354b93951d6e4f99d7bbfe1ee3c3aac376"
+      "bytes": 43157,
+      "sha256": "1feeaf9aca28e2719d33222464326bc2cc29708214848e1d5df55c17321b8571"
     },
     {
       "tool_id": "art-239-test-bifsg-bias-thresholds",
       "mcp_name": "test_bifsg_bias_thresholds",
       "display_name": "BIFSG Insurance Proxy Bias Threshold Test (Colorado SB 21-169)",
       "uri": "ui://ainumbers/node/art-239-test-bifsg-bias-thresholds",
-      "bytes": 43890,
-      "sha256": "cbb5a270de6e7f96a29f348b70e8dc89941df7688d4abf4e27a593306d33e3a9"
+      "bytes": 44008,
+      "sha256": "c68663faa76410a52d56a76952aba606931ca6fa879391b6276d0e5e9b08c619"
     },
     {
       "tool_id": "art-240-assess-naic-ais-program-readiness",
       "mcp_name": "assess_naic_ais_program_readiness",
       "display_name": "NAIC AI Systems Program Readiness Assessment",
       "uri": "ui://ainumbers/node/art-240-assess-naic-ais-program-readiness",
-      "bytes": 37378,
-      "sha256": "c1357cf0a9699e1417934bf93a6b3d35814dd9152a19478d1978323b6b5d89e6"
+      "bytes": 37496,
+      "sha256": "42c4322ca4b3dd80b6cd838c22af5fd9c2a90a9338910c7d69c809b315a7036b"
     },
     {
       "tool_id": "art-241-cbpr-structured-address-linter",
       "mcp_name": "lint_cbpr_structured_address",
       "display_name": "CBPR+ Structured Address Linter",
       "uri": "ui://ainumbers/node/art-241-cbpr-structured-address-linter",
-      "bytes": 41849,
-      "sha256": "093a0d146902e206eee0475bc5886448bc27c34d6eb189a245d7b675ace49c65"
+      "bytes": 41967,
+      "sha256": "f486e09181e8b5d2fda5b1da2c2df534d7a34b504c57094a99d26e3c59bb39f6"
     },
     {
       "tool_id": "art-242-pacs008-party-completeness-validator",
@@ -2244,64 +2244,64 @@
       "mcp_name": "compute_remittance_disclosure",
       "display_name": "Remittance Disclosure Calculator (Reg E Subpart B)",
       "uri": "ui://ainumbers/node/art-248-compute-remittance-disclosure",
-      "bytes": 41616,
-      "sha256": "63f78ad5b2365c9137f3e6f8edd26ff20b706b0a8a4b8c08bbd43ddaba63ae23"
+      "bytes": 41734,
+      "sha256": "2968d1336942608b4a47425188f8e66943aef58433a7937f5f9664d1023007f4"
     },
     {
       "tool_id": "art-249-compare-corridor-cost",
       "mcp_name": "compare_corridor_cost",
       "display_name": "Corridor Cost Comparator (World Bank RPW)",
       "uri": "ui://ainumbers/node/art-249-compare-corridor-cost",
-      "bytes": 76100,
-      "sha256": "942dccd1fca6e7e963256af2c425cd767f56a9324f7700910dbaec7165cc6b0b"
+      "bytes": 76218,
+      "sha256": "2680669b8b765c4b1b0fbad24d421d3e3cafaa59a58f21a1e1788602edf9666f"
     },
     {
       "tool_id": "art-250-model-stablecoin-corridor-economics",
       "mcp_name": "model_stablecoin_corridor_economics",
       "display_name": "Stablecoin Corridor Economics Model",
       "uri": "ui://ainumbers/node/art-250-model-stablecoin-corridor-economics",
-      "bytes": 43191,
-      "sha256": "3d35d631cf2d93fd489de33b6048ffd7c7159f370f50e4e5b6bab67bdf81cbd7"
+      "bytes": 43309,
+      "sha256": "85b4781ed5ea047ef8ec65ce512581067f5b3d45fa07837df3840488332cad45"
     },
     {
       "tool_id": "art-251-compute-parametric-trigger-payout",
       "mcp_name": "compute_parametric_trigger_payout",
       "display_name": "Parametric Trigger Payout Calculator",
       "uri": "ui://ainumbers/node/art-251-compute-parametric-trigger-payout",
-      "bytes": 40157,
-      "sha256": "7ea56b26a344522329b131732a5955d25e5e55982f236c30cfd11439c417bb93"
+      "bytes": 40275,
+      "sha256": "dcf3be01120db4345d4e256cfa302f685c5d01d26b5a862d115db5d666cc2c9a"
     },
     {
       "tool_id": "art-252-validate-cat-bond-trigger-terms",
       "mcp_name": "validate_cat_bond_trigger_terms",
       "display_name": "Cat Bond Trigger Terms Validator",
       "uri": "ui://ainumbers/node/art-252-validate-cat-bond-trigger-terms",
-      "bytes": 38494,
-      "sha256": "2c64f104aa560d8cb41728c4b033822dcfd84de6d7b5eba34b51e6235ce294d1"
+      "bytes": 38612,
+      "sha256": "4fb4b6687fccf60f5d2a97b27a89eb0897be120a41796e840e859b4ba6ed759e"
     },
     {
       "tool_id": "art-253-run-illustration-selfsupport-test",
       "mcp_name": "run_illustration_selfsupport_test",
       "display_name": "Life Illustration Self-Support Test (NAIC Model 582)",
       "uri": "ui://ainumbers/node/art-253-run-illustration-selfsupport-test",
-      "bytes": 39989,
-      "sha256": "ca963fa221a51e1f62fa0f35f1e5bb45686ca04025bbf495c65244efd2f9b520"
+      "bytes": 40107,
+      "sha256": "f976411df04ea189f2e589291fd49773b6821185dc9467626ac47de392addcd3"
     },
     {
       "tool_id": "art-254-compute-rbc-action-level",
       "mcp_name": "compute_rbc_action_level",
       "display_name": "NAIC RBC Action Level Calculator",
       "uri": "ui://ainumbers/node/art-254-compute-rbc-action-level",
-      "bytes": 42491,
-      "sha256": "5b63940a985d70087ca20a3a889fc7c575b5cc98fc6ce1910eaf831127f6e2b2"
+      "bytes": 42609,
+      "sha256": "19e1954c89ea4f8699c5e1a0982b24257642ef24d06f2bf99921b746ce76f0b7"
     },
     {
       "tool_id": "art-255-compute-lcm-rate-derivation",
       "mcp_name": "compute_lcm_rate_derivation",
       "display_name": "LCM Rate Derivation Calculator",
       "uri": "ui://ainumbers/node/art-255-compute-lcm-rate-derivation",
-      "bytes": 42065,
-      "sha256": "71d0fded44c2ecbfbf2e5cafeb805f1367ef107d9421a3060335eae290620f3b"
+      "bytes": 42183,
+      "sha256": "4936f8aa3c8ee62983db3b9a0d6041e4da6620c43572e2605f305d2f7ee9c3e6"
     },
     {
       "tool_id": "art-256-validate-openids-homeowners-record",
@@ -2316,136 +2316,136 @@
       "mcp_name": "calculate_claims_stp_economics",
       "display_name": "Claims STP Economics Calculator",
       "uri": "ui://ainumbers/node/art-257-calculate-claims-stp-economics",
-      "bytes": 45754,
-      "sha256": "df4522500416544788fbcb4920f247492d611117c77be45680e7eedff67cf6b8"
+      "bytes": 45872,
+      "sha256": "0c5cf823a395be75bcda4579c33cd273e24307d28bb6413d8a0e1e3f8f18d856"
     },
     {
       "tool_id": "art-258-parse-camt053-reconciliation",
       "mcp_name": "parse_camt053_reconciliation",
       "display_name": "ISO 20022 camt.053 Statement Reconciliation",
       "uri": "ui://ainumbers/node/art-258-parse-camt053-reconciliation",
-      "bytes": 71445,
-      "sha256": "a647227ce35c8b3fe869a2f0e0fa4a93a023b7f4a7f2b62ca8f20e3bc7b5d9bc"
+      "bytes": 71566,
+      "sha256": "ad5956d4201e26249389fc3bbb5bbea3b6baad8a55463e141efac955d1b0a8a1"
     },
     {
       "tool_id": "art-259-compute-multilateral-netting",
       "mcp_name": "compute_multilateral_netting",
       "display_name": "Multilateral Cash Netting",
       "uri": "ui://ainumbers/node/art-259-compute-multilateral-netting",
-      "bytes": 41739,
-      "sha256": "f179ad5bf73e652e10cbea4d40bfb011045a85dfe3d494f9d65eb95524c9799c"
+      "bytes": 41857,
+      "sha256": "5976f477d3977ddcece33d8bfa8798bea238a718304db0cce12c3f5b4aadfbbc"
     },
     {
       "tool_id": "art-260-allocate-ihb-interest",
       "mcp_name": "allocate_ihb_interest",
       "display_name": "IHB Interest Allocation",
       "uri": "ui://ainumbers/node/art-260-allocate-ihb-interest",
-      "bytes": 39765,
-      "sha256": "915aae524d8fe78d885d00f57a33cc10f8ab24232d4d93b779974cc632dbbced"
+      "bytes": 39883,
+      "sha256": "1057b81c5439a669cbc03ad686d36e7a02810fbd4eb46b09427efa531de211ca"
     },
     {
       "tool_id": "art-261-test-hedge-effectiveness",
       "mcp_name": "test_hedge_effectiveness",
       "display_name": "Hedge Effectiveness Test",
       "uri": "ui://ainumbers/node/art-261-test-hedge-effectiveness",
-      "bytes": 41299,
-      "sha256": "ea971f4adfa45159049df17eeca86002c8ea12e2274586f67bac02e47f46248f"
+      "bytes": 41417,
+      "sha256": "474b864e94911236a404663ca499b00f3c2cbc166d97406be8f1b687b19f8495"
     },
     {
       "tool_id": "art-262-validate-ebam-acmt-flow",
       "mcp_name": "validate_ebam_acmt_flow",
       "display_name": "eBAM Account Message Flow Validation",
       "uri": "ui://ainumbers/node/art-262-validate-ebam-acmt-flow",
-      "bytes": 38606,
-      "sha256": "9e31552de8ad15f16a5ebe62963e8532337442c0a93337924f6fba2ec21a5d9a"
+      "bytes": 38724,
+      "sha256": "98e68d5ee16a338de8fa9c74a0af4faff53db099009d9d0ba978f96ec85f0bca"
     },
     {
       "tool_id": "art-263-score-cash-forecast-accuracy",
       "mcp_name": "score_cash_forecast_accuracy",
       "display_name": "Cash Forecast Accuracy Scoring",
       "uri": "ui://ainumbers/node/art-263-score-cash-forecast-accuracy",
-      "bytes": 67806,
-      "sha256": "3a79d5be449e4c3b852daf6b19a9f163e51c4d04846bacc8b20a809f9d4846cd"
+      "bytes": 67924,
+      "sha256": "35db573cd18cfa87077e35c0b1841f4002802664c5aead5f490863c59fba4def"
     },
     {
       "tool_id": "art-264-validate-commission-hierarchy",
       "mcp_name": "validate_commission_hierarchy",
       "display_name": "Commission Hierarchy Validator",
       "uri": "ui://ainumbers/node/art-264-validate-commission-hierarchy",
-      "bytes": 36006,
-      "sha256": "d2642ed34f5591ebc99d91f2f401ed079ee9e8de54b2196b86d9cf38eac3e65e"
+      "bytes": 36124,
+      "sha256": "fff14091e0573e26eeb56a2d176c710a5d1b03f39ce7b5d9749312cad2b35a83"
     },
     {
       "tool_id": "art-265-amortize-asc606-commissions",
       "mcp_name": "amortize_asc606_commissions",
       "display_name": "ASC 340-40 Commission Amortization",
       "uri": "ui://ainumbers/node/art-265-amortize-asc606-commissions",
-      "bytes": 36007,
-      "sha256": "b1866f3bd41c9b5a622825b24508b7f82cb4a0cba6f2489791ee4a7280f51e79"
+      "bytes": 36125,
+      "sha256": "3eaca98b74bf67a339d911db43c0583987e9235c60ed95d4ad7ca6a5b65a64ac"
     },
     {
       "tool_id": "art-266-reconcile-commission-statement",
       "mcp_name": "reconcile_commission_statement",
       "display_name": "Commission Statement Reconciler",
       "uri": "ui://ainumbers/node/art-266-reconcile-commission-statement",
-      "bytes": 36891,
-      "sha256": "03ffb80eb8d341b306ffba4afe1ebb833d47fb0ef199804dffe349b7a0a2e5d8"
+      "bytes": 37009,
+      "sha256": "b21ed261594dc27e9cdb5788b22632d039aef2ebf79aa485995d6bd2510cc79a"
     },
     {
       "tool_id": "art-267-check-producer-license-reciprocity",
       "mcp_name": "check_producer_license_reciprocity",
       "display_name": "NAIC Producer License Reciprocity Check",
       "uri": "ui://ainumbers/node/art-267-check-producer-license-reciprocity",
-      "bytes": 67653,
-      "sha256": "6d525e670685b7a83600b4ec6f6462c115a904cb9ed90742f9d2ced9d51b3259"
+      "bytes": 67771,
+      "sha256": "5382024c623fe661d6d32a946fd568a028cab0ab9fc33fbc3429ff87d7243e04"
     },
     {
       "tool_id": "art-268-compute-cdd-ownership-25pct",
       "mcp_name": "compute_cdd_ownership_25pct",
       "display_name": "FinCEN CDD 25% Beneficial Ownership Attribution",
       "uri": "ui://ainumbers/node/art-268-compute-cdd-ownership-25pct",
-      "bytes": 71104,
-      "sha256": "d183e5d56bc4576626a1f6129922ee871ff8b9449abefc8b427873209a2c8bda"
+      "bytes": 71222,
+      "sha256": "3692db1ae1bf2d6a5bfeef81cec836d99ad6cfd4fba385ac89382804236b133d"
     },
     {
       "tool_id": "art-269-validate-w8-series-structural",
       "mcp_name": "validate_w8_series_structural",
       "display_name": "W-8 Series Structural Validator",
       "uri": "ui://ainumbers/node/art-269-validate-w8-series-structural",
-      "bytes": 46472,
-      "sha256": "2d68d5e8edf6b911f91bac865112fdc5e4db6d3759b30ea5c1d434d22d8be37a"
+      "bytes": 46590,
+      "sha256": "793f57c6ce28ec555b55221a0232bcecbc54b1e5b1b63644c4f70f65dc34d6d0"
     },
     {
       "tool_id": "art-270-perp-funding-carry",
       "mcp_name": "compute_perp_funding",
       "display_name": "Perp Funding and Carry Calculator",
       "uri": "ui://ainumbers/node/art-270-perp-funding-carry",
-      "bytes": 39996,
-      "sha256": "6529984daea9ce1ab527dacfefd1d1df43f1e7da189acbec8ef80d4729d5dddf"
+      "bytes": 40114,
+      "sha256": "e181369e831e898a73c23575e6fdc5119785a231ecae45f638992e53f738ea24"
     },
     {
       "tool_id": "art-271-defi-lending-health",
       "mcp_name": "assess_defi_lending",
       "display_name": "DeFi Lending Health and Liquidation Monitor",
       "uri": "ui://ainumbers/node/art-271-defi-lending-health",
-      "bytes": 34301,
-      "sha256": "e4e52b68671334b275a85a8c405bbe8437ca0e28a2b8efc7a54baf4e6ed5b9ff"
+      "bytes": 34419,
+      "sha256": "10e63b44acc3d14ca43a2c1e82b8cd98c2d3ca025dd02e71adbb46310900e4fe"
     },
     {
       "tool_id": "art-272-restaking-risk",
       "mcp_name": "assess_restaking_risk",
       "display_name": "Restaking Delegation and Slashing Risk Analyzer",
       "uri": "ui://ainumbers/node/art-272-restaking-risk",
-      "bytes": 37219,
-      "sha256": "f2b79b3853e94dd53726a952415cbc7dd88c0b1ed92677a43cf5ebd6c792f068"
+      "bytes": 37337,
+      "sha256": "75eaab08f41e8237eb839ffabbe48154907dcfdc39c5b154d1f2d05b2bf3fa8e"
     },
     {
       "tool_id": "art-273-pendle-yield",
       "mcp_name": "compute_pt_yt_yield",
       "display_name": "Pendle Yield Tokenization Analyzer (PT/YT)",
       "uri": "ui://ainumbers/node/art-273-pendle-yield",
-      "bytes": 36973,
-      "sha256": "398ea6dd9e1d873cc7e4d9c6f53e3ace4c6f99b49832ec703cb6e7aacb01bbca"
+      "bytes": 37091,
+      "sha256": "3316a4733fc7942d02f3062cf68f43b528b965e92dbd28bcfef9740c4692577b"
     },
     {
       "tool_id": "art-274-compile-work-mandate",
@@ -2620,8 +2620,8 @@
       "mcp_name": "route_einvoice_jurisdiction_mandate",
       "display_name": "E-Invoice Jurisdiction Mandate Router",
       "uri": "ui://ainumbers/node/art-295-einvoice-jurisdiction-mandate-router",
-      "bytes": 80902,
-      "sha256": "cff9f7039a96ac8c21bb608b503c364219a274263b9cc166f396ae959d822aaf"
+      "bytes": 81020,
+      "sha256": "e54dea0de73cf58924eac5a1bf87bf7470faf83b556d16dc32c85a28f2618874"
     },
     {
       "tool_id": "art-296-einvoice-transmission-receipt-builder",
@@ -2684,16 +2684,16 @@
       "mcp_name": "lint_aiuc1_control_evidence",
       "display_name": "AIUC-1 Control Evidence Linter",
       "uri": "ui://ainumbers/node/art-303-aiuc1-control-evidence-linter",
-      "bytes": 76208,
-      "sha256": "bf09763bc88a21dad9b9712046b273b5bee80b55f6b5f8fe65241915b0bba866"
+      "bytes": 76329,
+      "sha256": "d430524314fe07e6c667983caf1cce8694538664500fe7c31adda651b3f68ed5"
     },
     {
       "tool_id": "art-304-aiuc1-evidence-pack-assembler",
       "mcp_name": "assemble_aiuc1_evidence_pack",
       "display_name": "AIUC-1 Evidence Pack Assembler",
       "uri": "ui://ainumbers/node/art-304-aiuc1-evidence-pack-assembler",
-      "bytes": 52773,
-      "sha256": "a35baeff0efc2ccc26bcb979df16d9ac04ee8cfdd3238176d6d210a5d66564f8"
+      "bytes": 52894,
+      "sha256": "9fa33f91180144531864ef0751256fb4b530cc43d2eed75445c5059f3e01b0b0"
     },
     {
       "tool_id": "art-305-aiuc1-evidence-freshness-lint",
@@ -2708,8 +2708,8 @@
       "mcp_name": "score_agent_insurability_evidence",
       "display_name": "Agent Insurability Evidence Scorer",
       "uri": "ui://ainumbers/node/art-306-agent-insurability-evidence-scorer",
-      "bytes": 50460,
-      "sha256": "a06e1d22aa85a667254726c5c8244963e0ab6fa414165cc4c7b0112492e6d59a"
+      "bytes": 50581,
+      "sha256": "3fbbbdc2741e84fbff83fb64a5735613b63de496e5d3d3957c490747f181373d"
     },
     {
       "tool_id": "art-307-claim-dispute-bundle-builder",
@@ -2932,8 +2932,8 @@
       "mcp_name": "compute_flsa_regular_rate",
       "display_name": "FLSA Regular Rate & Overtime Calculator",
       "uri": "ui://ainumbers/node/art-340-compute-flsa-regular-rate",
-      "bytes": 38065,
-      "sha256": "b3b07b4ddc25c00e1f6112bc6da233d00f8f3eab103c9d59695325149775e645"
+      "bytes": 38183,
+      "sha256": "f1d36bbaa3cee4c3c1ec60dff24784ecead1f3311641c98f378a9649ffae60d5"
     },
     {
       "tool_id": "art-342-compute-escrow-analysis",
@@ -2972,8 +2972,8 @@
       "mcp_name": "lint_fedwire_structured_address",
       "display_name": "Fedwire Structured Address Linter",
       "uri": "ui://ainumbers/node/art-349-fedwire-structured-address-linter",
-      "bytes": 45576,
-      "sha256": "5f82a11a1ef01682dbc549bfd22f522b4e1c6db9f246cec2b6a799e427a9cbc9"
+      "bytes": 45700,
+      "sha256": "678b8c218b62f2a0f55a0b2df3046c54f2a1d9dc04b6d5e21c1ada9ae8bf5b19"
     },
     {
       "tool_id": "art-350-fedwire-address-sweep",
@@ -3004,16 +3004,16 @@
       "mcp_name": "lookup_mletr_jurisdiction_adoption",
       "display_name": "MLETR Jurisdiction-Adoption Lookup",
       "uri": "ui://ainumbers/node/art-354-mletr-jurisdiction-adoption-lookup",
-      "bytes": 41529,
-      "sha256": "327eabe464e7d737553e64bcfd22c9a8a6f50ab25463e8f24539ba1e0e994f88"
+      "bytes": 41653,
+      "sha256": "e430a0770ea0e7b2a3901b6ac63e9d4f4be4adef33eb58a9b7937bab60636dd3"
     },
     {
       "tool_id": "art-355-erba-standardized-rwa-calculator",
       "mcp_name": "compute_rwa_erba_2026",
       "display_name": "ERBA / Standardized RWA Calculator (Basel Endgame 2026)",
       "uri": "ui://ainumbers/node/art-355-erba-standardized-rwa-calculator",
-      "bytes": 45136,
-      "sha256": "2fbe11c9c68bc3cabd8c2926087d9d371beb96604490eaadb7367b986edd8b37"
+      "bytes": 45260,
+      "sha256": "7edbd8f58169cae350759f3df9f09c68b36e6f81e029516e5e393b75c41f1602"
     },
     {
       "tool_id": "art-356-compute-oprisk-sma-2026",
@@ -3212,8 +3212,8 @@
       "mcp_name": "lint_cbom_structure",
       "display_name": "CBOM Structural Lint & CNSA-2.0 Classifier",
       "uri": "ui://ainumbers/node/art-386-lint-cbom-structure",
-      "bytes": 80743,
-      "sha256": "c270097d3686a1133d0d98ecb52fc9af75a7a0cf60abc6101c4bb3f1e89c8e7a"
+      "bytes": 80867,
+      "sha256": "8f318637e336f2b5a4e291fd0cd6cfd01dc81677fe6f82d5bf50ce3ec8985589"
     },
     {
       "tool_id": "art-387-pqc-deadline-ladder-calculator",
@@ -3284,16 +3284,16 @@
       "mcp_name": "compute_15c3_3_reserve",
       "display_name": "15c3-3 Customer Reserve Formula Calculator",
       "uri": "ui://ainumbers/node/art-396-compute-15c3-3-reserve",
-      "bytes": 42796,
-      "sha256": "99f39a6e4c39292eabdec2e288f888e4041f71094e3e60ae798a050b29b6901c"
+      "bytes": 42914,
+      "sha256": "baaa6221c7fa9f73f09428763f121a66d7d353a9a0bac07b3783b5589493397f"
     },
     {
       "tool_id": "art-397-lint-trace-cat-reports",
       "mcp_name": "lint_trace_cat_reports",
       "display_name": "TRACE / CAT Reporting Lint",
       "uri": "ui://ainumbers/node/art-397-lint-trace-cat-reports",
-      "bytes": 51575,
-      "sha256": "12d367c3e69aa552d56e1783db6964908df202b16e1e882cc5111cd66c56b4e7"
+      "bytes": 51693,
+      "sha256": "b71851eae0c9d453b29e04b8d42b0de14e4577a9725581c306dc1cdc695264d7"
     },
     {
       "tool_id": "art-398-lint-metro2-record",
@@ -3372,8 +3372,8 @@
       "mcp_name": "run_umr_aana_readiness",
       "display_name": "UMR / AANA Readiness Diagnostic",
       "uri": "ui://ainumbers/node/art-407-umr-aana-readiness-diagnostic",
-      "bytes": 42720,
-      "sha256": "90b65702669985ed921b258541fd47a190eef6590c83790de9c6cf5b1626c7d8"
+      "bytes": 42844,
+      "sha256": "0333fd5871cc2ad7b4edaa5cb984ed8772e23f46788371ed82cba8b74b7d7c0e"
     },
     {
       "tool_id": "art-408-evidence-bundle-tier-labeler",
@@ -3420,16 +3420,16 @@
       "mcp_name": "screen_sanctions_private",
       "display_name": "Private-Input Sanctions Screen",
       "uri": "ui://ainumbers/node/art-413-screen-sanctions-private",
-      "bytes": 37174,
-      "sha256": "734630fc9e36b4af852c37203f43fd52788826a35ec7af93e81f7ec9be9c502d"
+      "bytes": 37295,
+      "sha256": "4941dbd6c1fe8a2174bf53365997573099b801c85c0fe41106c09c5ecd8c7501"
     },
     {
       "tool_id": "art-414-compute-rbc-action-level-private",
       "mcp_name": "compute_rbc_action_level_private",
       "display_name": "Private-Input NAIC RBC Action Level",
       "uri": "ui://ainumbers/node/art-414-compute-rbc-action-level-private",
-      "bytes": 38278,
-      "sha256": "5decf42f5ab27d4f492cf417732bbd6c7aaa1898233d593fa298d7ca5c40956e"
+      "bytes": 38396,
+      "sha256": "ff5badca9a4ffd0c1a45aac08034ede661d6528ba2a5db97ed4e88bf86576b0b"
     },
     {
       "tool_id": "art-415-check-capital-adequacy-private",
@@ -3492,8 +3492,8 @@
       "mcp_name": "compute_var_backtest_traffic_light",
       "display_name": "VaR Backtesting Traffic-Light Zone Calculator",
       "uri": "ui://ainumbers/node/art-429-var-backtest-traffic-light",
-      "bytes": 79450,
-      "sha256": "3c3f8947bc93d3a1c8dc4d9a2a076bfde919da7ac64ababb4a7011359a974c02"
+      "bytes": 79574,
+      "sha256": "b5804ef4e14fc49facfcd5d9783728e6653e6bec5c985b3ee0260d062683aa8e"
     },
     {
       "tool_id": "art-431-fdic-assessment-rate-calculator",
@@ -3652,8 +3652,8 @@
       "mcp_name": "build_ai_training_data_lineage_record",
       "display_name": "AI Training-Data Lineage Record",
       "uri": "ui://ainumbers/node/art-452-build-ai-training-data-lineage-record",
-      "bytes": 57495,
-      "sha256": "f21a9d75ec1adff66e9c78871ea82578d63362cf9205f5702e505b2222ca3df6"
+      "bytes": 57613,
+      "sha256": "81e4f45315bfe80834ddf9553bcd6e2e784d574a161d78a8e914dcf901a0d2b9"
     },
     {
       "tool_id": "art-453-model-validation-status",
@@ -3828,8 +3828,8 @@
       "mcp_name": "map_agent_payment_mandate",
       "display_name": "Agent Payment Mandate Cross-Protocol Mapper",
       "uri": "ui://ainumbers/node/art-476-map-agent-payment-mandate",
-      "bytes": 47020,
-      "sha256": "ba097ce4a8db063be9601fc73fa671f4ba2dceac9806714a5bb59f9a9c269e86"
+      "bytes": 47144,
+      "sha256": "8ab8f384fe1d72ea6bc7b9ee93441c1f97511d2ceb4cc2c73f8e0c6d3ba5a3a2"
     },
     {
       "tool_id": "art-477-intraday-liquidity-monitoring",
@@ -3988,8 +3988,8 @@
       "mcp_name": "build_validator_change_control_receipt",
       "display_name": "Validator Change-Control Receipt",
       "uri": "ui://ainumbers/node/art-497-validator-change-control-receipt",
-      "bytes": 48910,
-      "sha256": "3a7fdd6e86c75d7d0ce0df13df1c933f4a072683d6f01f50e3f85923c37cbd19"
+      "bytes": 59931,
+      "sha256": "2c060446987e3c8c67ecfd2b1bf860407bc3981f8118f7183b5b21398ffc6378"
     },
     {
       "tool_id": "art-498-reward-flow-related-party",
@@ -4148,8 +4148,8 @@
       "mcp_name": "validate_audit_trail_completeness",
       "display_name": "Audit-Trail Completeness Attestation",
       "uri": "ui://ainumbers/node/art-517-audit-trail-completeness",
-      "bytes": 71269,
-      "sha256": "62da593571f3aaadd5bae2643516cd08cf9a134e5541eafc92a45d5b2c6c6ed3"
+      "bytes": 71387,
+      "sha256": "14bc9d50fb9670421e51e958c45859d195c18757c66e168395abf776da827042"
     },
     {
       "tool_id": "art-518-bulk-disbursement-integrity",
@@ -4308,8 +4308,8 @@
       "mcp_name": "compute_custody_segregation_ratio",
       "display_name": "Custody Segregation Ratio",
       "uri": "ui://ainumbers/node/art-538-custody-segregation-ratio",
-      "bytes": 43919,
-      "sha256": "bc033b73fd626b5f8c0a56e93cafa9fda981c839677b3034c50a2e6de4ed6c75"
+      "bytes": 51596,
+      "sha256": "177d6fe93b9f7a0ec6b0db798a5f5a7b7154c8aab6f9627fdb3fbe2abf55e0fb"
     },
     {
       "tool_id": "art-539-asset-liability-coverage",
@@ -4324,40 +4324,40 @@
       "mcp_name": "compute_por_liabilities_composite",
       "display_name": "PoR Liabilities Composer",
       "uri": "ui://ainumbers/node/art-540-por-liabilities-composer",
-      "bytes": 41295,
-      "sha256": "fc6b1e1616fbf1262505b9bcb1a5981778deeef664e7806b5216fa80809c3c47"
+      "bytes": 48567,
+      "sha256": "66d3a1ad73279c15598e57f1493152e8f44eaeb466cd0d04460eb73fa8d90c42"
     },
     {
       "tool_id": "art-541-best-execution-recompute",
       "mcp_name": "recompute_best_execution",
       "display_name": "Best-Execution NBBO Recompute",
       "uri": "ui://ainumbers/node/art-541-best-execution-recompute",
-      "bytes": 68866,
-      "sha256": "f7491ce1c83b71447eda4153ec3bae205fd94811a737ddeea653c7b37319c7e4"
+      "bytes": 68984,
+      "sha256": "3f1c4c47ab7c4fe21f159a2a7d1f85b2ce477d2f3290da83759f75df1fe24f97"
     },
     {
       "tool_id": "art-543-csdr-penalty-recompute",
       "mcp_name": "recompute_csdr_penalty",
       "display_name": "CSDR Penalty Recompute (Caller Reference Price)",
       "uri": "ui://ainumbers/node/art-543-csdr-penalty-recompute",
-      "bytes": 50460,
-      "sha256": "a7f05d871c889241144ae6cd3f420e607c20388fc8f7f588dd2aeadb4ab7f187"
+      "bytes": 50578,
+      "sha256": "2d22e7518b722c01515dfb7c4a40d31f0540260cb0fd05b0707b68c93912beb5"
     },
     {
       "tool_id": "art-544-slate-report-validator",
       "mcp_name": "validate_slate_report_fields",
       "display_name": "SLATE Securities-Loan Report Field Validator",
       "uri": "ui://ainumbers/node/art-544-slate-report-validator",
-      "bytes": 39899,
-      "sha256": "ba80e384504dc5ad48085c5e6209688f30469511755b2702e0b506bcccb26da7"
+      "bytes": 40017,
+      "sha256": "f53c6c0c23961a59cec3068c5b92ff70542e9c7c9ab408be6d6c147bbcbc1e17"
     },
     {
       "tool_id": "art-545-slate-readiness-diagnostic",
       "mcp_name": "run_slate_reporting_fit",
       "display_name": "SLATE Reporting Readiness Diagnostic",
       "uri": "ui://ainumbers/node/art-545-slate-readiness-diagnostic",
-      "bytes": 84049,
-      "sha256": "71ff58bcfcd75922d002a80756b945dbe9fadac44ca59a979636a00611a29a4f"
+      "bytes": 84167,
+      "sha256": "9c3af467d738f7c1a613ed78e7aafdc56a3533cf3f3f7e1cd1e45be4a23672e5"
     },
     {
       "tool_id": "art-546-dtcc-ca-iso20022-validator",
@@ -4652,8 +4652,8 @@
       "mcp_name": "classify_redline_round_changes",
       "display_name": "Redline Round Classifier",
       "uri": "ui://ainumbers/node/art-589-redline-round-classifier",
-      "bytes": 58296,
-      "sha256": "9081693def87318169fffe4d4824abdd347dec603b5e4517545efcd66cdd8fcf"
+      "bytes": 68648,
+      "sha256": "0c516fa1e53ee637214757be5fe44c139e9bdb18948579baad94485fc8acaee9"
     },
     {
       "tool_id": "art-590-x402-eip712-digest-recomputer",
@@ -4748,8 +4748,8 @@
       "mcp_name": "compute_dora_roi_gleif_preflight_pack",
       "display_name": "Dora Roi Gleif Preflight Pack",
       "uri": "ui://ainumbers/node/art-601-dora-roi-gleif-preflight-pack",
-      "bytes": 43317,
-      "sha256": "689fb95866bbe982f8b28496e8b1a350ce39d589f45adfd679be3e37659805bd"
+      "bytes": 43309,
+      "sha256": "83819cd65501cb002e0fb42ec3641f3d79ecc06dda4db8661a6ffc54bd0c36c4"
     },
     {
       "tool_id": "art-602-mica-register-presence-check",
@@ -4868,8 +4868,8 @@
       "mcp_name": "recompute_mla_mapr_actuarial",
       "display_name": "MLA MAPR Actuarial Recompute",
       "uri": "ui://ainumbers/node/art-616-mla-mapr-actuarial-recompute",
-      "bytes": 74012,
-      "sha256": "c56905dc1d0c6e01eece66cab8bafcee3480129cad36872964995f1fe5560fb5"
+      "bytes": 73992,
+      "sha256": "81f9e7c892dde4f1dc0c61fd50488ef91b75386063a0e5ae8eb729a0025c58ae"
     },
     {
       "tool_id": "art-618-naic-clo-rbc-factor-calculator",
@@ -5021,7 +5021,7 @@
       "display_name": "Verify Receipt",
       "uri": "ui://ainumbers/node/art-652-verify-receipt",
       "bytes": 218233,
-      "sha256": "0b2f32c53c6143e3defb9728b6c50f81f9c3ce2f5c73b425b3db7058ad832d63"
+      "sha256": "a1ceab54edb5e65d13dac21036c34849f0989add8cd401d822437a8b7372e7c2"
     },
     {
       "tool_id": "art-654-perp-funding-implied-yield",
@@ -5244,8 +5244,8 @@
       "mcp_name": "model_scorp_break_even",
       "display_name": "S-Corp Election Break-Even Modeler",
       "uri": "ui://ainumbers/node/art-713-scorp-election-break-even",
-      "bytes": 82486,
-      "sha256": "f477f26547e1f16af7a2679abd3e035eaf074b4122533c68463b64dcc956e7fc"
+      "bytes": 82604,
+      "sha256": "52dcea0a6d29050fe5b8245c304188a3825fb476af67d5c3a53fb70474e02209"
     },
     {
       "tool_id": "art-715-token2022-transfer-fee-reconciler",
@@ -5316,16 +5316,16 @@
       "mcp_name": "analyze_sales_ote_commission",
       "display_name": "Sales OTE & Commission Analyzer",
       "uri": "ui://ainumbers/node/art-756-sales-ote-commission-analyzer",
-      "bytes": 99736,
-      "sha256": "20721c7ee0a4c1b2fbbbb306c1a36169ab0eceb1c4ecd646e8b0cf5e192ec4db"
+      "bytes": 99854,
+      "sha256": "682485a7cf93fe81968fdb833a194fc579a997f2e704beeca4dad56c0b946b3c"
     },
     {
       "tool_id": "art-757-dual-career-household-optimizer",
       "mcp_name": "dual_career_optimizer",
       "display_name": "Dual-Career Household Optimizer",
       "uri": "ui://ainumbers/node/art-757-dual-career-household-optimizer",
-      "bytes": 50486,
-      "sha256": "d2ffb2d23731da8a5876814f0354c03e934c406cb6e2c0c5b02c840690a63d2f"
+      "bytes": 50604,
+      "sha256": "5b081dbcddfa85a406d6c9c79aaa9ad9c0388f01ca4ceb1a45c1b05ffc8f72bd"
     },
     {
       "tool_id": "art-758-hdhp-ppo-break-even",
@@ -5340,8 +5340,8 @@
       "mcp_name": "estimate_iso_amt_exposure",
       "display_name": "ISO AMT Exposure Modeler",
       "uri": "ui://ainumbers/node/art-759-iso-amt-exposure-modeler",
-      "bytes": 83470,
-      "sha256": "f5d23b46c3e8bb96d9eaff8e09786e5f775f1c743c2941c8da9203d9b788c5eb"
+      "bytes": 83588,
+      "sha256": "828bc1a02557b5919a5e0c62a5c855b5e366b490030c561cac7329faa309191e"
     },
     {
       "tool_id": "art-760-espp-break-even-optimal-sell",
@@ -5396,8 +5396,8 @@
       "mcp_name": "compare_medicare_plans",
       "display_name": "Medicare Plan Comparison",
       "uri": "ui://ainumbers/node/art-768-medicare-plan-comparison",
-      "bytes": 116871,
-      "sha256": "949984712926d3d52db943988d9f62bcd3bd1a19d7ca3b4591b81d373332be68"
+      "bytes": 116989,
+      "sha256": "9158e13855576b60a95b1812eb57c98d3b26c04dddb3936a750e040c26baeb72"
     },
     {
       "tool_id": "art-769-medicare-oop-exposure",
@@ -5420,8 +5420,8 @@
       "mcp_name": "compute_automation_payback",
       "display_name": "Automation Payback",
       "uri": "ui://ainumbers/node/art-771-automation-payback",
-      "bytes": 57013,
-      "sha256": "0d77391e9a4426154b7ecd83fec9f908a638561d6f27a44ba62a8f19709ad5cc"
+      "bytes": 57137,
+      "sha256": "f89eec1bbfc133789db20987bc40106324c838d0449967a06af95558807817ea"
     },
     {
       "tool_id": "art-774-beacon-seeded-fair-sampling-v2",
@@ -5436,16 +5436,16 @@
       "mcp_name": "compute_paypal_response",
       "display_name": "PayPal Dispute Deadline & Evidence",
       "uri": "ui://ainumbers/node/art-776-paypal-dispute-deadline-evidence",
-      "bytes": 103711,
-      "sha256": "c86e228b52f2dd44d850b9a62dde6b030a3705394440900718c032573cebfb17"
+      "bytes": 103671,
+      "sha256": "7a642bc02e871fdb68f94ff4fa99b41afe9a8f900f8f16d9333fa60a0cfc9cda"
     },
     {
       "tool_id": "art-777-psp-dispute-reason-crosswalk",
       "mcp_name": "crosswalk_psp_dispute_reasons",
       "display_name": "PSP Dispute Reason Crosswalk",
       "uri": "ui://ainumbers/node/art-777-psp-dispute-reason-crosswalk",
-      "bytes": 65039,
-      "sha256": "c040ca1f42346b27909878d2fd4065d7866889e0a8b758e3d3948ef74e6546de"
+      "bytes": 64998,
+      "sha256": "ab1de74ce71ad1cd2ab433719db708b0886891e46bcf8c981ac98c31364d380e"
     },
     {
       "tool_id": "art-778-token2022-withheld-fee-reconciler",
@@ -5460,8 +5460,8 @@
       "mcp_name": "compare_bnpl_plans",
       "display_name": "BNPL Plan Comparator",
       "uri": "ui://ainumbers/node/art-779-bnpl-plan-comparator",
-      "bytes": 66012,
-      "sha256": "8ab123b2a1f216cdd376824b2a20d168d4160b4db41eb554c079301d48bf09d8"
+      "bytes": 65917,
+      "sha256": "ecd179ef4d69b06ff503b34b2d2c2562beb5d896f8f51f0e359b966c6297a317"
     },
     {
       "tool_id": "art-780-solana-pda-ata-audit",
@@ -5612,8 +5612,8 @@
       "mcp_name": "export_receipt_lineage_events",
       "display_name": "Receipt Export Envelopes",
       "uri": "ui://ainumbers/node/art-831-receipt-export-envelopes",
-      "bytes": 42230,
-      "sha256": "8abf569d52511982b0c5ef823f5b515da7863b7efdd91d8af3379ed0558172e8"
+      "bytes": 42225,
+      "sha256": "4729f0f5b4d06b887d61e97b736593f397732e259af3bfbdf764ac8c9907f77b"
     },
     {
       "tool_id": "art-832-card-data-flow-scope",
