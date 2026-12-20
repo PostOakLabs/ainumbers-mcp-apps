@@ -5214,6 +5214,8 @@
           "enum": [
             "CET1_ADEQUATE",
             "CET1_BELOW_MINIMUM_THRESHOLD",
+            "OUTPUT_FLOOR_BINDING",
+            "OUTPUT_FLOOR_FACTOR_NOT_DECLARED",
             "OUTPUT_FLOOR_NOT_BINDING",
             "SIGNIFICANT_RWA_INCREASE"
           ]
@@ -5223,10 +5225,29 @@
         "type": "number"
       },
       "floor_rwa_bn": {
-        "type": "number"
+        "type": [
+          "null",
+          "number"
+        ]
       },
       "output_floor_binding": {
-        "type": "boolean"
+        "type": "boolean",
+        "enum": [
+          false,
+          true
+        ]
+      },
+      "output_floor_factor": {
+        "type": [
+          "null",
+          "number"
+        ]
+      },
+      "output_floor_source": {
+        "type": [
+          "null",
+          "string"
+        ]
       },
       "rwa_delta_bn": {
         "type": "number"
@@ -5234,11 +5255,18 @@
       "rwa_delta_pct": {
         "type": "number"
       },
+      "standardised_rwa_bn": {
+        "type": "number"
+      },
+      "unfloored_rwa_bn": {
+        "type": "number"
+      },
       "verdict": {
         "type": "string",
         "enum": [
           "MATERIAL_IMPACT",
-          "MINIMAL_IMPACT"
+          "MINIMAL_IMPACT",
+          "MODERATE_IMPACT"
         ]
       }
     },
@@ -5252,8 +5280,12 @@
       "current_rwa_bn",
       "floor_rwa_bn",
       "output_floor_binding",
+      "output_floor_factor",
+      "output_floor_source",
       "rwa_delta_bn",
       "rwa_delta_pct",
+      "standardised_rwa_bn",
+      "unfloored_rwa_bn",
       "verdict"
     ],
     "additionalProperties": false
@@ -29902,22 +29934,37 @@
     "type": "object",
     "properties": {
       "excess_profit": {
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "globe_income": {
         "type": "integer"
       },
       "jurisdictional_top_up": {
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "payroll_component": {
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "payroll_rate": {
-        "type": "number"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "qdmtt_over_collection": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ]
       },
       "qdmtt_paid": {
         "type": "integer"
@@ -29925,20 +29972,43 @@
       "rate_row_found": {
         "type": "boolean"
       },
+      "refusal_error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Refusal code when no rate row matches target_year (SBIE_RATE_ROW_MISSING); absent or null on a computed result."
+      },
+      "refused": {
+        "type": "boolean",
+        "description": "True when the kernel fails closed because no rate row matches target_year; the SBIE, excess-profit and top-up figures are then null."
+      },
       "sbie": {
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "tangible_asset_component": {
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "tangible_asset_rate": {
-        "type": "number"
+        "type": [
+          "number",
+          "null"
+        ]
       },
       "target_year": {
         "type": "integer"
       },
       "top_up_tax": {
-        "type": "integer"
+        "type": [
+          "integer",
+          "null"
+        ]
       },
       "top_up_tax_percentage": {
         "type": "number"
