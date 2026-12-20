@@ -10161,29 +10161,38 @@
       "batch_detail": {
         "type": "string"
       },
+      "batch_items": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object"
+        }
+      },
       "batch_total_exposure": {
-        "type": "integer"
+        "type": "number"
       },
       "daily_rate_bps": {
-        "type": "integer"
+        "type": "number"
       },
       "fail_days": {
-        "type": "integer"
+        "type": "number"
       },
       "note": {
         "type": "string"
       },
       "notional": {
-        "type": "integer"
+        "type": "number"
       },
       "partial_credit": {
-        "type": "integer"
+        "type": "number"
       },
       "partial_settled_pct": {
-        "type": "integer"
+        "type": "number"
       },
       "penalty_amount": {
-        "type": "integer"
+        "type": "number"
       },
       "penalty_type": {
         "type": "string"
@@ -10206,7 +10215,13 @@
         }
       },
       "reference_price": {
-        "type": "integer"
+        "type": "number"
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       }
     }
   },
