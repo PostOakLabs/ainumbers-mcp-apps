@@ -6490,11 +6490,15 @@
   },
   "fair-lending-disparity-audit": {
     "art-230-compute-hmda-rate-spread": {
-      "apr_pct": 7,
-      "apor_pct": 5.5,
       "lien_type": "first",
       "product_type": "closed_end",
-      "lock_date": "2026-01-15"
+      "lock_date": "2026-01-15",
+      "apr_pct": 7,
+      "apor_pct": 5.5,
+      "is_assumption": false,
+      "is_purchased_covered_loan": false,
+      "is_reverse_mortgage": false,
+      "subject_to_reg_z": true
     },
     "art-229-compute-disparity-metrics": {
       "group_a_label": "protected_class",
