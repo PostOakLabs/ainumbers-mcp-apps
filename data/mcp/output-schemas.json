@@ -16886,6 +16886,12 @@
   "compute_hmda_rate_spread": {
     "type": "object",
     "properties": {
+      "action_taken": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
       "apor_pct": {
         "type": "number"
       },
@@ -16893,12 +16899,36 @@
         "type": "string"
       },
       "apr_pct": {
-        "type": "integer"
+        "type": "number"
+      },
+      "assumptions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": "string"
       },
       "hmda_report_code": {
         "type": "string"
       },
+      "invalid": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "is_assumption": {
+        "type": "boolean"
+      },
+      "is_purchased_covered_loan": {
+        "type": "boolean"
+      },
       "is_reportable": {
+        "type": "boolean"
+      },
+      "is_reverse_mortgage": {
         "type": "boolean"
       },
       "lien_type": {
@@ -16906,6 +16936,12 @@
       },
       "lock_date": {
         "type": "string"
+      },
+      "missing": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       },
       "pii_note": {
         "type": "string"
@@ -16916,11 +16952,18 @@
       "rate_spread_pct": {
         "type": "number"
       },
+      "reason": {
+        "type": "string"
+      },
+      "refused": {
+        "type": "boolean",
+        "description": "Present and true only when the tool refuses an absent or invalid input."
+      },
       "regulatory_basis": {
         "type": "string"
       },
-      "reportability_threshold_pct": {
-        "type": "number"
+      "subject_to_reg_z": {
+        "type": "boolean"
       },
       "table_source": {
         "type": "string"
