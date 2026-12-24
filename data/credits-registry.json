@@ -34,6 +34,17 @@
       }
     },
     {
+      "id": "mcpb-manifest-schema",
+      "name": "modelcontextprotocol/mcpb manifest JSON Schema",
+      "version": "0.3 @ 70fe3b34",
+      "license": "Apache-2.0/MIT/CC-BY-4.0 (hybrid; upstream LICENSE carried in-tree)",
+      "upstream_url": "https://github.com/modelcontextprotocol/mcpb",
+      "upstream_ships_notice": false,
+      "note": "Schema DATA document (no upstream code imported), byte-identical to schemas/mcpb-manifest-latest.schema.json at pin 70fe3b34cd6dff1b3bba046638edc72a6467a4fb; vendored for offline zero-dep validation of the .mcpb bundle manifest (embed/mcpb/VENDORED.md records provenance + sha256, pinned as literals in scripts/build-local-mcpb.test.mjs). Copied via the helm vendored copy (HELM-MCPB-1); borrow provenance per research/MCPB-LOCAL-STUDY-2026-11.md (MCPB-LOCAL-STUDY-1) — not on the original borrow-audit list, surfaced by check-credits-coverage.mjs's own scan when MCPB-LOCAL-BUNDLE-1 vendored it, same as the detmath-fdlibm precedent.",
+      "repos": ["mcp-apps-poc"],
+      "paths": { "mcp-apps-poc": ["embed/mcpb/vendored/mcpb-manifest-v0.3.schema.json", "embed/mcpb/vendored/LICENSE"] }
+    },
+    {
       "id": "ssh-sig",
       "name": "wiktor-k/ssh-sig",
       "version": "cb28ef2",

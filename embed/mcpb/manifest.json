@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "ainumbers-local",
+  "display_name": "AINumbers Local (OpenChainGraph)",
+  "description": "AINumbers OpenChainGraph compliance compute over local stdio - needs no AINumbers server.",
+  "author": {
+    "name": "Post Oak Labs",
+    "url": "https://ainumbers.co"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PostOakLabs/ainumbers-mcp-apps"
+  },
+  "homepage": "https://ainumbers.co/chaingraph/",
+  "license": "CC-BY-4.0",
+  "server": {
+    "type": "node",
+    "entry_point": "embed/stdio.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/embed/stdio.mjs"],
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "run_chain",
+      "description": "Run a ChainGraph chain locally with deterministic per-step execution hashes and one composite execution hash."
+    }
+  ],
+  "tools_generated": true,
+  "keywords": ["ainumbers", "openchaingraph", "chaingraph", "compliance", "local", "mcp"],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

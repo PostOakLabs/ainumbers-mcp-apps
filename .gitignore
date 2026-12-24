@@ -15,3 +15,6 @@ bundled/
 # local scratch worktrees (MCP-LITE-HYGIENE, 2026-10-09)
 .wt/
 .worktrees/
+
+# deterministic .mcpb build output (MCPB-LOCAL-BUNDLE-1) — builder artifact, never committed
+/dist/
