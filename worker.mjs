@@ -1500,91 +1500,6 @@ async function getCompletionIndex(env) {
   return (_completionIndex = await r.json());
 }
 
-// ── MCP-SCREENS-1102-FIX-1: resources/read of a ui:// screen without the full build ──────────────
-// A resources/read of one tool screen used to reach the full /mcp path: loadData() (catalog,
-// chaingraph, search index, ...) plus a ~700-node buildServer(), only to return one HTML page. On
-// a cold Free-plan isolate that tripped Cloudflare error 1102 (HTTP 503) on every screen. This
-// serves the SAME bytes from the same assets with three small reads instead: the static
-// resources/list frame (the exact set the full build registers), node-views.json (uri -> page),
-// and the page itself. Nothing here builds a server, loads chaingraph.json or the search index.
-// ⛔ A URI is only ever MATCHED against that registered set; the asset path is built from the
-// matched entry's own slug/tool_id, never from the caller's string. Anything unmatched, malformed
-// or failing to load returns null and the caller falls through to the unchanged full path.
-const SCREEN_URI_PREFIX = 'ui://ainumbers/';
-const SCREEN_NODE_URI_PREFIX = 'ui://ainumbers/node/';
-const SCREEN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const SCREEN_CACHE_MAX = 24; // bounded: node pages are ~90KB, PILOT widgets up to ~400KB
-let _screenIndexP = null;
-let _screenGlueP = null;
-const _screenPages = new Map();
-
-const screenAsset = async (env, path) => {
-  const r = await env.ASSETS.fetch('https://assets.local/' + path);
-  if (!r.ok) throw new Error('screen asset miss: ' + path + ' > ' + r.status);
-  return r;
-};
-
-function getScreenIndex(env) {
-  if (_screenIndexP) return _screenIndexP;
-  const p = (async () => {
-    // The registered set = the ui:// entries of the generated resources/list frame (the same
-    // list a client sees); PILOT widgets and node views are then mapped onto it.
-    const frame = (await (await screenAsset(env, 'mcp/static/resources-list.sse.txt')).text()).replace(ID_PLACEHOLDER, 'null');
-    const registered = new Set((JSON.parse(sseToJson(frame))?.result?.resources ?? [])
-      .map((r) => r?.uri).filter((u) => typeof u === 'string'));
-    const index = new Map();
-    for (const slug of PILOT) {
-      const uri = SCREEN_URI_PREFIX + slug;
-      if (registered.has(uri)) index.set(uri, { kind: 'pilot', id: slug });
-    }
-    const views = JSON.parse(await (await screenAsset(env, 'mcp/node-views.json')).text())?.views ?? [];
-    for (const v of views) {
-      if (typeof v?.uri === 'string' && typeof v?.tool_id === 'string'
-          && v.uri === SCREEN_NODE_URI_PREFIX + v.tool_id && registered.has(v.uri)) {
-        index.set(v.uri, { kind: 'node', id: v.tool_id });
-      }
-    }
-    return index;
-  })();
-  _screenIndexP = p;
-  p.catch(() => { if (_screenIndexP === p) _screenIndexP = null; });
-  return p;
-}
-
-async function loadScreenHtml(env, uri, entry) {
-  const hit = _screenPages.get(uri);
-  if (hit !== undefined) return hit;
-  if (!SCREEN_ID_RE.test(entry.id)) throw new Error('screen id not path-safe');
-  let text;
-  if (entry.kind === 'pilot') {
-    // Same bytes as loadData's loadWidget: CSP meta stripped, then the AIN Bridge glue.
-    if (!_screenGlueP) {
-      _screenGlueP = screenAsset(env, 'ext-apps-inline.js').then((r) => r.text()).then(widgetGlue);
-      _screenGlueP.catch(() => { _screenGlueP = null; });
-    }
-    text = stripCspMeta(await (await screenAsset(env, 'tools/' + entry.id + '.html')).text()) + await _screenGlueP;
-  } else {
-    // Same bytes as loadData's loadNodeView: the vendored page verbatim.
-    text = await (await screenAsset(env, 'chaingraph/pages/' + entry.id + '.html')).text();
-  }
-  if (_screenPages.size >= SCREEN_CACHE_MAX) _screenPages.delete(_screenPages.keys().next().value);
-  _screenPages.set(uri, text);
-  return text;
-}
-
-// The resources/read result for one registered ui:// screen, stamped exactly as the SDK path
-// stamps it (resultType, then ttlMs/cacheScope from the shared table), or null to fall through.
-async function screenReadResult(env, uri) {
-  if (typeof uri !== 'string' || !uri.startsWith(SCREEN_URI_PREFIX)) return null;
-  const entry = (await getScreenIndex(env)).get(uri);
-  if (!entry) return null;
-  const text = await loadScreenHtml(env, uri, entry);
-  return withCacheableResult('resources/read', {
-    resultType: 'complete',
-    contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text }],
-  });
-}
-
 // Which derivable domain (if any) an argument of this reference completes from. A reference with
 // no mapping — a free-text argument, an unknown prompt, a resource template we do not complete —
 // has NO domain, and the caller answers `{ values: [] }`. ⛔ Never guess a domain from the
@@ -6822,6 +6737,91 @@ async function stampSdkResult(rawResponse, modernEra, method) {
     if (modernEra && status === 200 && parsed?.error?.code === -32601) status = 404;
   } catch (_) { /* unrecognised shape — pass through */ }
   return new Response(newText, { status, headers });
+}
+
+// ── MCP-SCREENS-1102-FIX-1: resources/read of a ui:// screen without the full build ──────────────
+// A resources/read of one tool screen used to reach the full /mcp path: loadData() (catalog,
+// chaingraph, search index, ...) plus a ~700-node buildServer(), only to return one HTML page. On
+// a cold Free-plan isolate that tripped Cloudflare error 1102 (HTTP 503) on every screen. This
+// serves the SAME bytes from the same assets with three small reads instead: the static
+// resources/list frame (the exact set the full build registers), node-views.json (uri -> page),
+// and the page itself. Nothing here builds a server, loads chaingraph.json or the search index.
+// ⛔ A URI is only ever MATCHED against that registered set; the asset path is built from the
+// matched entry's own slug/tool_id, never from the caller's string. Anything unmatched, malformed
+// or failing to load returns null and the caller falls through to the unchanged full path.
+const SCREEN_URI_PREFIX = 'ui://ainumbers/';
+const SCREEN_NODE_URI_PREFIX = 'ui://ainumbers/node/';
+const SCREEN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const SCREEN_CACHE_MAX = 24; // bounded: node pages are ~90KB, PILOT widgets up to ~400KB
+let _screenIndexP = null;
+let _screenGlueP = null;
+const _screenPages = new Map();
+
+const screenAsset = async (env, path) => {
+  const r = await env.ASSETS.fetch('https://assets.local/' + path);
+  if (!r.ok) throw new Error('screen asset miss: ' + path + ' > ' + r.status);
+  return r;
+};
+
+function getScreenIndex(env) {
+  if (_screenIndexP) return _screenIndexP;
+  const p = (async () => {
+    // The registered set = the ui:// entries of the generated resources/list frame (the same
+    // list a client sees); PILOT widgets and node views are then mapped onto it.
+    const frame = (await (await screenAsset(env, 'mcp/static/resources-list.sse.txt')).text()).replace(ID_PLACEHOLDER, () => 'null');
+    const registered = new Set((JSON.parse(sseToJson(frame))?.result?.resources ?? [])
+      .map((r) => r?.uri).filter((u) => typeof u === 'string'));
+    const index = new Map();
+    for (const slug of PILOT) {
+      const uri = SCREEN_URI_PREFIX + slug;
+      if (registered.has(uri)) index.set(uri, { kind: 'pilot', id: slug });
+    }
+    const views = JSON.parse(await (await screenAsset(env, 'mcp/node-views.json')).text())?.views ?? [];
+    for (const v of views) {
+      if (typeof v?.uri === 'string' && typeof v?.tool_id === 'string'
+          && v.uri === SCREEN_NODE_URI_PREFIX + v.tool_id && registered.has(v.uri)) {
+        index.set(v.uri, { kind: 'node', id: v.tool_id });
+      }
+    }
+    return index;
+  })();
+  _screenIndexP = p;
+  p.catch(() => { if (_screenIndexP === p) _screenIndexP = null; });
+  return p;
+}
+
+async function loadScreenHtml(env, uri, entry) {
+  const hit = _screenPages.get(uri);
+  if (hit !== undefined) return hit;
+  if (!SCREEN_ID_RE.test(entry.id)) throw new Error('screen id not path-safe');
+  let text;
+  if (entry.kind === 'pilot') {
+    // Same bytes as loadData's loadWidget: CSP meta stripped, then the AIN Bridge glue.
+    if (!_screenGlueP) {
+      _screenGlueP = screenAsset(env, 'ext-apps-inline.js').then((r) => r.text()).then(widgetGlue);
+      _screenGlueP.catch(() => { _screenGlueP = null; });
+    }
+    text = stripCspMeta(await (await screenAsset(env, 'tools/' + entry.id + '.html')).text()) + await _screenGlueP;
+  } else {
+    // Same bytes as loadData's loadNodeView: the vendored page verbatim.
+    text = await (await screenAsset(env, 'chaingraph/pages/' + entry.id + '.html')).text();
+  }
+  if (_screenPages.size >= SCREEN_CACHE_MAX) _screenPages.delete(_screenPages.keys().next().value);
+  _screenPages.set(uri, text);
+  return text;
+}
+
+// The resources/read result for one registered ui:// screen, stamped exactly as the SDK path
+// stamps it (resultType, then ttlMs/cacheScope from the shared table), or null to fall through.
+async function screenReadResult(env, uri) {
+  if (typeof uri !== 'string' || !uri.startsWith(SCREEN_URI_PREFIX)) return null;
+  const entry = (await getScreenIndex(env)).get(uri);
+  if (!entry) return null;
+  const text = await loadScreenHtml(env, uri, entry);
+  return withCacheableResult('resources/read', {
+    resultType: 'complete',
+    contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text }],
+  });
 }
 
 // ERROR-REGISTRY-REQUEST-ID-SPEC §2.1: the body is built by errors.mjs (`protocol.header_mismatch`,
