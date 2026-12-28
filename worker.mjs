@@ -6739,6 +6739,91 @@ async function stampSdkResult(rawResponse, modernEra, method) {
   return new Response(newText, { status, headers });
 }
 
+// ── MCP-SCREENS-1102-FIX-1: resources/read of a ui:// screen without the full build ──────────────
+// A resources/read of one tool screen used to reach the full /mcp path: loadData() (catalog,
+// chaingraph, search index, ...) plus a ~700-node buildServer(), only to return one HTML page. On
+// a cold Free-plan isolate that tripped Cloudflare error 1102 (HTTP 503) on every screen. This
+// serves the SAME bytes from the same assets with three small reads instead: the static
+// resources/list frame (the exact set the full build registers), node-views.json (uri -> page),
+// and the page itself. Nothing here builds a server, loads chaingraph.json or the search index.
+// ⛔ A URI is only ever MATCHED against that registered set; the asset path is built from the
+// matched entry's own slug/tool_id, never from the caller's string. Anything unmatched, malformed
+// or failing to load returns null and the caller falls through to the unchanged full path.
+const SCREEN_URI_PREFIX = 'ui://ainumbers/';
+const SCREEN_NODE_URI_PREFIX = 'ui://ainumbers/node/';
+const SCREEN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const SCREEN_CACHE_MAX = 24; // bounded: node pages are ~90KB, PILOT widgets up to ~400KB
+let _screenIndexP = null;
+let _screenGlueP = null;
+const _screenPages = new Map();
+
+const screenAsset = async (env, path) => {
+  const r = await env.ASSETS.fetch('https://assets.local/' + path);
+  if (!r.ok) throw new Error('screen asset miss: ' + path + ' > ' + r.status);
+  return r;
+};
+
+function getScreenIndex(env) {
+  if (_screenIndexP) return _screenIndexP;
+  const p = (async () => {
+    // The registered set = the ui:// entries of the generated resources/list frame (the same
+    // list a client sees); PILOT widgets and node views are then mapped onto it.
+    const frame = (await (await screenAsset(env, 'mcp/static/resources-list.sse.txt')).text()).replace(ID_PLACEHOLDER, () => 'null');
+    const registered = new Set((JSON.parse(sseToJson(frame))?.result?.resources ?? [])
+      .map((r) => r?.uri).filter((u) => typeof u === 'string'));
+    const index = new Map();
+    for (const slug of PILOT) {
+      const uri = SCREEN_URI_PREFIX + slug;
+      if (registered.has(uri)) index.set(uri, { kind: 'pilot', id: slug });
+    }
+    const views = JSON.parse(await (await screenAsset(env, 'mcp/node-views.json')).text())?.views ?? [];
+    for (const v of views) {
+      if (typeof v?.uri === 'string' && typeof v?.tool_id === 'string'
+          && v.uri === SCREEN_NODE_URI_PREFIX + v.tool_id && registered.has(v.uri)) {
+        index.set(v.uri, { kind: 'node', id: v.tool_id });
+      }
+    }
+    return index;
+  })();
+  _screenIndexP = p;
+  p.catch(() => { if (_screenIndexP === p) _screenIndexP = null; });
+  return p;
+}
+
+async function loadScreenHtml(env, uri, entry) {
+  const hit = _screenPages.get(uri);
+  if (hit !== undefined) return hit;
+  if (!SCREEN_ID_RE.test(entry.id)) throw new Error('screen id not path-safe');
+  let text;
+  if (entry.kind === 'pilot') {
+    // Same bytes as loadData's loadWidget: CSP meta stripped, then the AIN Bridge glue.
+    if (!_screenGlueP) {
+      _screenGlueP = screenAsset(env, 'ext-apps-inline.js').then((r) => r.text()).then(widgetGlue);
+      _screenGlueP.catch(() => { _screenGlueP = null; });
+    }
+    text = stripCspMeta(await (await screenAsset(env, 'tools/' + entry.id + '.html')).text()) + await _screenGlueP;
+  } else {
+    // Same bytes as loadData's loadNodeView: the vendored page verbatim.
+    text = await (await screenAsset(env, 'chaingraph/pages/' + entry.id + '.html')).text();
+  }
+  if (_screenPages.size >= SCREEN_CACHE_MAX) _screenPages.delete(_screenPages.keys().next().value);
+  _screenPages.set(uri, text);
+  return text;
+}
+
+// The resources/read result for one registered ui:// screen, stamped exactly as the SDK path
+// stamps it (resultType, then ttlMs/cacheScope from the shared table), or null to fall through.
+async function screenReadResult(env, uri) {
+  if (typeof uri !== 'string' || !uri.startsWith(SCREEN_URI_PREFIX)) return null;
+  const entry = (await getScreenIndex(env)).get(uri);
+  if (!entry) return null;
+  const text = await loadScreenHtml(env, uri, entry);
+  return withCacheableResult('resources/read', {
+    resultType: 'complete',
+    contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text }],
+  });
+}
+
 // ERROR-REGISTRY-REQUEST-ID-SPEC §2.1: the body is built by errors.mjs (`protocol.header_mismatch`,
 // -32020 frozen; the -32001 → -32020 renumber history is permanent). `requestId` is threaded from
 // the fetch handler for the additive envelope member.
@@ -7718,6 +7803,27 @@ export default {
           const sse = 'event: message\ndata: ' + JSON.stringify({ jsonrpc: '2.0', id: body.id, result }) + '\n\n';
           return frameResponse(sse, request, corsHeaders);
         } catch (_) { /* index miss → fall through to the SDK path below */ }
+      }
+
+      // resources/read fast path for a registered ui:// tool screen (MCP-SCREENS-1102-FIX-1) — the
+      // same shape as the completion branch above: three small asset reads, isolate-cached, NO
+      // loadData()/loadSearchIndex()/buildServer(). Only an Accept the SDK transport would also
+      // accept (JSON and SSE both listed) is served here, and the answer is the one the SDK path
+      // gives: the SSE frame, `{result, jsonrpc, id}` key order, the same resultType/ttlMs/
+      // cacheScope stamp. An unknown or malformed URI, an odd id, or any load failure falls
+      // through to the unchanged full path below, so its error answers are untouched.
+      if (body && (typeof body.id === 'string' || typeof body.id === 'number') && method === 'resources/read'
+          && typeof body.params?.uri === 'string') {
+        const accept = (request.headers.get('accept') ?? '').toLowerCase();
+        if (accept.includes('application/json') && accept.includes('text/event-stream')) {
+          try {
+            const result = await screenReadResult(env, body.params.uri);
+            if (result) {
+              const sse = 'event: message\ndata: ' + JSON.stringify({ result, jsonrpc: '2.0', id: body.id }) + '\n\n';
+              return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream', ...corsHeaders, ...mcpSessionEcho(request) } });
+            }
+          } catch (_) { /* asset miss / parse failure → fall through to the full path */ }
+        }
       }
 
       // Unknown METHOD short-circuit (MW2-UNKNOWN-METHOD-GUARD-1) — the method-class mirror of the
