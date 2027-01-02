@@ -1,0 +1,9 @@
+# MCPB-LOCAL-BUNDLE-1 bundle-input digest (row amendment a, SO #34c).
+# sha256 over the sorted "<sha256>  <repo-relative-path>\n" lines of every repo file
+# scripts/build-local-mcpb.mjs packs (embed runtime set + fixtures + lib,
+# kernels/*.mjs, _null_normalize.mjs, kernel-invoke.mjs, data subset,
+# embed/mcpb/BUNDLE-README.md) — excluding embed/mcpb/manifest.json (a builder
+# product, version-injected from embed/package.json).
+# Check: node scripts/build-local-mcpb.mjs --check-digest   (exit 1 on drift)
+# Re-record: node scripts/build-local-mcpb.mjs --record-digest  (commit with the input change)
+digest: 716b19b40e4adbeedc387de3c4c0a096e803eb317d2d901cd0e5d5c3e96183cb

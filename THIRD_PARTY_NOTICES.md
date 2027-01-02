@@ -26,6 +26,17 @@ Generated from the shared credits registry (`data/credits-registry.json`, source
   - `data/kernels/_proof.mjs`
   - `kernels/art-424-witness-cosignature-verifier.kernel.mjs`
 
+## modelcontextprotocol/mcpb manifest JSON Schema
+
+- **Version:** 0.3 @ 70fe3b34
+- **License:** Apache-2.0/MIT/CC-BY-4.0 (hybrid; upstream LICENSE carried in-tree)
+- **Upstream:** https://github.com/modelcontextprotocol/mcpb
+- **Upstream ships a NOTICE file:** no (checked upstream root — no NOTICE file)
+- **Note:** Schema DATA document (no upstream code imported), byte-identical to schemas/mcpb-manifest-latest.schema.json at pin 70fe3b34cd6dff1b3bba046638edc72a6467a4fb; vendored for offline zero-dep validation of the .mcpb bundle manifest (embed/mcpb/VENDORED.md records provenance + sha256, pinned as literals in scripts/build-local-mcpb.test.mjs). Copied via the helm vendored copy (HELM-MCPB-1); borrow provenance per research/MCPB-LOCAL-STUDY-2026-11.md (MCPB-LOCAL-STUDY-1) — not on the original borrow-audit list, surfaced by check-credits-coverage.mjs's own scan when MCPB-LOCAL-BUNDLE-1 vendored it, same as the detmath-fdlibm precedent.
+- **Path(s) in this repo:**
+  - `embed/mcpb/vendored/mcpb-manifest-v0.3.schema.json`
+  - `embed/mcpb/vendored/LICENSE`
+
 ## @sd-jwt/core + @owf/identity-common
 
 - **Version:** 0.20.0

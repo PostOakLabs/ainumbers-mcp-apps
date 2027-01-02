@@ -25,9 +25,17 @@ const stripPrefix = (h) => (h == null ? h : String(h).replace(/^sha256:/, ''));
 /**
  * §4 — verify an artifact's execution_hash. Recomputes SHA-256 over the canonical
  * {policy_parameters, output_payload} and compares to the claimed hash.
+ *
+ * Composite (run_chain) artifacts: the served payload carries hash-excluded adjacent
+ * metadata (step_compliance_flags, non_live_steps, escalation_record), so the preimage is
+ * rebuilt from an ALLOWLIST (deny-by-default) per SPEC §21.2/§21.4 — member-for-member the
+ * same rule the Worker's verify_execution_hash applies (worker.mjs): composite_policy /
+ * composite_output members, optional ones included only when present. The result names which
+ * rule applied (`rule`: "composite-§21.2" | "node-§6").
+ *
  * @param {object} artifact  Full OCG artifact (policy_parameters + output_payload + execution_hash),
  *   OR pass { policy_parameters, output_payload, claimed_hash } explicitly via the second arg.
- * @returns {Promise<{valid:boolean, computed_hash:string, claimed_hash:string|null}>}
+ * @returns {Promise<{valid:boolean, computed_hash:string, claimed_hash:string|null, rule:string}>}
  */
 export async function verifyExecutionHash(artifact, override = {}) {
   const pp = override.policy_parameters ?? artifact?.policy_parameters;
@@ -36,9 +44,18 @@ export async function verifyExecutionHash(artifact, override = {}) {
   if (pp === undefined || op === undefined) {
     throw new Error('verifyExecutionHash: need policy_parameters + output_payload (full artifact or explicit override).');
   }
-  const computed_hash = await executionHash(pp, op);
+  const isComposite = Array.isArray(op?.steps) && pp !== null && typeof pp === 'object'
+    && Array.isArray(pp.step_tool_ids);
+  let hashPp = pp, hashOp = op, rule = 'node-§6';
+  if (isComposite) {
+    rule = 'composite-§21.2';
+    const pick = (src, keys) => { const o = {}; for (const k of keys) if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== undefined) o[k] = src[k]; return o; };
+    hashPp = pick(pp, ['compute_mode', 'chain', 'chain_title', 'step_count', 'step_tool_ids', 'mandate_hash', 'route_plan_digest']);
+    hashOp = pick(op, ['chain', 'steps', 'decisions', 'path_taken']);
+  }
+  const computed_hash = await executionHash(hashPp, hashOp);
   const valid = claimed != null && stripPrefix(computed_hash) === stripPrefix(claimed);
-  return { valid, computed_hash, claimed_hash: claimed };
+  return { valid, computed_hash, claimed_hash: claimed, rule };
 }
 
 /**
